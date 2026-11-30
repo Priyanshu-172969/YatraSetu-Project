@@ -1,32 +1,36 @@
 -- ============================================================================
--- YatraSetu: Sample SQL Queries for Demonstration and College Viva
--- Database: yatrasetu_db (MySQL)
--- Covers: CRUD, Joins, Aggregates, GROUP BY, HAVING, Subqueries, & Reports
+-- YatraSetu: Sample SQL Queries for Educational Reference & DBMS Viva
+-- Database: yatrasetu_db (MySQL 8.0+)
+-- Covers: CRUD (transaction-safe), INNER/LEFT/Multi-Table JOINs,
+--         COUNT/AVG/MIN/MAX/SUM, GROUP BY, HAVING, ORDER BY, Subqueries
+-- NOTE: All DML examples (INSERT, UPDATE, DELETE) are wrapped inside explicit
+--       START TRANSACTION ... ROLLBACK blocks so running this script does NOT
+--       permanently mutate existing data.
 -- ============================================================================
 
 USE yatrasetu_db;
 
 
--- 1. BASIC CRUD OPERATIONS
+-- ----------------------------------------------------------------------------
+-- 1. SAFE CRUD DEMONSTRATIONS (Transaction-Wrapped)
+-- ----------------------------------------------------------------------------
 
--- [READ] Select all destinations with their state and category
-SELECT destination_id, place_name, state_ut, category
+-- [READ] Select all destinations ordered by State/UT and Place Name
+SELECT destination_id, place_name, locality_city, state_ut, category
 FROM destination_core
-ORDER BY state_ut, place_name;
+ORDER BY state_ut ASC, place_name ASC;
 
 -- [READ with FILTER] Search destinations in a specific state
-SELECT place_name, locality_city, category
+SELECT destination_id, place_name, locality_city, category
 FROM destination_core
-WHERE state_ut = 'Rajasthan';
+WHERE state_ut = 'Rajasthan'
+ORDER BY place_name ASC;
 
-
--- [INSERT] Add a new destination into destination_core
--- NOTE: Safe test insertion (run in a transaction or delete after testing)
+-- [INSERT] Safely demonstrate multi-table INSERT across destination_core and destination_details
 START TRANSACTION;
 INSERT INTO destination_core (place_name, locality_city, district, state_ut, category)
-VALUES ('Hampi Monuments', 'Hampi', 'Vijayanagara', 'Karnataka', 'Heritage');
+VALUES ('Demo Heritage Site', 'Demo City', 'Demo District', 'Karnataka', 'Heritage');
 
--- [INSERT] Add corresponding detail record
 INSERT INTO destination_details (
     destination_id, description, best_time_to_visit, how_to_reach,
     major_attractions, entry_fee_text, opening_hours_text,
@@ -34,41 +38,45 @@ INSERT INTO destination_details (
 )
 VALUES (
     LAST_INSERT_ID(),
-    'UNESCO World Heritage site featuring ruins of the Vijayanagara Empire.',
+    'Transaction-safe demonstration destination record.',
     'October to March',
-    'Nearest railway station is Hospet (13 km); Hubballi airport is 144 km.',
-    'Virupaksha Temple, Vijaya Vittala Temple, Lotus Mahal',
-    'INR 40 for Indians, INR 600 for foreigners',
-    '6:00 AM to 6:00 PM',
-    'https://karnatakatourism.org',
-    'https://asi.nic.in',
+    'Connected by state highway and regional railhead.',
+    'Main courtyard, museum wing',
+    'Verify current fees with state tourism authority.',
+    'Verify current hours with state tourism authority.',
+    'https://www.incredibleindia.gov.in/',
+    'https://asi.nic.in/',
     'Kannada, English, Hindi'
 );
--- Rollback test data to keep database pristine:
 ROLLBACK;
 
+-- [UPDATE] Safely demonstrate UPDATE on a transaction-scoped test trip plan
+START TRANSACTION;
+INSERT INTO trip_plans (trip_name, starting_city, planned_duration_days, notes)
+VALUES ('Viva Demo Itinerary', 'Bengaluru', 4, 'Initial demo note.');
 
--- [UPDATE] Safely update notes and duration of a trip plan
 UPDATE trip_plans
 SET planned_duration_days = 6,
     notes = 'Updated itinerary with extended cultural exploration.'
-WHERE trip_id = 1;
+WHERE trip_id = LAST_INSERT_ID();
+ROLLBACK;
 
-
--- [DELETE] Safe deletion of a trip plan (Cascades automatically to its stops)
--- Notice: Stops belonging to this trip_id are automatically removed by ON DELETE CASCADE
--- Start a transaction to test safely:
+-- [DELETE] Safely demonstrate cascading DELETE on a transaction-scoped test trip plan
 START TRANSACTION;
-DELETE FROM trip_plans WHERE trip_id = 999;
+INSERT INTO trip_plans (trip_name, starting_city, planned_duration_days, notes)
+VALUES ('Viva Cascade Delete Demo', 'Kolkata', 3, 'Temporary row for delete test.');
+
+DELETE FROM trip_plans
+WHERE trip_id = LAST_INSERT_ID();
 ROLLBACK;
 
 
 -- ----------------------------------------------------------------------------
--- 2. JOINS
+-- 2. JOINS (INNER JOIN, LEFT JOIN, MULTI-TABLE JOIN)
 -- ----------------------------------------------------------------------------
 
--- [INNER JOIN] Combine core destination information with descriptive details
-SELECT 
+-- [INNER JOIN] Combine core destination metadata with visitor logistics
+SELECT
     c.destination_id,
     c.place_name,
     c.state_ut,
@@ -77,13 +85,13 @@ SELECT
     d.entry_fee_text,
     d.primary_official_source_url
 FROM destination_core c
-INNER JOIN destination_details d 
+INNER JOIN destination_details d
     ON c.destination_id = d.destination_id
-ORDER BY c.place_name;
+ORDER BY c.place_name ASC;
 
-
--- [INNER JOIN across 3 tables] View all stops in a specific trip plan with destination details
-SELECT 
+-- [MULTI-TABLE INNER JOIN across 3 tables] Ordered itinerary stops for a saved trip
+SELECT
+    t.trip_id,
     t.trip_name,
     t.starting_city AS trip_origin,
     s.visit_order,
@@ -92,52 +100,61 @@ SELECT
     s.planned_days,
     s.stop_notes
 FROM trip_plans t
-INNER JOIN trip_plan_destinations s 
+INNER JOIN trip_plan_destinations s
     ON t.trip_id = s.trip_id
-INNER JOIN destination_core c 
+INNER JOIN destination_core c
     ON s.destination_id = c.destination_id
-WHERE t.trip_id = 1
-ORDER BY s.visit_order ASC;
+ORDER BY t.trip_id ASC, s.visit_order ASC;
 
-
--- [LEFT JOIN] List all destinations and how many times each has been added to trip plans
--- Demonstrates destinations that have 0 plan references
-SELECT 
+-- [LEFT JOIN] List all destinations with both distinct trip count and total stop inclusions
+SELECT
     c.destination_id,
     c.place_name,
     c.category,
-    COUNT(s.stop_id) AS total_trip_inclusions
+    COUNT(DISTINCT s.trip_id) AS distinct_trip_count,
+    COUNT(s.stop_id) AS total_stop_inclusions
 FROM destination_core c
-LEFT JOIN trip_plan_destinations s 
+LEFT JOIN trip_plan_destinations s
     ON c.destination_id = s.destination_id
 GROUP BY c.destination_id, c.place_name, c.category
-ORDER BY total_trip_inclusions DESC, c.place_name ASC;
+ORDER BY distinct_trip_count DESC, c.place_name ASC;
 
 
 -- ----------------------------------------------------------------------------
--- 3. AGGREGATES AND GROUP BY
+-- 3. AGGREGATES (COUNT, SUM, AVG, MIN, MAX) & GROUP BY
 -- ----------------------------------------------------------------------------
 
 -- [COUNT and GROUP BY] Total destinations per Category
-SELECT 
+SELECT
     category,
     COUNT(*) AS total_destinations
 FROM destination_core
 GROUP BY category
-ORDER BY total_destinations DESC;
-
+ORDER BY total_destinations DESC, category ASC;
 
 -- [COUNT and GROUP BY] Total destinations per State / Union Territory
-SELECT 
+SELECT
     state_ut,
     COUNT(*) AS destination_count
 FROM destination_core
 GROUP BY state_ut
 ORDER BY destination_count DESC, state_ut ASC;
 
+-- [SUM and GROUP BY] Total allocated stop days vs planned duration per trip plan
+SELECT
+    t.trip_id,
+    t.trip_name,
+    t.planned_duration_days,
+    COALESCE(SUM(s.planned_days), 0) AS total_allocated_stop_days,
+    COUNT(s.stop_id) AS stop_count
+FROM trip_plans t
+LEFT JOIN trip_plan_destinations s
+    ON t.trip_id = s.trip_id
+GROUP BY t.trip_id, t.trip_name, t.planned_duration_days
+ORDER BY t.trip_id ASC;
 
--- [AVG, MIN, MAX] Budget analysis by Starting City
-SELECT 
+-- [AVG, MIN, MAX] Indicative budget statistics across all Starting Cities
+SELECT
     starting_city,
     COUNT(*) AS total_routes_analyzed,
     ROUND(AVG(estimated_total_budget_inr), 2) AS avg_budget_inr,
@@ -150,9 +167,12 @@ GROUP BY starting_city
 ORDER BY avg_budget_inr ASC;
 
 
-
+-- ----------------------------------------------------------------------------
 -- 4. HAVING CLAUSE
-SELECT 
+-- ----------------------------------------------------------------------------
+
+-- Categories containing more than 2 destinations
+SELECT
     category,
     COUNT(*) AS count_in_category
 FROM destination_core
@@ -160,64 +180,70 @@ GROUP BY category
 HAVING COUNT(*) > 2
 ORDER BY count_in_category DESC;
 
-
-SELECT 
+-- Starting hubs whose overall average indicative budget exceeds INR 7,000
+SELECT
     starting_city,
     ROUND(AVG(estimated_total_budget_inr), 2) AS avg_city_budget
 FROM budget_estimates
 GROUP BY starting_city
-HAVING AVG(estimated_total_budget_inr) > 7000;
+HAVING AVG(estimated_total_budget_inr) > 7000
+ORDER BY avg_city_budget DESC;
 
 
+-- ----------------------------------------------------------------------------
+-- 5. SUBQUERIES & MULTI-CITY COMPARISONS
+-- ----------------------------------------------------------------------------
 
--- 5. SUBQUERIES
---Find destinations whose budget from New Delhi is higher than the overall average budget of all New Delhi estimates
-
-SELECT 
+-- Correlated subquery: Routes whose indicative budget exceeds the average for their own starting city
+SELECT
     c.place_name,
     c.state_ut,
     b.starting_city,
     b.estimated_total_budget_inr
 FROM budget_estimates b
-INNER JOIN destination_core c 
-ON b.destination_id = c.destination_id
-WHERE b.starting_city = 'New Delhi'
-  AND b.estimated_total_budget_inr > (
-      SELECT AVG(estimated_total_budget_inr)
-      FROM budget_estimates
-      WHERE starting_city = 'New Delhi'
-  )
-ORDER BY b.estimated_total_budget_inr DESC;
+INNER JOIN destination_core c
+    ON b.destination_id = c.destination_id
+WHERE b.estimated_total_budget_inr > (
+    SELECT AVG(b2.estimated_total_budget_inr)
+    FROM budget_estimates b2
+    WHERE b2.starting_city = b.starting_city
+)
+ORDER BY b.starting_city ASC, b.estimated_total_budget_inr DESC;
 
-
-SELECT 
+-- Subquery: Destinations not yet included in any saved trip plan
+SELECT
     destination_id,
     place_name,
     state_ut,
     category
 FROM destination_core
 WHERE destination_id NOT IN (
-    SELECT DISTINCT destination_id 
+    SELECT DISTINCT destination_id
     FROM trip_plan_destinations
-);
+)
+ORDER BY place_name ASC;
 
-
-
-SELECT 
+-- Multi-hub comparison across New Delhi, Kolkata, and Bengaluru
+SELECT
     c.place_name,
-    b_delhi.estimated_total_budget_inr AS delhi_budget,
-    b_blr.estimated_total_budget_inr AS blr_budget,
+    b_delhi.estimated_total_budget_inr AS new_delhi_budget_inr,
+    b_kol.estimated_total_budget_inr AS kolkata_budget_inr,
+    b_blr.estimated_total_budget_inr AS bengaluru_budget_inr,
     (b_delhi.estimated_total_budget_inr - b_blr.estimated_total_budget_inr) AS delhi_minus_blr_diff
 FROM destination_core c
-JOIN budget_estimates b_delhi 
+INNER JOIN budget_estimates b_delhi
     ON c.destination_id = b_delhi.destination_id AND b_delhi.starting_city = 'New Delhi'
-JOIN budget_estimates b_blr 
+INNER JOIN budget_estimates b_kol
+    ON c.destination_id = b_kol.destination_id AND b_kol.starting_city = 'Kolkata'
+INNER JOIN budget_estimates b_blr
     ON c.destination_id = b_blr.destination_id AND b_blr.starting_city = 'Bengaluru'
-ORDER BY delhi_minus_blr_diff DESC;
+ORDER BY c.place_name ASC;
 
 
--- 6. COMPREHENSIVE REPORT QUERY
-SELECT 
+-- ----------------------------------------------------------------------------
+-- 6. THREE-TABLE JOINED CATALOG & BUDGET OVERVIEW
+-- ----------------------------------------------------------------------------
+SELECT
     c.place_name,
     c.state_ut,
     c.category,
@@ -228,10 +254,9 @@ SELECT
     b.estimated_total_budget_inr,
     b.confidence_level
 FROM destination_core c
-INNER JOIN destination_details d 
+INNER JOIN destination_details d
     ON c.destination_id = d.destination_id
-INNER JOIN budget_estimates b 
+INNER JOIN budget_estimates b
     ON c.destination_id = b.destination_id
-WHERE b.starting_city = 'New Delhi'
-ORDER BY b.estimated_total_budget_inr ASC
-LIMIT 10;
+ORDER BY c.place_name ASC, b.estimated_total_budget_inr ASC
+LIMIT 15;

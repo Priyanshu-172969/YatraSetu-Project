@@ -1,15 +1,10 @@
+-- ============================================================================
+-- YatraSetu: Canonical 5-Table Relational Schema (MySQL 8.0+ / InnoDB)
+-- Database selection is handled dynamically by init_db.py via Config.MYSQL_DATABASE
+-- (In MySQL Workbench, run: CREATE DATABASE IF NOT EXISTS yatrasetu_db; USE yatrasetu_db;)
+-- ============================================================================
 
--- YatraSetu: (MySQL)
-
-
-CREATE DATABASE IF NOT EXISTS yatrasetu_db
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
-
-USE yatrasetu_db;
-
-
---Table 1:destination_core
+-- Table 1: destination_core
 CREATE TABLE IF NOT EXISTS destination_core (
     destination_id INT AUTO_INCREMENT,
     place_name VARCHAR(150) NOT NULL,
@@ -21,7 +16,7 @@ CREATE TABLE IF NOT EXISTS destination_core (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
---Table 2:destination_details
+-- Table 2: destination_details (Strict 1:1 with destination_core)
 CREATE TABLE IF NOT EXISTS destination_details (
     destination_id INT NOT NULL,
     description TEXT NOT NULL,
@@ -35,14 +30,14 @@ CREATE TABLE IF NOT EXISTS destination_details (
     local_languages VARCHAR(255) NOT NULL,
     PRIMARY KEY (destination_id),
     CONSTRAINT fk_details_core
-    FOREIGN KEY (destination_id)
-    REFERENCES destination_core (destination_id)
-    ON DELETE CASCADE
-    ON UPDATE CASCADE
+        FOREIGN KEY (destination_id)
+        REFERENCES destination_core (destination_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
---Table 3:budget_estimates
+-- Table 3: budget_estimates (1:N with destination_core; controlled derived total enforced via CHECK)
 CREATE TABLE IF NOT EXISTS budget_estimates (
     budget_id INT AUTO_INCREMENT,
     destination_id INT NOT NULL,
@@ -74,11 +69,38 @@ CREATE TABLE IF NOT EXISTS budget_estimates (
         FOREIGN KEY (destination_id)
         REFERENCES destination_core (destination_id)
         ON DELETE CASCADE
-        ON UPDATE CASCADE
+        ON UPDATE CASCADE,
+    CONSTRAINT chk_budget_durations
+        CHECK (trip_duration_days >= 1 AND accommodation_nights >= 0 AND accommodation_nights <= trip_duration_days),
+    CONSTRAINT chk_budget_non_negative
+        CHECK (
+            long_distance_round_trip_cost_inr >= 0 AND
+            onward_transport_cost_inr >= 0 AND
+            local_transport_cost_inr >= 0 AND
+            accommodation_cost_inr >= 0 AND
+            food_and_water_cost_inr >= 0 AND
+            entry_and_mandatory_fees_inr >= 0 AND
+            other_essential_cost_inr >= 0 AND
+            contingency_cost_inr >= 0 AND
+            estimated_total_budget_inr >= 0
+        ),
+    CONSTRAINT chk_budget_total_exact_sum
+        CHECK (
+            estimated_total_budget_inr = (
+                long_distance_round_trip_cost_inr +
+                onward_transport_cost_inr +
+                local_transport_cost_inr +
+                accommodation_cost_inr +
+                food_and_water_cost_inr +
+                entry_and_mandatory_fees_inr +
+                other_essential_cost_inr +
+                contingency_cost_inr
+            )
+        )
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
---Table 4:trip_plans
+-- Table 4: trip_plans
 CREATE TABLE IF NOT EXISTS trip_plans (
     trip_id INT AUTO_INCREMENT,
     trip_name VARCHAR(150) NOT NULL,
@@ -87,12 +109,13 @@ CREATE TABLE IF NOT EXISTS trip_plans (
     notes TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    PRIMARY KEY (trip_id)
+    PRIMARY KEY (trip_id),
+    CONSTRAINT chk_trip_duration_range
+        CHECK (planned_duration_days >= 1 AND planned_duration_days <= 90)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
-
---Table 5:trip_plan_destinations
+-- Table 5: trip_plan_destinations (M:N junction table)
 CREATE TABLE IF NOT EXISTS trip_plan_destinations (
     stop_id INT AUTO_INCREMENT,
     trip_id INT NOT NULL,
@@ -112,5 +135,7 @@ CREATE TABLE IF NOT EXISTS trip_plan_destinations (
         FOREIGN KEY (destination_id)
         REFERENCES destination_core (destination_id)
         ON DELETE RESTRICT
-        ON UPDATE CASCADE
+        ON UPDATE CASCADE,
+    CONSTRAINT chk_stop_days_range
+        CHECK (planned_days >= 1 AND planned_days <= 30)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

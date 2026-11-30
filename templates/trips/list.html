@@ -5,44 +5,46 @@
 {% block content %}
 <div class="page-header">
     <div>
-        <h1 class="page-title">Trip Planner</h1>
-        <p class="page-subtitle">Build, sequence, and customize multi-destination Indian travel itineraries</p>
+        <span class="micro-label">Multi-Stop Itinerary Builder</span>
+        <h1 class="page-title" style="margin-top: 0.15rem;">Trip Planner</h1>
+        <p class="page-subtitle">Create, sequence, and customize multi-destination Indian travel itineraries</p>
     </div>
-    <a href="#createTripSection" class="btn btn-primary mobile-only-cta">+ Create New Itinerary</a>
+    <a href="#createTripSection" class="btn btn-primary btn-pill mobile-only-cta">+ Create New Itinerary</a>
 </div>
 
-<!-- Two-Step Planning Process Guide -->
-<section class="trip-process-card" aria-label="How Trip Planning Works" style="background-color: var(--bg-surface); border: 1px solid var(--border-light); border-radius: var(--radius-lg); padding: 1.25rem 1.5rem; margin-bottom: 2rem; box-shadow: var(--shadow-sm);">
-    <h2 style="font-size: 1.05rem; font-weight: 700; color: var(--color-primary); margin-bottom: 0.85rem; display: flex; align-items: center; gap: 0.5rem;">
-        🗺️ How Trip Planning Works
-    </h2>
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
+<!-- Planning Guide & Public Scope Note -->
+<section class="detail-section" aria-label="How Trip Planning Works" style="margin-bottom: 1.75rem;">
+    <h2 class="section-heading" style="margin-bottom: 0.95rem;">How Trip Planning Works</h2>
+    <div class="form-grid-2">
         <div style="display: flex; gap: 0.85rem; align-items: flex-start;">
-            <span style="display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 30px; background-color: var(--color-primary); color: #ffffff; border-radius: 50%; font-weight: 700; font-size: 0.9rem;">1</span>
+            <span style="display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 30px; background-color: var(--color-primary); color: #ffffff; border-radius: 50%; font-weight: 700; font-size: 0.88rem;">1</span>
             <div>
-                <strong style="color: var(--color-primary); font-size: 0.96rem;">Create your itinerary</strong>
-                <p style="color: var(--text-muted); font-size: 0.88rem; margin-top: 0.25rem; line-height: 1.5;">
-                    Give your plan a name, choose a starting city, and set its planned duration.
+                <strong style="color: var(--color-primary); font-size: 0.95rem;">Create your itinerary</strong>
+                <p style="color: var(--text-muted); font-size: 0.87rem; margin-top: 0.2rem; line-height: 1.5;">
+                    Choose a title, departure hub, and overall planned duration.
                 </p>
             </div>
         </div>
         <div style="display: flex; gap: 0.85rem; align-items: flex-start;">
-            <span style="display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 30px; background-color: var(--color-accent); color: #ffffff; border-radius: 50%; font-weight: 700; font-size: 0.9rem;">2</span>
+            <span style="display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 30px; background-color: var(--color-accent); color: #ffffff; border-radius: 50%; font-weight: 700; font-size: 0.88rem;">2</span>
             <div>
-                <strong style="color: var(--color-primary); font-size: 0.96rem;">Add destinations</strong>
-                <p style="color: var(--text-muted); font-size: 0.88rem; margin-top: 0.25rem; line-height: 1.5;">
-                    Open the itinerary, select the places you want to visit, specify the number of days at each stop, and arrange their order.
+                <strong style="color: var(--color-primary); font-size: 0.95rem;">Sequence destinations &amp; stay days</strong>
+                <p style="color: var(--text-muted); font-size: 0.87rem; margin-top: 0.2rem; line-height: 1.5;">
+                    Add stops, allocate days per destination, and reorder stops cleanly.
                 </p>
             </div>
         </div>
     </div>
+    <p style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--border-light); font-size: 0.82rem; color: var(--text-muted);">
+        <strong>Note on Scope:</strong> Saved itineraries live in the shared public trip-planning workspace persisted in MySQL (the 5-table schema does not include user accounts or private trip ownership).
+    </p>
 </section>
 
 <div class="trip-planner-grid">
-    <!-- Left Column: Saved Trip Plans -->
+    <!-- Saved Trip Plans -->
     <div>
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
-            <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--color-primary); margin: 0;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.15rem;">
+            <h2 style="font-size: 1.28rem; font-weight: 700; color: var(--color-primary);">
                 Saved Itineraries
             </h2>
             <span class="badge badge-default">{{ trips|length }} Plan{% if trips|length != 1 %}s{% endif %}</span>
@@ -51,13 +53,12 @@
         {% if trips %}
             <div class="trips-card-stack">
                 {% for trip in trips %}
-                    <div class="card" style="position: relative;">
+                    {% set allocated = trip.total_allocated_days or 0 %}
+                    <article class="card">
                         <div class="card-header-bar">
-                            <span class="badge" style="background-color: #e0e7ff; color: #3730a3; font-weight: 600;">
-                                🧭 Origin: {{ trip.starting_city }}
-                            </span>
+                            <span class="badge badge-beach">Origin: {{ trip.starting_city }}</span>
                             <span class="badge {% if trip.total_stops > 0 %}badge-heritage{% else %}badge-default{% endif %}">
-                                📍 {{ trip.total_stops }} stop{% if trip.total_stops != 1 %}s{% endif %}
+                                {{ trip.total_stops }} stop{% if trip.total_stops != 1 %}s{% endif %}
                             </span>
                         </div>
                         <h3 style="margin-bottom: 0.35rem;">
@@ -65,15 +66,21 @@
                                 {{ trip.trip_name }}
                             </a>
                         </h3>
-                        <div class="card-location">
-                            ⏱️ Target Duration: <strong>{{ trip.planned_duration_days }} days</strong>
+                        <div class="card-location" style="flex-wrap: wrap;">
+                            <span>Planned Trip: <strong>{{ trip.planned_duration_days }} days</strong></span>
+                            <span>&bull;</span>
+                            <span>Allocated Stops: <strong>{{ allocated }} days</strong></span>
+                            {% if allocated > trip.planned_duration_days %}
+                                <span class="badge badge-religious">Exceeds target by {{ allocated - trip.planned_duration_days }}d</span>
+                            {% endif %}
                         </div>
+
                         {% if trip.notes %}
                             <p class="card-desc" style="font-style: italic; color: var(--text-muted);">
                                 "{{ trip.notes[:120] }}{% if trip.notes|length > 120 %}...{% endif %}"
                             </p>
                         {% else %}
-                            <p class="card-desc" style="color: var(--text-light); font-size: 0.88rem;">
+                            <p class="card-desc" style="color: var(--text-light); font-size: 0.87rem;">
                                 No special notes added.
                             </p>
                         {% endif %}
@@ -81,53 +88,52 @@
                         <div class="card-footer-actions">
                             {% if trip.total_stops == 0 %}
                                 <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
-                                    <a href="{{ url_for('trip_detail', trip_id=trip.trip_id) }}#addStopSection" class="btn btn-primary btn-sm">
-                                        📍 Add first destination
+                                    <a href="{{ url_for('trip_detail', trip_id=trip.trip_id) }}#addStopSection" class="btn btn-primary btn-pill btn-sm">
+                                        Add first destination
                                     </a>
-                                    <a href="{{ url_for('destination_list') }}" class="btn btn-secondary btn-sm">
+                                    <a href="{{ url_for('destination_list') }}" class="btn btn-secondary btn-pill btn-sm">
                                         Explore Destinations
                                     </a>
                                 </div>
                             {% else %}
-                                <a href="{{ url_for('trip_detail', trip_id=trip.trip_id) }}" class="btn btn-primary btn-sm">
+                                <a href="{{ url_for('trip_detail', trip_id=trip.trip_id) }}" class="btn btn-primary btn-pill btn-sm">
                                     Manage Itinerary
                                 </a>
                             {% endif %}
-                            <div style="display: flex; gap: 0.35rem; margin-left: auto;">
-                                <a href="{{ url_for('trip_edit', trip_id=trip.trip_id) }}" class="btn btn-secondary btn-sm" title="Edit Trip Details" aria-label="Edit Trip {{ trip.trip_name }}">
-                                    ✏️
+                            <div style="display: flex; gap: 0.4rem; margin-left: auto;">
+                                <a href="{{ url_for('trip_edit', trip_id=trip.trip_id) }}" class="btn btn-secondary btn-pill btn-sm" aria-label="Edit Trip {{ trip.trip_name }}">
+                                    Edit
                                 </a>
                                 <button type="button"
-                                        class="btn btn-danger btn-sm btn-delete-trigger"
-                                        title="Delete Trip Plan"
+                                        class="btn btn-danger btn-pill btn-sm btn-delete-trigger"
                                         aria-label="Delete Trip {{ trip.trip_name }}"
                                         data-action="{{ url_for('trip_delete', trip_id=trip.trip_id) }}"
                                         data-name="{{ trip.trip_name }}"
                                         data-title="Delete this trip plan?"
                                         data-warning="{% if trip.total_stops > 0 %}This trip contains {{ trip.total_stops }} scheduled destination{% if trip.total_stops != 1 %}s{% endif %}. Deleting the plan will also remove these stops. This action cannot be undone.{% else %}This trip has no scheduled destinations. Deleting the trip plan cannot be undone.{% endif %}">
-                                    🗑️
+                                    Delete
                                 </button>
                             </div>
                         </div>
-                    </div>
+                    </article>
                 {% endfor %}
             </div>
         {% else %}
-            <div style="background-color: var(--bg-surface); border: 1px dashed var(--border-light); border-radius: var(--radius-lg); padding: 2.5rem 1.5rem; text-align: center;">
+            <div class="detail-section" style="border-style: dashed; padding: 2.5rem 1.5rem; text-align: center;">
                 <h3 style="color: var(--color-primary); margin-bottom: 0.5rem; font-size: 1.15rem;">No Trip Plans Created Yet</h3>
-                <p style="color: var(--text-muted); font-size: 0.92rem; margin: 0 auto; max-width: 480px; line-height: 1.5;">
-                    Use the creation form on the right to start your first travel plan. You can then add destinations, sequence stops, and configure stay durations.
+                <p style="color: var(--text-muted); font-size: 0.92rem; margin: 0 auto; max-width: 460px; line-height: 1.55;">
+                    Use the creation form to start your first travel plan, then add destinations, sequence stops, and allocate stay durations.
                 </p>
             </div>
         {% endif %}
     </div>
 
-    <!-- Right Column: Compact Create Form -->
+    <!-- Create Form -->
     <div id="createTripSection">
         <div class="detail-section trip-planner-form-panel">
-            <h2 class="section-heading" style="margin-bottom: 0.5rem;">✨ Create a New Itinerary</h2>
-            <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1.25rem; line-height: 1.5;">
-                Set up your travel plan with a starting hub. You will add and organize destinations after creating your itinerary.
+            <h2 class="section-heading" style="margin-bottom: 0.5rem;">Create a New Itinerary</h2>
+            <p style="color: var(--text-muted); font-size: 0.87rem; margin-bottom: 1.25rem; line-height: 1.5;">
+                Set up your travel plan with a starting hub. You will add and organize destination stops on the next screen.
             </p>
 
             <form method="POST" action="{{ url_for('trip_create') }}" class="needs-validation">
@@ -136,14 +142,11 @@
                 <div class="form-group" style="margin-bottom: 1rem;">
                     <label class="form-label" for="trip_name">Itinerary Name *</label>
                     <input type="text" id="trip_name" name="trip_name" class="form-control" required maxlength="150" placeholder="e.g. Tamil Nadu Temple Trail">
-                    <small style="display: block; margin-top: 0.35rem; color: var(--text-muted); font-size: 0.82rem; line-height: 1.4;">
-                        Example: Tamil Nadu Temple Trail. You will add the destinations after creating your itinerary.
-                    </small>
                 </div>
 
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1rem;">
+                <div class="form-grid-2" style="margin-bottom: 1rem;">
                     <div class="form-group">
-                        <label class="form-label" for="planned_duration_days">Duration (Days) *</label>
+                        <label class="form-label" for="planned_duration_days">Planned Duration (Days) *</label>
                         <input type="number" id="planned_duration_days" name="planned_duration_days" class="form-control" required min="1" max="90" value="7">
                     </div>
 
@@ -160,11 +163,11 @@
 
                 <div class="form-group" style="margin-bottom: 1.25rem;">
                     <label class="form-label" for="notes">Trip Notes (Optional)</label>
-                    <textarea id="notes" name="notes" class="form-control" rows="3" placeholder="Travel companions, preferred season, packing items..."></textarea>
+                    <textarea id="notes" name="notes" class="form-control" rows="3" placeholder="Travel companions, preferred season, packing reminders..."></textarea>
                 </div>
 
-                <button type="submit" class="btn btn-primary" style="width: 100%;">
-                    💾 Create Itinerary
+                <button type="submit" class="btn btn-primary btn-pill" style="width: 100%;">
+                    Create Itinerary
                 </button>
             </form>
         </div>

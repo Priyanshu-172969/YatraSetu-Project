@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Access Denied - YatraSetu{% endblock %}
+
+{% block content %}
+<div class="error-card">
+    <span class="error-code error-code--danger">403</span>
+    <h1 class="error-heading">Access Denied</h1>
+    <p class="error-copy">
+        Your current session does not hold the required permissions for this administrative action.
+    </p>
+    <div class="error-actions">
+        <a href="{{ url_for('home') }}" class="btn btn-primary btn-pill">Return to Public Site</a>
+        {% if not is_admin %}
+            <a href="{{ url_for('admin_login') }}" class="btn btn-secondary btn-pill">Admin Login</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

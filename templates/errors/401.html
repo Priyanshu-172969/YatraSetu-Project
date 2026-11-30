@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Authentication Required - YatraSetu{% endblock %}
+
+{% block content %}
+<div class="error-card">
+    <span class="error-code error-code--warning">401</span>
+    <h1 class="error-heading">Administrator Authentication Required</h1>
+    <p class="error-copy">
+        Your request requires an active administrator session. Please sign in to continue to the management workspace.
+    </p>
+    <div class="error-actions">
+        <a href="{{ url_for('admin_login') }}" class="btn btn-primary btn-pill">Admin Login</a>
+        <a href="{{ url_for('home') }}" class="btn btn-secondary btn-pill">Return Home</a>
+    </div>
+</div>
+{% endblock %}

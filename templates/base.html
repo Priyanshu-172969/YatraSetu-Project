@@ -4,14 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}YatraSetu: Indian Destination Explorer & Trip Planner{% endblock %}</title>
-    <!-- Brand Favicons & Icons -->
     <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='images/favicon.png') }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='images/apple-touch-icon.png') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-    <!-- Top Navigation Bar -->
     <header class="navbar">
         <div class="nav-container">
             <a href="{{ url_for('home') }}" class="brand-logo" aria-label="YatraSetu Home">
@@ -19,29 +17,64 @@
                 <span class="brand-name"><span class="brand-yatra">Yatra</span><span class="brand-setu">Setu</span></span>
                 <span class="brand-badge">India</span>
             </a>
-            <nav>
+
+            <button type="button"
+                    id="navToggleBtn"
+                    class="nav-toggle-btn"
+                    aria-label="Toggle navigation menu"
+                    aria-expanded="false"
+                    aria-controls="primaryNav">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+
+            <nav id="primaryNav" class="site-nav" aria-label="Primary Navigation">
                 <ul class="nav-links">
                     <li><a href="{{ url_for('home') }}" class="{% if request.endpoint == 'home' %}active{% endif %}">Home</a></li>
-                    <li><a href="{{ url_for('destination_list') }}" class="{% if request.endpoint == 'destination_list' %}active{% endif %}">Explore</a></li>
+                    <li><a href="{{ url_for('destination_list') }}" class="{% if request.endpoint in ('destination_list', 'destination_detail') %}active{% endif %}">Explore</a></li>
                     <li><a href="{{ url_for('budget_compare') }}" class="{% if request.endpoint == 'budget_compare' %}active{% endif %}">Budgets</a></li>
                     <li><a href="{{ url_for('trip_list') }}" class="{% if request.endpoint and request.endpoint.startswith('trip_') %}active{% endif %}">Trip Planner</a></li>
-                    <li><a href="{{ url_for('reports_dashboard') }}" class="{% if request.endpoint == 'reports_dashboard' %}active{% endif %}">Reports</a></li>
-                    <li><a href="{{ url_for('manage_destinations') }}" class="nav-cta {% if request.endpoint and request.endpoint.startswith('manage_') %}active{% endif %}">Manage</a></li>
+
+                    {% if is_admin %}
+                        <li>
+                            <a href="{{ url_for('manage_destinations') }}"
+                               class="nav-cta {% if request.endpoint in ('manage_destinations', 'destination_create', 'destination_edit') %}active{% endif %}">
+                                Manage
+                            </a>
+                        </li>
+                        <li class="nav-admin-group">
+                            <span class="nav-admin-pill" title="Signed in administrator">
+                                Admin{% if admin_username %}: {{ admin_username }}{% endif %}
+                            </span>
+                            <form method="POST" action="{{ url_for('admin_logout') }}" style="display: inline;">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="nav-logout-btn">Logout</button>
+                            </form>
+                        </li>
+                    {% else %}
+                        <li>
+                            <a href="{{ url_for('admin_login') }}"
+                               class="nav-cta {% if request.endpoint == 'admin_login' %}active{% endif %}">
+                                Manage
+                            </a>
+                        </li>
+                    {% endif %}
                 </ul>
             </nav>
         </div>
     </header>
 
-    <!-- Main Content Area -->
     <main class="main-wrapper">
-        <!-- Flash Messages -->
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
-                <div class="flash-container">
+                <div class="flash-container" role="status" aria-live="polite">
                     {% for category, message in messages %}
                         <div class="alert alert-{{ category if category != 'error' else 'danger' }}">
                             <span>{{ message }}</span>
-                            <button type="button" class="alert-close" aria-label="Close alert">&times;</button>
+                            <button type="button" class="alert-close" aria-label="Dismiss notification">&times;</button>
                         </div>
                     {% endfor %}
                 </div>
@@ -51,44 +84,43 @@
         {% block content %}{% endblock %}
     </main>
 
-    <!-- Generic Confirmation Modal for Deletions -->
-    <div id="deleteConfirmModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <!-- Generic Accessible Confirmation Modal for Deletions -->
+    <div id="deleteConfirmModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
         <div class="modal-box">
             <div class="modal-header">
                 <h3 id="modalTitle" class="modal-title">Confirm Deletion</h3>
             </div>
             <div class="modal-body">
                 <p id="deleteItemPrompt">Are you sure you want to delete <strong id="deleteItemName">this record</strong>?</p>
-                <p id="deleteWarningText" style="color: var(--color-danger); margin-top: 0.5rem; font-size: 0.88rem; line-height: 1.5;">
+                <p id="deleteWarningText" style="color: var(--color-danger); margin-top: 0.55rem; font-size: 0.88rem; line-height: 1.5;">
                     This action is permanent and cannot be undone.
                 </p>
             </div>
             <div class="modal-footer">
-                <button type="button" id="deleteCancelBtn" class="btn btn-secondary">Cancel</button>
+                <button type="button" id="deleteCancelBtn" class="btn btn-secondary btn-pill">Cancel</button>
                 <form id="deleteConfirmForm" method="POST" style="display: inline;">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <button type="submit" id="deleteConfirmSubmitBtn" class="btn btn-danger">Delete</button>
+                    <button type="submit" id="deleteConfirmSubmitBtn" class="btn btn-danger btn-pill">Delete</button>
                 </form>
             </div>
         </div>
     </div>
 
-    <!-- Application Footer -->
     <footer class="footer">
         <div class="footer-container">
             <div class="footer-brand-wrap">
-                <img src="{{ url_for('static', filename='images/logo-emblem-badge.png') }}" alt="YatraSetu Heritage Travel Emblem" class="footer-logo" width="46" height="46">
+                <img src="{{ url_for('static', filename='images/logo-emblem-badge.png') }}" alt="YatraSetu Heritage Travel Emblem" class="footer-logo" width="48" height="48">
                 <div class="footer-copy">
                     <strong class="footer-title"><span class="brand-yatra">Yatra</span><span class="brand-setu">Setu</span>: An Indian Destination Explorer and Trip Planner</strong>
                     <span class="footer-tagline">Explore • Plan • Experience</span>
-                    <span class="footer-subtext">College DBMS Individual Academic Project | MySQL & Python Flask</span>
+                    <span class="footer-subtext">Indian Heritage Travel Atlas &bull; College DBMS Academic Project (MySQL &amp; Python Flask)</span>
                 </div>
             </div>
             <ul class="footer-links">
-                <li><a href="{{ url_for('destination_list') }}">Destinations</a></li>
-                <li><a href="{{ url_for('budget_compare') }}">Budget Analysis</a></li>
-                <li><a href="{{ url_for('trip_list') }}">Itineraries</a></li>
-                <li><a href="{{ url_for('reports_dashboard') }}">Reports</a></li>
+                <li><a href="{{ url_for('destination_list') }}">Explore</a></li>
+                <li><a href="{{ url_for('budget_compare') }}">Budgets</a></li>
+                <li><a href="{{ url_for('trip_list') }}">Trip Planner</a></li>
+                <li><a href="{% if is_admin %}{{ url_for('manage_destinations') }}{% else %}{{ url_for('admin_login') }}{% endif %}">Manage</a></li>
             </ul>
         </div>
     </footer>

@@ -97,8 +97,12 @@ class TestBackendFixes(unittest.TestCase):
             self.assertIn(b"Stop duration must be between 1 and 30 days", response.data)
 
     def test_destination_create_required_fields_validation(self):
-        """Verifies missing required fields in destination_create returns error with entered fields."""
+        """Verifies missing required fields in destination_create returns error with entered fields for authenticated admin."""
         app.config['WTF_CSRF_ENABLED'] = False
+        with self.client.session_transaction() as sess:
+            sess['is_admin'] = True
+            sess['admin_role'] = 'admin'
+            sess['admin_username'] = 'admin'
         response = self.client.post('/destinations/new', data={
             'place_name': 'Incomplete Destination',
             'locality_city': 'City Only'

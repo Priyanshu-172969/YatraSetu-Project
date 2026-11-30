@@ -8,19 +8,20 @@ import os
 import csv
 import unittest
 from unittest.mock import patch
-from app import app, get_destination_image, split_urls
+from app import app, get_destination_image, split_urls, reset_image_metadata_cache
 
 class TestImagesAndFilters(unittest.TestCase):
 
     def setUp(self):
         app.config['TESTING'] = True
         app.config['WTF_CSRF_ENABLED'] = False
+        reset_image_metadata_cache()
         self.client = app.test_client()
 
-    def test_all_30_destination_ids_map_to_authoritative_csv_and_valid_images(self):
+    def test_all_50_destination_ids_map_to_authoritative_csv_and_valid_images(self):
         """
         Authoritative verification:
-        Opens destination_core.csv and verifies that for each destination_id:
+        Opens destination_core.csv and verifies that for each of the 50 destination_ids:
         1. An image metadata record exists.
         2. meta['place_name'] exactly matches the CSV place_name.
         3. The corresponding image file exists locally on disk and has substantial size (> 5 KB).
@@ -34,7 +35,7 @@ class TestImagesAndFilters(unittest.TestCase):
             reader = csv.DictReader(f)
             csv_records = list(reader)
 
-        self.assertEqual(len(csv_records), 30, "destination_core.csv must contain exactly 30 records")
+        self.assertEqual(len(csv_records), 50, "destination_core.csv must contain exactly 50 records")
 
         for row in csv_records:
             dest_id = int(row['destination_id'])

@@ -3,33 +3,35 @@
 {% block title %}{{ destination.place_name }} - YatraSetu{% endblock %}
 
 {% block content %}
-<!-- Breadcrumb navigation -->
-<div style="margin-bottom: 1.25rem; font-size: 0.88rem; color: var(--text-muted);">
-    <a href="{{ url_for('destination_list') }}" style="color: var(--color-accent); text-decoration: none;">&larr; Back to Destinations</a>
-    <span> / </span>
+<nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="{{ url_for('destination_list') }}">&larr; Back to Destinations</a>
+    <span aria-hidden="true">/</span>
     <span>{{ destination.state_ut }}</span>
-    <span> / </span>
+    <span aria-hidden="true">/</span>
     <span>{{ destination.place_name }}</span>
-</div>
+</nav>
 
-<!-- Header -->
 <div class="page-header">
     <div>
-        <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; flex-wrap: wrap;">
+        <div style="display: flex; align-items: center; gap: 0.65rem; margin-bottom: 0.5rem; flex-wrap: wrap;">
             <span class="badge {{ destination.category | category_badge }}">{{ destination.category }}</span>
-            <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500;">{{ destination.state_ut }}</span>
+            <span class="card-state-label">{{ destination.state_ut }}</span>
         </div>
         <h1 class="page-title">{{ destination.place_name }}</h1>
-        <p class="page-subtitle">📍 {{ destination | format_location(append_district=True) }}</p>
+        <p class="page-subtitle">{{ destination | format_location(append_district=True) }}</p>
     </div>
     <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-        <a href="{{ url_for('budget_compare', destination_id=destination.destination_id) }}" class="btn btn-primary">
-            💰 Compare Budgets
+        <a href="{{ url_for('budget_compare', destination_id=destination.destination_id) }}" class="btn btn-primary btn-pill">
+            Compare City Budgets
         </a>
+        {% if is_admin %}
+            <a href="{{ url_for('destination_edit', destination_id=destination.destination_id) }}" class="btn btn-secondary btn-pill">
+                Edit Record
+            </a>
+        {% endif %}
     </div>
 </div>
 
-<!-- Prominent Destination Hero Photograph with Verified Attribution or Polished Fallback -->
 {% set dest_image = destination.destination_id | destination_image %}
 {% if dest_image %}
     <div class="detail-hero-media">
@@ -48,45 +50,40 @@
         </div>
     </div>
 {% else %}
-    <div class="detail-hero-fallback" style="background: linear-gradient(135deg, #1a2b49 0%, #2c426b 100%); color: #ffffff; border-radius: var(--radius-lg); padding: 2.5rem 2rem; margin-bottom: 2rem; display: flex; align-items: center; gap: 1.5rem; box-shadow: var(--shadow-md);">
-        <div style="font-size: 3rem; line-height: 1;" aria-hidden="true">🏛️</div>
-        <div>
-            <h3 style="font-size: 1.35rem; font-weight: 700; margin-bottom: 0.35rem; color: #ffffff;">{{ destination.place_name }}</h3>
-            <p style="color: #cbd5e1; font-size: 0.92rem; margin: 0; line-height: 1.4;">
-                Curated photograph not yet cataloged for this destination record in the local image archive.
-            </p>
-        </div>
+    <div class="detail-hero-fallback" style="background: linear-gradient(135deg, #162844 0%, #27416b 100%); color: #ffffff; border-radius: var(--radius-lg); padding: 2.25rem 2rem; margin-bottom: 2rem; box-shadow: var(--shadow-md);">
+        <h2 style="font-size: 1.35rem; font-weight: 700; margin-bottom: 0.35rem; color: #ffffff;">{{ destination.place_name }}</h2>
+        <p style="color: #cbd5e1; font-size: 0.92rem; margin: 0; line-height: 1.5;">
+            Curated photograph not yet cataloged for this destination record in the local image archive.
+        </p>
     </div>
 {% endif %}
 
-<!-- 2-Column Detail Layout -->
 <div class="detail-grid">
-    <!-- Left Column: Main Narrative & Details -->
+    <!-- Main Column -->
     <div>
         <div class="detail-section">
-            <h2 class="section-heading">About the Destination</h2>
-            <p style="font-size: 1.05rem; line-height: 1.7; color: var(--text-main); margin-bottom: 1.5rem;">
+            <h2 class="section-heading">Overview &amp; Significance</h2>
+            <p style="font-size: 1.03rem; line-height: 1.72; color: var(--text-main); margin-bottom: 1.5rem;">
                 {{ destination.description }}
             </p>
 
-            <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--color-primary); margin-bottom: 0.5rem;">Major Attractions & Highlights</h3>
-            <p style="color: var(--text-main); line-height: 1.6; margin-bottom: 1.5rem;">
+            <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--color-primary); margin-bottom: 0.45rem;">Major Attractions &amp; Highlights</h3>
+            <p style="color: var(--text-main); line-height: 1.62; margin-bottom: 1.5rem;">
                 {{ destination.major_attractions }}
             </p>
 
-            <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--color-primary); margin-bottom: 0.5rem;">How to Reach</h3>
-            <p style="color: var(--text-main); line-height: 1.6;">
+            <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--color-primary); margin-bottom: 0.45rem;">How to Reach</h3>
+            <p style="color: var(--text-main); line-height: 1.62;">
                 {{ destination.how_to_reach }}
             </p>
         </div>
 
-        <!-- Add to Trip Plan Section -->
         <div class="detail-section">
             <h2 class="section-heading">Add to a Trip Plan</h2>
             {% if trips %}
-                <form method="POST" action="{{ url_for('trip_add_stop_from_dest', destination_id=destination.destination_id) }}" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end;">
+                <form method="POST" action="{{ url_for('trip_add_stop_from_dest', destination_id=destination.destination_id) }}" class="form-grid-2-1" style="align-items: flex-end;">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <div class="form-group" style="flex: 2; min-width: 220px;">
+                    <div class="form-group">
                         <label class="form-label" for="tripSelect">Select Saved Itinerary</label>
                         <select id="tripSelect" name="trip_id" class="form-control" required>
                             {% for trip in trips %}
@@ -94,20 +91,22 @@
                             {% endfor %}
                         </select>
                     </div>
-                    <div class="form-group" style="flex: 1; min-width: 120px;">
-                        <label class="form-label" for="plannedDays">Planned Days</label>
+                    <div class="form-group">
+                        <label class="form-label" for="plannedDays">Stay Days</label>
                         <input type="number" id="plannedDays" name="planned_days" class="form-control" value="1" min="1" max="30" required>
                     </div>
-                    <button type="submit" class="btn btn-primary">+ Add Stop</button>
+                    <div class="form-span-2">
+                        <button type="submit" class="btn btn-primary btn-pill">+ Add Stop to Itinerary</button>
+                    </div>
                 </form>
             {% else %}
-                <p style="color: var(--text-muted); margin-bottom: 1rem;">You don't have any trip plans yet.</p>
-                <a href="{{ url_for('trip_list') }}" class="btn btn-secondary btn-sm">Create a Trip Plan First</a>
+                <p style="color: var(--text-muted); margin-bottom: 1rem;">No itineraries exist yet. Create one in the Trip Planner first.</p>
+                <a href="{{ url_for('trip_list') }}" class="btn btn-secondary btn-pill btn-sm">Open Trip Planner</a>
             {% endif %}
         </div>
     </div>
 
-    <!-- Right Column: Operational Logistics & Metadata -->
+    <!-- Logistics Sidebar -->
     <div>
         <div class="detail-section">
             <h2 class="section-heading">Visiting Logistics</h2>
@@ -121,43 +120,48 @@
                     <span class="info-val">{{ destination.opening_hours_text }}</span>
                 </div>
                 <div class="info-row">
-                    <span class="info-label">Entry Fee</span>
+                    <span class="info-label">Entry Fees &amp; Permits</span>
                     <span class="info-val">{{ destination.entry_fee_text }}</span>
                 </div>
-                <div class="info-row">
+                <div class="info-row" style="border-bottom: none; padding-bottom: 0;">
                     <span class="info-label">Local Languages</span>
                     <span class="info-val">{{ destination.local_languages }}</span>
                 </div>
             </div>
         </div>
 
+        <div class="alert alert-info" style="margin-bottom: 1.5rem;">
+            <div>
+                <strong style="display: block; margin-bottom: 0.2rem;">Verification Advisory</strong>
+                Entry fees, permit quotas, ferry/road access, and temple darshan hours can change seasonally. Always confirm current schedules via the official portals below before travelling.
+            </div>
+        </div>
+
         <div class="detail-section">
-            <h2 class="section-heading">Verified Reference Sources</h2>
+            <h2 class="section-heading">Official &amp; Supporting Sources</h2>
             <div class="info-list">
                 <div>
                     <span class="info-label" style="display: block; margin-bottom: 0.25rem;">Primary Official Portal</span>
                     {% if destination.primary_official_source_url %}
-                        <a href="{{ destination.primary_official_source_url }}" target="_blank" rel="noopener noreferrer" style="color: var(--color-accent); word-break: break-all; font-size: 0.88rem;">
+                        <a href="{{ destination.primary_official_source_url }}" target="_blank" rel="noopener noreferrer" style="color: var(--color-accent); word-break: break-all; font-size: 0.87rem;">
                             {{ destination.primary_official_source_url }} &nearr;
                         </a>
                     {% else %}
-                        <span style="color: var(--text-muted); font-size: 0.88rem;">Not available</span>
+                        <span style="color: var(--text-muted); font-size: 0.87rem;">Not available</span>
                     {% endif %}
                 </div>
                 {% if destination.supporting_source_urls %}
                     {% set support_urls = destination.supporting_source_urls | split_urls %}
                     {% if support_urls %}
-                        <div style="margin-top: 0.75rem;">
+                        <div style="margin-top: 0.65rem;">
                             <span class="info-label" style="display: block; margin-bottom: 0.25rem;">
                                 Supporting Reference{% if support_urls|length > 1 %}s{% endif %}
                             </span>
                             <div style="display: flex; flex-direction: column; gap: 0.45rem;">
                                 {% for u in support_urls %}
-                                    <div>
-                                        <a href="{{ u }}" target="_blank" rel="noopener noreferrer" style="color: var(--color-primary-light); word-break: break-all; font-size: 0.88rem;">
-                                            {{ u }} &nearr;
-                                        </a>
-                                    </div>
+                                    <a href="{{ u }}" target="_blank" rel="noopener noreferrer" style="color: var(--color-primary-light); word-break: break-all; font-size: 0.87rem;">
+                                        {{ u }} &nearr;
+                                    </a>
                                 {% endfor %}
                             </div>
                         </div>

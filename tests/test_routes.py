@@ -66,6 +66,7 @@ class TestFlaskRoutes(unittest.TestCase):
                     self.assertIn(b"YatraSetu", response.data)
                     self.assertIn(b"Taj Mahal", response.data)
                     self.assertIn(b"Uttar Pradesh", response.data)
+                    self.assertNotIn(b"/reports", response.data)
 
     def test_destination_explorer_route_with_mocked_db(self):
         """Verifies destination explorer rendering, filters, and pagination parameters."""
@@ -171,14 +172,12 @@ class TestFlaskRoutes(unittest.TestCase):
         }, follow_redirects=True)
         self.assertIn(b"Trip name and starting city are required", response.data)
 
-    def test_reports_dashboard_rendering(self):
-        """Verifies SQL reports page renders queries output properly."""
-        with patch('app.fetch_all', return_value=[]):
-            response = self.client.get('/reports')
-            self.assertEqual(response.status_code, 200)
-            self.assertIn(b"SQL Analytics & Reports Dashboard", response.data)
-            self.assertIn(b"State Distribution", response.data)
-            self.assertIn(b"Category Counts", response.data)
+    def test_reports_route_completely_removed(self):
+        """Verifies the removed /reports route returns 404 and Reports template does not exist."""
+        import os
+        response = self.client.get('/reports')
+        self.assertEqual(response.status_code, 404)
+        self.assertFalse(os.path.exists(os.path.join(app.root_path, 'templates', 'reports', 'index.html')))
 
 if __name__ == '__main__':
     unittest.main()

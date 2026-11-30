@@ -1,12 +1,15 @@
 import os
+import secrets
+from datetime import timedelta
 from dotenv import load_dotenv
 
 # Load environment variables from a local .env file if it exists
 load_dotenv()
 
+
 class Config:
-    """Application and MySQL configuration settings."""
-    
+    """Application, session security, admin auth, and MySQL configuration."""
+
     # MySQL Database Connection Settings
     MYSQL_HOST = os.environ.get('MYSQL_HOST', '127.0.0.1')
     MYSQL_PORT = int(os.environ.get('MYSQL_PORT', 3306))
@@ -14,9 +17,22 @@ class Config:
     MYSQL_USER = os.environ.get('MYSQL_USER', 'root')
     MYSQL_PASSWORD = os.environ.get('MYSQL_PASSWORD', '')
 
-    # Flask Configuration (debug defaults to False for safety; set FLASK_DEBUG=1 in .env for dev)
-    SECRET_KEY = os.environ.get('SECRET_KEY', 'yatrasetu-default-session-key-dev')
+    # Flask Session & Cookie Security
+    SECRET_KEY = os.environ.get('SECRET_KEY') or secrets.token_hex(32)
     DEBUG = os.environ.get('FLASK_DEBUG', 'False').lower() in ('true', '1', 't')
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = 'Lax'
+    SESSION_COOKIE_SECURE = os.environ.get('SESSION_COOKIE_SECURE', 'False').lower() in ('true', '1', 't')
+    PERMANENT_SESSION_LIFETIME = timedelta(hours=int(os.environ.get('SESSION_LIFETIME_HOURS', 2)))
+
+    # Administrator Credentials (fail-closed if unset; never ships a default password)
+    ADMIN_USERNAME = os.environ.get('ADMIN_USERNAME', '').strip()
+    ADMIN_PASSWORD_HASH = os.environ.get('ADMIN_PASSWORD_HASH', '').strip()
+
+    @classmethod
+    def admin_configured(cls):
+        """Returns True only when both administrator username and password hash are configured."""
+        return bool(cls.ADMIN_USERNAME and cls.ADMIN_PASSWORD_HASH)
 
     @classmethod
     def get_db_config(cls, include_database=True):

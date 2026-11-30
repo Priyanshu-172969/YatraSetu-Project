@@ -1,289 +1,156 @@
-# 🏛️ YatraSetu: An Indian Destination Explorer and Trip Planner
+# YatraSetu V2: An Indian Destination Explorer and Trip Planner
 
-> **College DBMS Individual Academic Project**  
-> **Technologies:** Python 3 (Flask), MySQL Community Server, HTML5, CSS3, Vanilla JavaScript, `mysql-connector-python`  
-> **Tools:** Visual Studio Code and MySQL Workbench  
-> **Operating Environment:** Windows Local Development (Port `5000` / MySQL Port `3306`)
-
----
-
-## 1. Project Title & Real-World Problem Statement
-
-### Title
-**YatraSetu: An Indian Destination Explorer and Trip Planner**
-
-### Problem Statement
-India possesses extraordinary cultural, archaeological, and natural travel destinations. However, prospective domestic travelers and students face significant challenges when planning journeys:
-1. **Origin-Dependent Tariffs:** Travel expenses vary drastically based on the starting city (e.g., traveling to Agra or Varanasi from New Delhi vs. from Bengaluru or Kolkata entails completely different transit allowances, durations, and onward transport).
-2. **Scattered Logistics:** Monument opening hours, ASI entry fee structures, and transit connections are fragmented across disparate websites.
-3. **Lack of Realistic Budget Estimators:** Most commercial travel portals display dynamic, commercial tour packages rather than itemized realistic baseline costs (long-distance transit, onward connections, local auto/taxi fares, lodging, food/water, monument permits, and safety margins).
-
-### Solution
-**YatraSetu** solves these problems by providing a unified, database-driven platform where travelers can:
-- Explore destinations categorized by geography, heritage classification, and visiting guidelines.
-- Compare itemized 23-attribute budget estimates across major Indian starting hubs (Bengaluru, Kolkata, New Delhi).
-- Create, customize, sequence, and manage multi-destination travel itineraries persisted in MySQL.
-- Analyze travel statistics using advanced SQL queries (aggregates, grouping, multi-table joins, and subqueries).
+> **College DBMS Individual Academic Project (V2 Release)**  
+> **Stack:** Python 3 (Flask), MySQL Community Server (8.0+), HTML5, Jinja2, Vanilla CSS3, Vanilla JavaScript, `mysql-connector-python`, `Werkzeug`  
+> **Operating Environment:** Local Development (`127.0.0.1:5000` / MySQL `127.0.0.1:3306`)
 
 ---
 
-## 2. Objectives & Main Features
+## 1. Project Overview & Problem Statement
 
-- **Database-Driven Design:** Exactly 5 normalized relational tables in MySQL (`yatrasetu_db`).
-- **Complete CRUD Operations:** Full create, read, update, and delete functionality for Destinations and Trip Plans.
-- **Relational Integrity:** Enforces strict Foreign Key constraints (`ON DELETE CASCADE` for trip stops, `ON DELETE RESTRICT` to prevent deleting destinations active in user itineraries).
-- **Multi-Hub Budget Comparison:** Side-by-side comparison of 8 audited cost components across departure cities.
-- **Ordered Itinerary Planner:** Custom sequencing of trip stops with automatic gap-free re-numbering.
-- **SQL Analytics Dashboard:** Real-time DBMS reports demonstrating `COUNT`, `AVG`, `GROUP BY`, `HAVING`, `INNER/LEFT JOIN`, and Subqueries.
-- **Atomic Importer:** Automated validation and importer for `destination_core.csv`, `destination_details.csv`, and `budget_estimates.csv` with UTF-8 BOM stripping and duplicate conflict detection.
+India offers extraordinary architectural, archaeological, spiritual, wildlife, and natural travel destinations, yet domestic travellers frequently face scattered logistics and unrealistic trip-cost guesswork:
+1. **Origin-Dependent Tariffs:** Travel duration and transport allowances differ sharply depending on whether a trip starts in **New Delhi**, **Kolkata**, or **Bengaluru**.
+2. **Fragmented Logistics:** Seasonal closures, entry/permit portals (ASI, state forest departments, Inner Line Permits, island ferries), and visiting hours are spread across separate authorities.
+3. **Opaque Cost Models:** Commercial tour sites quote dynamic packages instead of transparent itemized baseline allowances.
+
+**YatraSetu V2** addresses this with:
+- **50 curated Indian destinations** across **28 States & Union Territories** and **10 controlled categories**.
+- **50 matched descriptive & logistical profiles** with verified official government/tourism portals and uncertainty notices.
+- **150 itemized indicative budget estimates** (50 destinations &times; 3 starting cities) across **8 cost components**, with explicit methodology, verification date, confidence level, limitations, and reference links.
+- **Interactive Public Trip Planner** supporting multi-stop itinerary creation, stay-day allocation, duration over-allocation warnings, stop reordering, and gap-free resequencing.
+- **Protected Administrative Workspace (`/manage/destinations`)** secured by environment-configured credentials, Werkzeug password hashing, signed Flask sessions, and server-side `@admin_required` authorization.
 
 ---
 
-## 3. Technology Stack
+## 2. Database Architecture (Preserved 5-Table Design)
 
-| Component | Technology | Role |
+YatraSetu preserves its canonical **five-table MySQL InnoDB architecture**:
+1. `destination_core` — Geographic identity and category (`destination_id` PK).
+2. `destination_details` — 1:1 companion profile (`destination_id` PK & FK, `ON DELETE CASCADE`).
+3. `budget_estimates` — 1:N itemized route costs (`budget_id` surrogate PK, `UNIQUE (destination_id, starting_city)` natural candidate key, `CHECK` constraints enforcing non-negative costs, valid nights/duration, and exact 8-component derived sum).
+4. `trip_plans` — Saved itinerary headers (`trip_id` PK, `planned_duration_days` constrained `1..90`).
+5. `trip_plan_destinations` — Ordered M:N junction table (`stop_id` surrogate PK, `UNIQUE (trip_id, visit_order)` candidate key, `ON DELETE CASCADE` from `trip_plans`, `ON DELETE RESTRICT` from `destination_core`).
+
+### Public Trip Scope & Five-Table Auth Trade-Off
+- To keep the exact 5-table schema without adding a 6th `users` table, administrator authentication uses environment-configured credentials (`ADMIN_USERNAME` and `ADMIN_PASSWORD_HASH`) with signed Flask sessions.
+- Because `trip_plans` has no user-ownership foreign key, the Trip Planner operates as a shared public workspace rather than private per-user accounts. Supporting multi-user authentication and private trips in the future would require adding a 6th `users` table.
+
+Detailed database documentation:
+- **[sql/schema.sql](file:///sql/schema.sql)**
+- **[sql/data_dictionary.md](file:///sql/data_dictionary.md)**
+- **[sql/sample_queries.sql](file:///sql/sample_queries.sql)** *(Retained academic SQL demonstrations: `INNER JOIN`, `LEFT JOIN`, multi-table joins, `COUNT`, `SUM`, `AVG`, `MIN`, `MAX`, `GROUP BY`, `HAVING`, `ORDER BY`, subqueries, and transaction-wrapped `START TRANSACTION ... ROLLBACK` CRUD examples.)*
+- **[docs/er_diagram_and_normalization.md](file:///docs/er_diagram_and_normalization.md)**
+- **[docs/viva_prep.md](file:///docs/viva_prep.md)**
+- **[docs/IMAGE_CREDITS.md](file:///docs/IMAGE_CREDITS.md)**
+
+---
+
+## 3. Application Navigation & Access Control
+
+### Primary Navigation
+- **Home (`/`)** — Photograph-led heritage hero, database-driven 4-point statistics grid, category discovery, and featured highlights.
+- **Explore (`/destinations`)** — Searchable, filterable (State/UT & Category), and paginated 50-destination catalog.
+- **Budgets (`/budgets`)** — Multi-hub indicative cost comparison across New Delhi, Kolkata, and Bengaluru with visual bars, all 8 cost components, confidence/limitations, and reference links. *(All budgets are clearly labeled: "Indicative planning estimate. Not a live fare quotation.")*
+- **Trip Planner (`/trips`)** — Public itinerary builder with stop ordering, duration allocation warnings, and MySQL persistence.
+- **Manage (`/admin/login` &rarr; `/manage/destinations`)** — Protected administrative catalog workspace.
+
+> **Note on Removed Reports UI:** The former `/reports` web page and all navbar/footer Reports links have been completely removed (`/reports` returns HTTP `404`). Academic SQL query demonstrations remain preserved and safely transaction-wrapped in `sql/sample_queries.sql`.
+
+### Access Matrix
+
+| Feature | Public Visitor | Authenticated Admin |
 |---|---|---|
-| **Database** | MySQL Community Server | Relational database management system with InnoDB engine |
-| **Backend** | Python 3.13 + Flask 3.1 | Application routing, server-side validation, transaction control |
-| **DB Connector** | `mysql-connector-python` | Official Oracle MySQL driver for parameterized query execution |
-| **Config Loader** | `python-dotenv` | Environment variable management from `.env` |
-| **Frontend** | HTML5 + Jinja2 Templates | Semantic structure and dynamic server-side rendering |
-| **Styling** | Vanilla CSS3 | Indian heritage-inspired responsive styling (self-contained, no external CDNs) |
-| **Interactivity** | Vanilla JavaScript | Delete confirmation modals, client-side validation, filter helpers |
-| **Tools** | VS Code & MySQL Workbench | Code editing and database schema management |
+| Home, Explore, Destination Details | Allowed | Allowed |
+| Budget Comparison | Allowed | Allowed |
+| Public Trip Planner | Allowed | Allowed |
+| Manage Dashboard (`/manage/destinations`) | Redirects to `/admin/login` | Allowed |
+| Create / Edit / Delete Destinations | Blocked (`302` GET / `401` POST) | Allowed (with CSRF) |
 
 ---
 
-## 4. Project Directory Structure
+## 4. Environment Configuration & Admin Password Setup
 
-```
-YatraSetu/
-│
-├── .env.example                     <- Sample environment configuration
-├── .gitignore                        <- Git ignore rules (protects credentials)
-├── requirements.txt                  <- Python project dependencies
-├── README.md                         <- Comprehensive project documentation
-│
-├── destination_core.csv              <- Source dataset: 30 destination records (UNTOUCHED)
-├── destination_details.csv           <- Source dataset: 30 descriptive records (UNTOUCHED)
-├── budget_estimates.csv              <- Source dataset: 90 budget-estimate records (UNTOUCHED)
-│
-├── config.py                         <- Application configuration & environment settings
-├── db.py                             <- Database connection helper & transaction context manager
-├── init_db.py                        <- Safe database & table initialization script
-├── import_data.py                    <- CSV pre-validator & atomic MySQL importer
-├── app.py                            <- Main Flask web application routes & logic
-│
-├── sql/
-│   ├── schema.sql                    <- Canonical DDL for MySQL (5 tables, InnoDB)
-│   ├── sample_queries.sql            <- Viva-ready SQL queries (Joins, Aggregates, Subqueries)
-│   └── data_dictionary.md            <- Detailed field dictionary with data types & constraints
-│
-├── static/
-│   ├── css/
-│   │   └── style.css                 <- Responsive travel visual identity & typography
-│   ├── js/
-│   │   └── main.js                   <- Delete modals, alerts, and client validation
-│   └── images/
-│       └── destinations/             <- 30 genuine destination photographs & image_metadata.json
-│
-├── templates/
-│   ├── base.html                     <- Master HTML layout with responsive navbar & footer
-│   ├── index.html                    <- Home page with database statistics & highlights
-│   ├── destinations/
-│   │   ├── list.html                 <- Destination Explorer (search, state & category filters)
-│   │   ├── detail.html               <- Detailed profile (attractions, hours, sources)
-│   │   ├── form.html                 <- Create & Edit destination form (transactional)
-│   │   └── manage.html               <- Destination CRUD management table
-│   ├── budgets/
-│   │   └── compare.html              <- Budget comparison across departure hubs
-│   ├── trips/
-│   │   ├── list.html                 <- Itinerary list & create new plan form
-│   │   ├── detail.html               <- Itinerary stops sequence manager & stop reordering
-│   │   └── edit.html                 <- Edit trip plan parameters
-│   ├── reports/
-│   │   └── index.html                <- SQL Reports dashboard
-│   └── errors/
-│       ├── 404.html                  <- Friendly 404 page
-│       ├── 500.html                  <- Safe 500 error page
-│       └── db_unavailable.html       <- Helpful MySQL offline connection banner
-│
-├── docs/
-│   ├── er_diagram_and_normalization.md <- Mermaid ER diagram & 1NF/2NF/3NF proofs
-│   ├── viva_prep.md                  <- Viva questions & answers for practical examination
-│   └── IMAGE_CREDITS.md              <- Full photographer attributions & Creative Commons licenses
-│
-└── tests/
-    ├── __init__.py
-    ├── test_csv_validation.py        <- Validates CSV integrity, BOM, sums & types
-    ├── test_sql_schema.py            <- Validates schema statements & absence of DROP commands
-    ├── test_routes.py                <- Tests Flask endpoints & template rendering
-    ├── test_trip_logic.py            <- Tests stop sequencing & referential integrity guards
-    ├── test_location_formatting.py   <- Tests deduplicated location formatting Jinja filter
-    ├── test_backend_fixes.py         <- Tests safe pagination, CSRF protection, and duration validation
-    └── test_images_and_filters.py    <- Tests local image resolution and pipe URL splitting
-```
-
----
-
-## 5. Local MySQL Server Setup
-
-YatraSetu is configured to connect to your local MySQL 8.0 Community Server running on `127.0.0.1:3306`.
-
-### Verifying MySQL Server Status on Windows
-Open **Windows PowerShell** as Administrator and run:
-```powershell
-Get-Service -Name *mysql*
-```
-If the service is stopped, start it:
-```powershell
-Start-Service -Name MySQL80
-```
-*(Replace `MySQL80` with your installed service name if different, e.g. `mysql`).*
-
----
-
-## 6. MySQL Workbench Instructions
-
-You can create and inspect the database directly inside **MySQL Workbench**:
-1. Open **MySQL Workbench** and connect to your **Local instance MySQL80** (user: `root`).
-2. Click **File -> Open SQL Script...** and select `C:\Users\Priyanshu\YatraSetu\sql\schema.sql`.
-3. Click the ⚡ **Execute** button (or press `Ctrl + Shift + Enter`).
-4. In the left **Navigator** pane, right-click the **Schemas** area and click **Refresh All**. You will see `yatrasetu_db` with all 5 tables:
-   - `destination_core`
-   - `destination_details`
-   - `budget_estimates`
-   - `trip_plans`
-   - `trip_plan_destinations`
-5. To test queries, open `sql/sample_queries.sql` in Workbench and execute any query individually.
-
----
-
-## 7. Environment Configuration
-
-1. In the project root, copy `.env.example` to create `.env`:
+1. Copy `.env.example` to `.env`:
    ```powershell
    Copy-Item .env.example .env
    ```
-2. Open `.env` in VS Code and set your local MySQL password:
+2. Edit `.env` with your local MySQL credentials and a strong random `SECRET_KEY`.
+3. Generate an administrator password hash (never store a plaintext password):
+   ```powershell
+   python generate_admin_hash.py
+   ```
+   Or generate inline with Werkzeug:
+   ```powershell
+   python -c "from werkzeug.security import generate_password_hash; print(generate_password_hash('ReplaceWithStrongPassword', method='scrypt'))"
+   ```
+4. Set `ADMIN_USERNAME` and `ADMIN_PASSWORD_HASH` in `.env`:
    ```env
-   MYSQL_HOST=127.0.0.1
-   MYSQL_PORT=3306
-   MYSQL_DATABASE=yatrasetu_db
-   MYSQL_USER=root
-   MYSQL_PASSWORD=your_actual_mysql_root_password
-   SECRET_KEY=yatrasetu-secret-key-for-sessions
-   FLASK_DEBUG=False
+   ADMIN_USERNAME=admin
+   ADMIN_PASSWORD_HASH=scrypt:32768:8:1$...
+   ```
+   - **Fail-Closed Security:** YatraSetu never ships a default administrator password. If `ADMIN_USERNAME` or `ADMIN_PASSWORD_HASH` is unset, `/admin/login` rejects sign-in and displays a configuration notice.
+   - **Session & Login Hardening:** CSRF tokens are enforced on login, logout, and all state-changing routes; login regenerates the session via `session.clear()`; `next` redirect targets are restricted to safe internal paths; process-local in-memory rate limiting throttles repeated failed login attempts; passwords are never logged.
+
+---
+
+## 5. Installation, Database Backup & Dataset Import
+
+### Install Dependencies
+```powershell
+pip install -r requirements.txt
+```
+
+### Back Up Existing MySQL Database Before Migration
+```powershell
+mysqldump -h 127.0.0.1 -u root -p --single-transaction yatrasetu_db > yatrasetu_backup.sql
+```
+To restore from backup if needed:
+```powershell
+mysql -h 127.0.0.1 -u root -p yatrasetu_db < yatrasetu_backup.sql
+```
+
+### Initialize Schema & Verify Datasets
+1. Initialize the configured `MYSQL_DATABASE` and 5 tables safely (never drops existing tables/data, and applies MySQL 8 `CHECK` constraints if missing):
+   ```powershell
+   python init_db.py
+   ```
+2. Validate CSV headers, cross-references, dates, URLs, categories, and exact 8-component arithmetic offline:
+   ```powershell
+   python import_data.py --validate-only
+   ```
+3. Preview database insertions and conflict checks without committing changes:
+   ```powershell
+   python import_data.py --dry-run
+   ```
+4. Commit new records atomically (idempotent; skips identical rows and rolls back on any conflict without overwriting existing data):
+   ```powershell
+   python import_data.py --apply
    ```
 
 ---
 
-## 8. Dependency Installation
+## 6. Running the Application & Automated Tests
 
-The declared project dependencies are listed in `requirements.txt`:
-```powershell
-pip install -r requirements.txt
-```
-*(Packages: `Flask`, `mysql-connector-python`, `python-dotenv`).*
-
----
-
-## 9. Database Initialization & Dataset Import
-
-Run the automated scripts in sequence from Windows PowerShell:
-
-### Step 1: Initialize Database & Tables Safely
-```powershell
-python init_db.py
-```
-*Creates `yatrasetu_db` and the 5 tables if they do not exist. Never wipes existing data.*
-
-### Step 2: Validate & Import Datasets
-```powershell
-python import_data.py
-```
-*Validates the 3 CSV files, verifies cost component calculations, executes safe idempotent label normalization, and imports 30 destinations, 30 details, and 90 budget estimates atomically into MySQL.*
-
----
-
-## 10. Running the Application
-
-To start the Flask local development server:
+### Run Local Development Server
 ```powershell
 python app.py
 ```
-Open your web browser and visit:
-👉 **`http://127.0.0.1:5000`**
+Visit **`http://127.0.0.1:5000`**. To sign in as administrator, click **Manage** (or navigate to `/admin/login`), enter your configured `.env` credentials, and use the **Logout** button in the top navigation bar when finished.
 
-To stop the server, press `Ctrl + C` in PowerShell.
-
----
-
-## 11. Destination Photography & Local Assets
-
-All 30 destinations feature verified, genuine local photographs stored in `static/images/destinations/`:
-- **Offline Self-Contained:** Zero runtime reliance on external image CDNs; works fully offline on `localhost`.
-- **Licensing & Compliance:** Sourced exclusively from Wikimedia Commons under Creative Commons licenses (CC BY, CC BY-SA, or Public Domain).
-- **Graceful Fallback:** If an image is ever removed or unavailable, cards and hero headers render an elegant CSS gradient with category iconography.
-- **Attribution Documentation:** Complete photographer credits, license URLs, and original source links are documented in **[docs/IMAGE_CREDITS.md](file:///C:/Users/Priyanshu/YatraSetu/docs/IMAGE_CREDITS.md)** and cataloged in `static/images/destinations/image_metadata.json`.
-
----
-
-## 12. Running Automated Tests
-
-Run the complete test suite using Python's built-in `unittest` runner:
+### Run Automated Test Suite
 ```powershell
 python -m unittest discover -s tests -v
 ```
-All 43 tests verify:
-- CSV UTF-8 BOM handling and cost component math (`test_csv_validation.py`)
-- SQL DDL schema definitions and absence of destructive DROP statements (`test_sql_schema.py`)
-- Route rendering and server-side validation (`test_routes.py`)
-- Graceful database-offline handling with HTTP 503 (`test_routes.py`)
-- Trip stop sequencing and referential integrity guards (`test_trip_logic.py`)
-- Deduplicated location formatting Jinja filter (`test_location_formatting.py`)
-- Safe pagination, CSRF protection, and duration range validation (`test_backend_fixes.py`)
-- Destination photography metadata resolution and pipe-separated URL splitting (`test_images_and_filters.py`)
-
----
-
-## 13. Database Design & Normalization Summary
-
-Detailed documentation is available in:
-- **[sql/data_dictionary.md](file:///C:/Users/Priyanshu/YatraSetu/sql/data_dictionary.md)**
-- **[docs/er_diagram_and_normalization.md](file:///C:/Users/Priyanshu/YatraSetu/docs/er_diagram_and_normalization.md)**
-- **[docs/viva_prep.md](file:///C:/Users/Priyanshu/YatraSetu/docs/viva_prep.md)**
-
-### ER Diagram Summary
-- `destination_core` (1:1) $\rightarrow$ `destination_details`
-- `destination_core` (1:N) $\rightarrow$ `budget_estimates`
-- `trip_plans` (1:N) $\rightarrow$ `trip_plan_destinations`
-- `destination_core` (1:N) $\rightarrow$ `trip_plan_destinations` (forming an M:N relationship between trips and destinations)
-
-### Normalization
-- **1NF:** All column values are atomic scalar values with no repeating groups.
-- **2NF:** In composite-key tables (`budget_estimates` on `[destination_id, starting_city]` and `trip_plan_destinations` on `[trip_id, visit_order]`), all non-prime attributes depend on the entire composite key.
-- **3NF:** No transitive dependencies exist. Attributes depend directly on primary keys.
-
----
-
-## 14. Security and Reliability Rules Followed
-
-1. **Parameterized Queries:** All SQL statements utilize `%s` placeholders; zero string concatenation is used.
-2. **Safe Transaction Handling:** Multi-table writes (adding destinations, reordering stops, importing CSVs) execute within explicit transactions and rollback on failure.
-3. **No Credential Leaks & Safe Logging:** Database passwords and raw database stack traces are never exposed in user-facing pages or templates; application errors are routed to structured server logs.
-4. **CSRF Protection:** Non-idempotent form submissions require cryptographic session tokens verified with constant-time comparison (`secrets` + `hmac`).
-5. **Input Validation & Safe Pagination:** Client parameters (page numbers, trip durations, stop days) are bounded and safely clamped on the server before querying.
-6. **Referential Integrity:** `ON DELETE RESTRICT` protects destinations referenced by active itineraries from accidental deletion.
-7. **Original Datasets Preserved & Standardized:** The three CSV files in the project root are read using `utf-8-sig`, with budget starting hubs standardized to Kolkata, Bengaluru, and New Delhi.
-
----
-
-## 15. Troubleshooting Common Issues
-
-| Issue | Cause | Solution |
-|---|---|---|
-| **HTTP 503 "MySQL Database Connection Needed"** | MySQL Server is stopped or password in `.env` is incorrect. | Start MySQL service via PowerShell (`Start-Service MySQL80`) and verify `MYSQL_PASSWORD` in `.env`. |
-| **`Access denied for user 'root'@'localhost'`** | Incorrect root password in `.env`. | Open `.env` and verify the password matches your MySQL root account password. |
-| **`Can't connect to MySQL server on '127.0.0.1'`** | MySQL is running on a different port or service is not started. | Verify in MySQL Workbench which port is active (default 3306) and update `MYSQL_PORT` in `.env`. |
-| **BOM Character `\ufeff` in column names** | Standard Windows UTF-8 CSV exports include a 3-byte BOM. | YatraSetu's importer reads with `utf-8-sig`, which automatically strips BOM. |
+The test suite contains **86 automated tests across 12 modules**:
+- `test_admin_auth.py` — 16 mandatory authentication/authorization checks + over-allocation warning
+- `test_importer_modes.py` — Strict CSV headers, negative/arithmetic rejection, `--dry-run`, all-field conflict checks, `init_db` dynamic DB handling
+- `test_csv_validation.py` — 50 core / 50 details / 150 budgets verification, BOM, 3-city coverage, arithmetic, ISO dates
+- `test_images_and_filters.py` — All 50 image mappings, local files, CC BY/CC BY-SA/CC0/Public Domain compliance, URL splitting
+- `test_routes.py` — Core routes, 404/503 handlers, and `/reports` complete removal (`404`)
+- `test_backend_fixes.py` — CSRF validation, safe pagination, trip/stop duration bounds
+- `test_sql_schema.py` — 5-table DDL checks, InnoDB/utf8mb4, foreign keys, sample SQL coverage
+- `test_trip_logic.py` — Stop resequencing, order swapping, referential delete guards
+- `test_location_formatting.py` — Location deduplication filter
+- `test_logo_integration.py` — Heritage emblem preservation, favicons, brand assets
+- `test_final_refinements.py` — Stop edit modal, Add First Stop, budget pluralization, vector `logo.svg`
+- `test_ui_refinements.py` — Datalist suggestions, URL validation, accessible modal markup, branded 400 page

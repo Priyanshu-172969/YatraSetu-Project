@@ -5,21 +5,22 @@
 {% block content %}
 <div class="page-header">
     <div>
-        <h1 class="page-title">Destination Explorer</h1>
-        <p class="page-subtitle">Discover monuments, natural wonders, and cultural sanctuaries across India</p>
+        <span class="micro-label">50-Destination Atlas</span>
+        <h1 class="page-title" style="margin-top: 0.15rem;">Destination Explorer</h1>
+        <p class="page-subtitle">Discover historical monuments, sacred shrines, wildlife reserves, and coastal landscapes across India</p>
     </div>
 </div>
 
-<!-- Dynamic Search & Filter Form with Datalist Suggestions -->
+<!-- Search & Filter Bar -->
 <div class="filter-panel">
     <form method="GET" action="{{ url_for('destination_list') }}" class="filter-form">
         <div class="form-group">
-            <label class="form-label" for="searchInput">Search by Name</label>
+            <label class="form-label" for="searchInput">Search Place, City or State</label>
             <input type="text"
                    id="searchInput"
                    name="q"
                    class="form-control"
-                   placeholder="e.g. Taj Mahal, Hampi, Qutb..."
+                   placeholder="e.g. Taj Mahal, Hampi, Ladakh..."
                    value="{{ search_query }}"
                    list="destinationSuggestions"
                    autocomplete="off">
@@ -35,7 +36,7 @@
         <div class="form-group">
             <label class="form-label" for="stateSelect">State / UT</label>
             <select id="stateSelect" name="state" class="form-control">
-                <option value="">All States & UTs</option>
+                <option value="">All States &amp; UTs</option>
                 {% for st in states %}
                     <option value="{{ st }}" {% if selected_state == st %}selected{% endif %}>{{ st }}</option>
                 {% endfor %}
@@ -52,22 +53,26 @@
             </select>
         </div>
 
-        <button type="submit" class="btn btn-primary">Filter</button>
-        <button type="button" id="clearFiltersBtn" class="btn btn-secondary">Clear</button>
+        <button type="submit" class="btn btn-primary btn-pill">Filter</button>
+        <button type="button" id="clearFiltersBtn" class="btn btn-secondary btn-pill">Clear</button>
     </form>
 </div>
 
-<!-- Results Counter -->
-<div style="margin-bottom: 1.25rem; font-size: 0.92rem; color: var(--text-muted);">
-    Showing <strong>{{ destinations|length }}</strong> destinations
-    {% if total_matches %} of {{ total_matches }} matching your criteria{% endif %}
+<!-- Result Count -->
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; font-size: 0.92rem; color: var(--text-muted);">
+    <div>
+        Showing <strong>{{ destinations|length }}</strong> destination{% if destinations|length != 1 %}s{% endif %}
+        {% if total_matches %} of <strong>{{ total_matches }}</strong> matching your criteria{% endif %}
+    </div>
+    {% if total_pages > 1 %}
+        <div>Page <strong>{{ current_page }}</strong> of {{ total_pages }}</div>
+    {% endif %}
 </div>
 
-<!-- Destination Grid -->
 {% if destinations %}
     <div class="card-grid">
         {% for dest in destinations %}
-            <div class="card">
+            <article class="card">
                 {% set img_meta = dest.destination_id | destination_image %}
                 <div class="card-media">
                     {% if img_meta %}
@@ -76,40 +81,44 @@
                         </a>
                     {% else %}
                         <a href="{{ url_for('destination_detail', destination_id=dest.destination_id) }}" class="card-media-fallback" aria-label="View {{ dest.place_name }}">
-                            <span class="fallback-icon" aria-hidden="true">🏛️</span>
+                            <span class="fallback-icon" aria-hidden="true">&#9963;</span>
                             <span class="fallback-place">{{ dest.place_name }}</span>
                             <span class="fallback-tag">{{ dest.category }}</span>
                         </a>
                     {% endif %}
                 </div>
+
                 <div class="card-header-bar">
                     <span class="badge {{ dest.category | category_badge }}">{{ dest.category }}</span>
-                    <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 500;">{{ dest.state_ut }}</span>
+                    <span class="card-state-label">{{ dest.state_ut }}</span>
                 </div>
-                <h3 style="margin-bottom: 0.35rem;">
+
+                <h2 style="margin-bottom: 0.35rem; font-size: 1.22rem;">
                     <a href="{{ url_for('destination_detail', destination_id=dest.destination_id) }}" class="card-title">
                         {{ dest.place_name }}
                     </a>
-                </h3>
+                </h2>
+
                 <div class="card-location">
-                    📍 {{ dest | format_location }}
+                    <span>{{ dest | format_location }}</span>
                 </div>
+
                 <p class="card-desc">
-                    {{ dest.description[:140] }}{% if dest.description|length > 140 %}...{% endif %}
+                    {% if dest.description %}{{ dest.description[:135] }}{% if dest.description|length > 135 %}...{% endif %}{% endif %}
                 </p>
+
                 <div class="card-footer-actions">
-                    <a href="{{ url_for('destination_detail', destination_id=dest.destination_id) }}" class="btn btn-secondary btn-sm">
+                    <a href="{{ url_for('destination_detail', destination_id=dest.destination_id) }}" class="btn btn-secondary btn-pill btn-sm">
                         View Details
                     </a>
-                    <a href="{{ url_for('budget_compare', destination_id=dest.destination_id) }}" class="btn btn-primary btn-sm">
+                    <a href="{{ url_for('budget_compare', destination_id=dest.destination_id) }}" class="btn btn-primary btn-pill btn-sm">
                         Budgets
                     </a>
                 </div>
-            </div>
+            </article>
         {% endfor %}
     </div>
 
-    <!-- Pagination Controls -->
     {% if total_pages > 1 %}
         <nav class="pagination" aria-label="Destination pages">
             {% if current_page > 1 %}
@@ -118,7 +127,8 @@
 
             {% for p in range(1, total_pages + 1) %}
                 <a href="{{ url_for('destination_list', page=p, q=search_query, state=selected_state, category=selected_category) }}"
-                   class="page-link {% if p == current_page %}active{% endif %}">
+                   class="page-link {% if p == current_page %}active{% endif %}"
+                   {% if p == current_page %}aria-current="page"{% endif %}>
                     {{ p }}
                 </a>
             {% endfor %}
@@ -130,12 +140,12 @@
     {% endif %}
 
 {% else %}
-    <div style="background-color: var(--bg-surface); padding: 3rem; border-radius: var(--radius-lg); text-align: center; border: 1px solid var(--border-light);">
-        <h3 style="color: var(--color-primary); margin-bottom: 0.5rem;">No Destinations Found</h3>
+    <div class="detail-section" style="padding: 3rem; text-align: center;">
+        <h2 style="color: var(--color-primary); margin-bottom: 0.5rem;">No Destinations Found</h2>
         <p style="color: var(--text-muted); margin-bottom: 1.5rem;">
             No destination matches your current search or filter combination.
         </p>
-        <a href="{{ url_for('destination_list') }}" class="btn btn-secondary">Clear All Filters</a>
+        <a href="{{ url_for('destination_list') }}" class="btn btn-secondary btn-pill">Clear All Filters</a>
     </div>
 {% endif %}
 {% endblock %}

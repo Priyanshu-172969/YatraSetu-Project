@@ -7,9 +7,13 @@ College DBMS Individual Academic Project
 import os
 import math
 import json
+import time
 import secrets
 import hmac
+import threading
+from functools import wraps
 from urllib.parse import urlparse
+from werkzeug.security import check_password_hash
 from flask import Flask, render_template, request, redirect, url_for, flash, abort, session
 from config import Config
 from db import (
@@ -19,6 +23,20 @@ from db import (
 
 app = Flask(__name__)
 app.config.from_object(Config)
+
+
+ALLOWED_CATEGORIES = [
+    'Heritage',
+    'Religious/Pilgrimage',
+    'Cultural',
+    'Wildlife',
+    'Wildlife/Nature',
+    'Nature/Mountain',
+    'Nature/Lake',
+    'Nature/Waterfall',
+    'Beach/Nature',
+    'Beach/Coastal',
+]
 
 
 # ----------------------------------------------------------------------------
@@ -48,13 +66,125 @@ def csrf_protect():
             abort(400, description="Invalid or missing CSRF security token. Please refresh the page and try again.")
 
 
+# ----------------------------------------------------------------------------
+# Admin Authentication & Authorization Helpers
+# ----------------------------------------------------------------------------
+# Process-local in-memory rate limiter for failed admin login attempts
+# (Protects single-process deployments; does not share state across distributed workers.)
+_LOGIN_ATTEMPTS = {}
+_LOGIN_LOCK = threading.Lock()
+_MAX_LOGIN_ATTEMPTS = 5
+_LOGIN_WINDOW_SECONDS = 300
+
+
+def _check_rate_limit(client_ip):
+    """Returns True if client_ip is within allowed login attempt limits."""
+    now = time.time()
+    with _LOGIN_LOCK:
+        attempts = [t for t in _LOGIN_ATTEMPTS.get(client_ip, []) if now - t < _LOGIN_WINDOW_SECONDS]
+        _LOGIN_ATTEMPTS[client_ip] = attempts
+        return len(attempts) < _MAX_LOGIN_ATTEMPTS
+
+
+def _record_failed_attempt(client_ip):
+    """Records a failed login timestamp for the client IP in local process memory."""
+    now = time.time()
+    with _LOGIN_LOCK:
+        attempts = [t for t in _LOGIN_ATTEMPTS.get(client_ip, []) if now - t < _LOGIN_WINDOW_SECONDS]
+        attempts.append(now)
+        _LOGIN_ATTEMPTS[client_ip] = attempts
+
+
+def _clear_failed_attempts(client_ip):
+    """Clears failed login history for client_ip after successful authentication."""
+    with _LOGIN_LOCK:
+        _LOGIN_ATTEMPTS.pop(client_ip, None)
+
+
+def is_admin_configured():
+    """Returns True only when both ADMIN_USERNAME and ADMIN_PASSWORD_HASH are non-empty."""
+    username = (app.config.get('ADMIN_USERNAME') or '').strip()
+    pw_hash = (app.config.get('ADMIN_PASSWORD_HASH') or '').strip()
+    return bool(username and pw_hash)
+
+
+def is_safe_redirect_url(target):
+    """
+    Validates that a redirect target is a safe internal path on this origin.
+    Rejects external schemes, netlocs, protocol-relative '//', backslashes, and control chars.
+    """
+    if not target or not isinstance(target, str):
+        return False
+    cleaned = target.strip()
+    if any(ch in cleaned for ch in ('\\', '\r', '\n', '\x00')):
+        return False
+    if not cleaned.startswith('/') or cleaned.startswith('//'):
+        return False
+    parsed = urlparse(cleaned)
+    if parsed.scheme or parsed.netloc:
+        return False
+    return True
+
+
+def role_required(*allowed_roles):
+    """
+    Modular authorization decorator enforcing server-side authentication and role membership.
+    - Unauthenticated GET/HEAD requests redirect to admin_login with safe 'next' path.
+    - Unauthenticated state-changing requests (POST/PUT/DELETE/PATCH) fail closed with HTTP 401.
+    - Authenticated sessions lacking the required role receive HTTP 403.
+    """
+    def decorator(view_func):
+        @wraps(view_func)
+        def wrapped(*args, **kwargs):
+            if not session.get('is_admin'):
+                app.logger.warning(
+                    "Unauthorized administrative access attempt to %s %s from %s",
+                    request.method, request.path, request.remote_addr
+                )
+                if request.method in ('GET', 'HEAD'):
+                    flash("Please sign in as an administrator to access destination management.", "error")
+                    next_target = request.path if is_safe_redirect_url(request.path) else ''
+                    return redirect(url_for('admin_login', next=next_target) if next_target else url_for('admin_login'))
+                abort(401)
+
+            current_role = session.get('admin_role', '')
+            if allowed_roles and current_role not in allowed_roles:
+                app.logger.warning(
+                    "Forbidden administrative access for user '%s' (role='%s') on %s",
+                    session.get('admin_username', ''), current_role, request.path
+                )
+                abort(403)
+            return view_func(*args, **kwargs)
+        return wrapped
+    return decorator
+
+
+def admin_required(view_func):
+    """Decorator requiring an authenticated administrator session ('admin' role)."""
+    return role_required('admin')(view_func)
+
+
+@app.context_processor
+def inject_admin_context():
+    """Exposes safe session authentication state (never credentials) to templates."""
+    return {
+        'is_admin': bool(session.get('is_admin')),
+        'admin_username': session.get('admin_username', '') if session.get('is_admin') else '',
+        'admin_role': session.get('admin_role', '') if session.get('is_admin') else '',
+        'admin_configured': is_admin_configured(),
+        'allowed_categories': ALLOWED_CATEGORIES,
+    }
+
+
+# ----------------------------------------------------------------------------
 # Template Filters & Helpers
+# ----------------------------------------------------------------------------
 @app.template_filter('split_urls')
 def split_urls(url_string):
-    """Splits a pipe-separated (|) URL string into a list of clean, non-empty URLs."""
+    """Splits a pipe-separated (|) or semicolon-separated (;) URL string into clean, non-empty URLs."""
     if not url_string:
         return []
-    return [u.strip() for u in str(url_string).split('|') if u.strip()]
+    return [u.strip() for u in str(url_string).replace(';', '|').split('|') if u.strip()]
 
 
 @app.template_filter('format_location')
@@ -80,7 +210,6 @@ def format_location(dest_or_locality, district=None, state=None, append_district
     if locality:
         parts.append(locality)
 
-    # Check if district adds information (avoid case-insensitive duplication)
     if district:
         dist_lower = district.lower()
         loc_lower = locality.lower()
@@ -92,7 +221,6 @@ def format_location(dest_or_locality, district=None, state=None, append_district
 
     current_text = ", ".join(parts)
 
-    # Display state unless it is already represented in the location text
     if state:
         state_lower = state.lower()
         if state_lower not in current_text.lower():
@@ -102,6 +230,13 @@ def format_location(dest_or_locality, district=None, state=None, append_district
 
 
 _IMAGE_METADATA_CACHE = None
+
+
+def reset_image_metadata_cache():
+    """Clears the in-memory image metadata cache (useful after metadata updates or in tests)."""
+    global _IMAGE_METADATA_CACHE
+    _IMAGE_METADATA_CACHE = None
+
 
 @app.template_filter('destination_image')
 def get_destination_image(destination_id):
@@ -187,14 +322,27 @@ app.jinja_env.globals['category_badge'] = category_badge
 def handle_db_connection_error(error):
     return render_template('errors/db_unavailable.html', db_message=str(error)), 503
 
+
 @app.errorhandler(400)
 def handle_bad_request(error):
     desc = getattr(error, 'description', 'Invalid or missing CSRF security token. Please refresh the page and try again.')
     return render_template('errors/400.html', error_message=str(desc)), 400
 
+
+@app.errorhandler(401)
+def handle_unauthorized(error):
+    return render_template('errors/401.html'), 401
+
+
+@app.errorhandler(403)
+def handle_forbidden(error):
+    return render_template('errors/403.html'), 403
+
+
 @app.errorhandler(404)
 def handle_not_found(error):
     return render_template('errors/404.html'), 404
+
 
 @app.errorhandler(500)
 def handle_internal_error(error):
@@ -207,12 +355,10 @@ def handle_internal_error(error):
 @app.route('/')
 def home():
     try:
-        # Check DB connection
         connected, msg = check_db_connection()
         if not connected:
             raise DatabaseConnectionError(msg)
 
-        # 1. Database-driven summary statistics
         stats = {
             'total_destinations': fetch_one("SELECT COUNT(*) AS c FROM destination_core")['c'],
             'total_states': fetch_one("SELECT COUNT(DISTINCT state_ut) AS c FROM destination_core")['c'],
@@ -220,7 +366,6 @@ def home():
             'total_budgets': fetch_one("SELECT COUNT(*) AS c FROM budget_estimates")['c']
         }
 
-        # 2. Selected destination highlights
         highlights = fetch_all("""
             SELECT c.destination_id, c.place_name, c.locality_city, c.state_ut, c.category,
                    d.description
@@ -230,22 +375,30 @@ def home():
             LIMIT 6
         """)
 
-        return render_template('index.html', stats=stats, highlights=highlights)
+        discoveries = fetch_all("""
+            SELECT c.destination_id, c.place_name, c.locality_city, c.state_ut, c.category,
+                   d.best_time_to_visit, d.description
+            FROM destination_core c
+            LEFT JOIN destination_details d ON c.destination_id = d.destination_id
+            ORDER BY c.destination_id DESC
+            LIMIT 3
+        """)
+
+        return render_template('index.html', stats=stats, highlights=highlights, discoveries=discoveries)
 
     except DatabaseConnectionError as e:
         return render_template('errors/db_unavailable.html', db_message=str(e)), 503
 
 
-
-#2.Destination Explorer
-
+# ----------------------------------------------------------------------------
+# 2. Destination Explorer
+# ----------------------------------------------------------------------------
 @app.route('/destinations')
 def destination_list():
     try:
         search_query = request.args.get('q', '').strip()
         selected_state = request.args.get('state', '').strip()
         selected_category = request.args.get('category', '').strip()
-        # Read and validate page parameter safely (handles malformed, 0, negative values)
         try:
             page = int(request.args.get('page', 1))
             if page < 1:
@@ -254,7 +407,6 @@ def destination_list():
             page = 1
         per_page = 9
 
-        # Dynamic filter dropdown options from database
         states = [row['state_ut'] for row in fetch_all(
             "SELECT DISTINCT state_ut FROM destination_core ORDER BY state_ut ASC"
         )]
@@ -262,13 +414,12 @@ def destination_list():
             "SELECT DISTINCT category FROM destination_core ORDER BY category ASC"
         )]
 
-        # Construct parameterized SQL filter conditions
         where_clauses = []
         params = []
 
         if search_query:
-            where_clauses.append("(c.place_name LIKE %s OR c.locality_city LIKE %s)")
-            params.extend([f"%{search_query}%", f"%{search_query}%"])
+            where_clauses.append("(c.place_name LIKE %s OR c.locality_city LIKE %s OR c.state_ut LIKE %s)")
+            params.extend([f"%{search_query}%", f"%{search_query}%", f"%{search_query}%"])
 
         if selected_state:
             where_clauses.append("c.state_ut = %s")
@@ -280,17 +431,14 @@ def destination_list():
 
         where_sql = ("WHERE " + " AND ".join(where_clauses)) if where_clauses else ""
 
-        # Total matching records count for pagination
         count_query = f"SELECT COUNT(*) AS total FROM destination_core c {where_sql}"
         total_matches = fetch_one(count_query, params)['total']
         total_pages = max(1, math.ceil(total_matches / per_page))
 
-        # Clamp page number to the valid result range
         if page > total_pages:
             page = total_pages
         offset = (page - 1) * per_page
 
-        # Fetch paginated destinations with details
         dest_query = f"""
             SELECT c.destination_id, c.place_name, c.locality_city, c.district, c.state_ut, c.category,
                    d.description
@@ -303,7 +451,6 @@ def destination_list():
         dest_params = params + [per_page, offset]
         destinations = fetch_all(dest_query, dest_params)
 
-        # All destination place names for lightweight search autocomplete suggestions
         names_rows = fetch_all("SELECT DISTINCT place_name FROM destination_core ORDER BY place_name ASC")
         place_names = [row['place_name'] for row in names_rows if isinstance(row, dict) and 'place_name' in row]
 
@@ -344,7 +491,6 @@ def destination_detail(destination_id):
         if not destination:
             abort(404)
 
-        # Get existing trips for the quick "Add to Trip" form
         trips = fetch_all("SELECT trip_id, trip_name, starting_city FROM trip_plans ORDER BY trip_name ASC")
 
         return render_template('destinations/detail.html', destination=destination, trips=trips)
@@ -360,7 +506,10 @@ def destination_detail(destination_id):
 def budget_compare():
     try:
         dest_id = request.args.get('destination_id')
-        destinations = fetch_all("SELECT destination_id, place_name, locality_city, state_ut, category FROM destination_core ORDER BY place_name ASC")
+        destinations = fetch_all(
+            "SELECT destination_id, place_name, locality_city, state_ut, category "
+            "FROM destination_core ORDER BY place_name ASC"
+        )
 
         selected_dest = None
         estimates = []
@@ -375,11 +524,14 @@ def budget_compare():
                     ORDER BY estimated_total_budget_inr ASC
                 """, (dest_id,))
 
+        max_budget = max((float(e['estimated_total_budget_inr']) for e in estimates), default=0.0)
+
         return render_template(
             'budgets/compare.html',
             destinations=destinations,
             selected_dest=selected_dest,
-            estimates=estimates
+            estimates=estimates,
+            max_budget=max_budget
         )
 
     except DatabaseConnectionError as e:
@@ -387,22 +539,21 @@ def budget_compare():
 
 
 # ----------------------------------------------------------------------------
-# 5. Trip Planner (CRUD)
+# 5. Trip Planner (Public Scope Preserved - No User Ownership in 5-Table Schema)
 # ----------------------------------------------------------------------------
 @app.route('/trips')
 def trip_list():
     try:
-        # Fetch trips with count of stops
         trips = fetch_all("""
             SELECT t.trip_id, t.trip_name, t.starting_city, t.planned_duration_days, t.notes,
-                   t.created_at, COUNT(s.stop_id) AS total_stops
+                   t.created_at, COUNT(s.stop_id) AS total_stops,
+                   COALESCE(SUM(s.planned_days), 0) AS total_allocated_days
             FROM trip_plans t
             LEFT JOIN trip_plan_destinations s ON t.trip_id = s.trip_id
             GROUP BY t.trip_id, t.trip_name, t.starting_city, t.planned_duration_days, t.notes, t.created_at
             ORDER BY t.created_at DESC
         """)
 
-        # Database-driven starting cities
         city_rows = fetch_all("SELECT DISTINCT starting_city FROM budget_estimates ORDER BY starting_city ASC")
         starting_cities = [r['starting_city'] for r in city_rows]
 
@@ -454,7 +605,6 @@ def trip_detail(trip_id):
         if not trip:
             abort(404)
 
-        # Fetch stops ordered by sequence
         stops = fetch_all("""
             SELECT s.stop_id, s.trip_id, s.destination_id, s.visit_order, s.planned_days, s.stop_notes,
                    c.place_name, c.locality_city, c.state_ut, c.category
@@ -566,14 +716,21 @@ def trip_add_stop(trip_id):
             flash("Planned stop duration must be a valid number between 1 and 30 days.", "error")
             return redirect(url_for('trip_detail', trip_id=trip_id))
 
-        # Calculate next visit_order
-        max_order_row = fetch_one("SELECT MAX(visit_order) AS m FROM trip_plan_destinations WHERE trip_id = %s", (trip_id,))
-        next_order = (max_order_row['m'] or 0) + 1
-
-        execute_query("""
-            INSERT INTO trip_plan_destinations (trip_id, destination_id, visit_order, planned_days, stop_notes)
-            VALUES (%s, %s, %s, %s, %s)
-        """, (trip_id, dest_id, next_order, planned_days, stop_notes if stop_notes else None))
+        # Atomic lock on parent trip row prevents race conditions on visit_order
+        with get_db_cursor(commit=True) as cursor:
+            cursor.execute("SELECT trip_id FROM trip_plans WHERE trip_id = %s FOR UPDATE", (trip_id,))
+            if not cursor.fetchone():
+                abort(404)
+            cursor.execute(
+                "SELECT COALESCE(MAX(visit_order), 0) + 1 AS next_order "
+                "FROM trip_plan_destinations WHERE trip_id = %s",
+                (trip_id,)
+            )
+            next_order = cursor.fetchone()['next_order']
+            cursor.execute("""
+                INSERT INTO trip_plan_destinations (trip_id, destination_id, visit_order, planned_days, stop_notes)
+                VALUES (%s, %s, %s, %s, %s)
+            """, (trip_id, dest_id, next_order, planned_days, stop_notes if stop_notes else None))
 
         flash("Destination stop added to itinerary.", "success")
         return redirect(url_for('trip_detail', trip_id=trip_id))
@@ -652,13 +809,21 @@ def trip_add_stop_from_dest(destination_id):
             flash("Stop duration must be a valid number between 1 and 30 days.", "error")
             return redirect(url_for('destination_detail', destination_id=destination_id))
 
-        max_order_row = fetch_one("SELECT MAX(visit_order) AS m FROM trip_plan_destinations WHERE trip_id = %s", (trip_id,))
-        next_order = (max_order_row['m'] or 0) + 1
-
-        execute_query("""
-            INSERT INTO trip_plan_destinations (trip_id, destination_id, visit_order, planned_days, stop_notes)
-            VALUES (%s, %s, %s, %s, %s)
-        """, (trip_id, destination_id, next_order, planned_days, None))
+        with get_db_cursor(commit=True) as cursor:
+            cursor.execute("SELECT trip_id FROM trip_plans WHERE trip_id = %s FOR UPDATE", (trip_id,))
+            if not cursor.fetchone():
+                flash("Selected trip plan does not exist.", "error")
+                return redirect(url_for('destination_detail', destination_id=destination_id))
+            cursor.execute(
+                "SELECT COALESCE(MAX(visit_order), 0) + 1 AS next_order "
+                "FROM trip_plan_destinations WHERE trip_id = %s",
+                (trip_id,)
+            )
+            next_order = cursor.fetchone()['next_order']
+            cursor.execute("""
+                INSERT INTO trip_plan_destinations (trip_id, destination_id, visit_order, planned_days, stop_notes)
+                VALUES (%s, %s, %s, %s, %s)
+            """, (trip_id, destination_id, next_order, planned_days, None))
 
         flash("Destination added to your selected itinerary!", "success")
         return redirect(url_for('trip_detail', trip_id=trip_id))
@@ -673,12 +838,14 @@ def trip_add_stop_from_dest(destination_id):
 def trip_delete_stop(trip_id, stop_id):
     try:
         with get_db_cursor(commit=True) as cursor:
-            # Delete the stop
+            cursor.execute("SELECT trip_id FROM trip_plans WHERE trip_id = %s FOR UPDATE", (trip_id,))
             cursor.execute("DELETE FROM trip_plan_destinations WHERE stop_id = %s AND trip_id = %s", (stop_id, trip_id))
 
-            # Re-sequence remaining stops (1, 2, 3...) to prevent gaps
             cursor.execute("SELECT stop_id FROM trip_plan_destinations WHERE trip_id = %s ORDER BY visit_order ASC", (trip_id,))
             remaining = cursor.fetchall()
+            # Two-phase re-sequence avoids transient uq_trip_visit_order collisions
+            for idx, r in enumerate(remaining, start=1):
+                cursor.execute("UPDATE trip_plan_destinations SET visit_order = %s WHERE stop_id = %s", (-idx, r['stop_id']))
             for idx, r in enumerate(remaining, start=1):
                 cursor.execute("UPDATE trip_plan_destinations SET visit_order = %s WHERE stop_id = %s", (idx, r['stop_id']))
 
@@ -699,7 +866,7 @@ def trip_move_stop(trip_id, stop_id, direction):
             return redirect(url_for('trip_detail', trip_id=trip_id))
 
         with get_db_cursor(commit=True) as cursor:
-            # Fetch current stop's order
+            cursor.execute("SELECT trip_id FROM trip_plans WHERE trip_id = %s FOR UPDATE", (trip_id,))
             cursor.execute("SELECT visit_order FROM trip_plan_destinations WHERE stop_id = %s AND trip_id = %s", (stop_id, trip_id))
             current = cursor.fetchone()
             if not current:
@@ -709,12 +876,10 @@ def trip_move_stop(trip_id, stop_id, direction):
             curr_order = current['visit_order']
             target_order = curr_order - 1 if direction == 'up' else curr_order + 1
 
-            # Fetch the adjacent stop
             cursor.execute("SELECT stop_id FROM trip_plan_destinations WHERE trip_id = %s AND visit_order = %s", (trip_id, target_order))
             adjacent = cursor.fetchone()
 
             if adjacent:
-                # Swap visit_orders atomically using a temporary placeholder to avoid UNIQUE constraint violation
                 adj_id = adjacent['stop_id']
                 cursor.execute("UPDATE trip_plan_destinations SET visit_order = 0 WHERE stop_id = %s", (stop_id,))
                 cursor.execute("UPDATE trip_plan_destinations SET visit_order = %s WHERE stop_id = %s", (curr_order, adj_id))
@@ -730,48 +895,186 @@ def trip_move_stop(trip_id, stop_id, direction):
 
 
 # ----------------------------------------------------------------------------
-# 6. Destination Management (CRUD)
+# 6. Administrator Authentication Routes
+# ----------------------------------------------------------------------------
+@app.route('/admin/login', methods=['GET', 'POST'])
+def admin_login():
+    if session.get('is_admin'):
+        return redirect(url_for('manage_destinations'))
+
+    next_param = request.form.get('next', '') if request.method == 'POST' else request.args.get('next', '')
+    safe_next = next_param if is_safe_redirect_url(next_param) else ''
+
+    if request.method == 'POST':
+        client_ip = request.remote_addr or '0.0.0.0'
+        username = request.form.get('username', '').strip()
+        password = request.form.get('password', '')
+
+        # Fail closed when environment admin credentials are missing
+        if not is_admin_configured():
+            app.logger.error("Admin login rejected: ADMIN_USERNAME or ADMIN_PASSWORD_HASH is not configured.")
+            flash(
+                "Administrator authentication is not configured on this server. "
+                "Set ADMIN_USERNAME and ADMIN_PASSWORD_HASH in your environment.",
+                "error"
+            )
+            return render_template('admin/login.html', next_url=safe_next, submitted_username=username), 503
+
+        if not _check_rate_limit(client_ip):
+            app.logger.warning("Admin login rate limit triggered from IP %s", client_ip)
+            flash("Too many failed login attempts. Please wait a few minutes before trying again.", "error")
+            return render_template('admin/login.html', next_url=safe_next, submitted_username=username), 429
+
+        if not username or not password:
+            flash("Both username and password are required.", "error")
+            return render_template('admin/login.html', next_url=safe_next, submitted_username=username), 400
+
+        expected_user = (app.config.get('ADMIN_USERNAME') or '').strip()
+        expected_hash = (app.config.get('ADMIN_PASSWORD_HASH') or '').strip()
+
+        user_matches = hmac.compare_digest(username, expected_user)
+        try:
+            pass_matches = check_password_hash(expected_hash, password)
+        except Exception:
+            pass_matches = False
+
+        if user_matches and pass_matches:
+            _clear_failed_attempts(client_ip)
+            # Regenerate session cleanly to prevent session fixation
+            session.clear()
+            session['is_admin'] = True
+            session['admin_role'] = 'admin'
+            session['admin_username'] = expected_user
+            session.permanent = True
+            generate_csrf_token()
+
+            app.logger.info("Admin login succeeded for user '%s' from IP %s", expected_user, client_ip)
+            flash(f"Welcome back, {expected_user}. Administrative access granted.", "success")
+
+            if safe_next:
+                return redirect(safe_next)
+            return redirect(url_for('manage_destinations'))
+
+        _record_failed_attempt(client_ip)
+        app.logger.warning("Failed admin login attempt for username '%s' from IP %s", username, client_ip)
+        flash("Invalid administrator username or password.", "error")
+        return render_template('admin/login.html', next_url=safe_next, submitted_username=username), 401
+
+    return render_template('admin/login.html', next_url=safe_next, submitted_username='')
+
+
+@app.route('/admin/logout', methods=['POST'])
+def admin_logout():
+    username = session.get('admin_username', 'admin')
+    was_admin = bool(session.get('is_admin'))
+    session.clear()
+    generate_csrf_token()
+    if was_admin:
+        app.logger.info("Admin logout succeeded for user '%s'", username)
+        flash("You have been signed out of the administrative workspace.", "success")
+    return redirect(url_for('home'))
+
+
+# ----------------------------------------------------------------------------
+# 7. Protected Destination Management (Admin CRUD)
 # ----------------------------------------------------------------------------
 @app.route('/manage/destinations')
+@admin_required
 def manage_destinations():
     try:
         search_query = request.args.get('q', '').strip()
-        where_clause = ""
+        selected_state = request.args.get('state', '').strip()
+        selected_category = request.args.get('category', '').strip()
+
+        where_clauses = []
         params = []
 
         if search_query:
-            where_clause = "WHERE c.place_name LIKE %s OR c.state_ut LIKE %s"
-            params = [f"%{search_query}%", f"%{search_query}%"]
+            where_clauses.append("(c.place_name LIKE %s OR c.locality_city LIKE %s OR c.state_ut LIKE %s)")
+            params.extend([f"%{search_query}%", f"%{search_query}%", f"%{search_query}%"])
 
-        # Destination query with active trip stop count for referential check
+        if selected_state:
+            where_clauses.append("c.state_ut = %s")
+            params.append(selected_state)
+
+        if selected_category:
+            where_clauses.append("c.category = %s")
+            params.append(selected_category)
+
+        where_sql = ("WHERE " + " AND ".join(where_clauses)) if where_clauses else ""
+
         destinations = fetch_all(f"""
             SELECT c.destination_id, c.place_name, c.locality_city, c.district, c.state_ut, c.category,
-                   COUNT(s.stop_id) AS active_trip_stops
+                   COUNT(DISTINCT s.trip_id) AS active_trip_count,
+                   COUNT(s.stop_id) AS active_trip_stops,
+                   MAX(CASE WHEN d.destination_id IS NOT NULL THEN 1 ELSE 0 END) AS has_details,
+                   COUNT(DISTINCT b.budget_id) AS budget_count
             FROM destination_core c
+            LEFT JOIN destination_details d ON c.destination_id = d.destination_id
+            LEFT JOIN budget_estimates b ON c.destination_id = b.destination_id
             LEFT JOIN trip_plan_destinations s ON c.destination_id = s.destination_id
-            {where_clause}
+            {where_sql}
             GROUP BY c.destination_id, c.place_name, c.locality_city, c.district, c.state_ut, c.category
             ORDER BY c.destination_id ASC
         """, params)
 
-        return render_template('destinations/manage.html', destinations=destinations, search_query=search_query)
+        states = [row['state_ut'] for row in fetch_all(
+            "SELECT DISTINCT state_ut FROM destination_core ORDER BY state_ut ASC"
+        )]
+        categories = [row['category'] for row in fetch_all(
+            "SELECT DISTINCT category FROM destination_core ORDER BY category ASC"
+        )]
+        category_distribution = fetch_all("""
+            SELECT category, COUNT(*) AS dest_count
+            FROM destination_core
+            GROUP BY category
+            ORDER BY dest_count DESC, category ASC
+        """)
+
+        total_destinations = fetch_one("SELECT COUNT(*) AS c FROM destination_core")['c']
+        total_states = fetch_one("SELECT COUNT(DISTINCT state_ut) AS c FROM destination_core")['c']
+        total_details = fetch_one("SELECT COUNT(*) AS c FROM destination_details")['c']
+        total_budget_dests = fetch_one("SELECT COUNT(DISTINCT destination_id) AS c FROM budget_estimates")['c']
+
+        all_ids_rows = fetch_all("SELECT destination_id FROM destination_core")
+        images_present = sum(1 for r in all_ids_rows if get_destination_image(r['destination_id']) is not None)
+
+        admin_stats = {
+            'total_destinations': total_destinations,
+            'total_states': total_states,
+            'total_categories': len(category_distribution),
+            'total_details': total_details,
+            'total_budget_dests': total_budget_dests,
+            'images_present': images_present,
+        }
+
+        return render_template(
+            'destinations/manage.html',
+            destinations=destinations,
+            search_query=search_query,
+            selected_state=selected_state,
+            selected_category=selected_category,
+            states=states,
+            categories=categories,
+            category_distribution=category_distribution,
+            admin_stats=admin_stats
+        )
 
     except DatabaseConnectionError as e:
         return render_template('errors/db_unavailable.html', db_message=str(e)), 503
 
 
 @app.route('/destinations/new', methods=['GET', 'POST'])
+@admin_required
 def destination_create():
     try:
         if request.method == 'POST':
-            # Extract Core attributes
             place_name = request.form.get('place_name', '').strip()
             locality_city = request.form.get('locality_city', '').strip()
             district = request.form.get('district', '').strip()
             state_ut = request.form.get('state_ut', '').strip()
             category = request.form.get('category', '').strip()
 
-            # Extract Details attributes
             description = request.form.get('description', '').strip()
             best_time_to_visit = request.form.get('best_time_to_visit', '').strip()
             how_to_reach = request.form.get('how_to_reach', '').strip()
@@ -782,7 +1085,6 @@ def destination_create():
             supporting_source_urls = request.form.get('supporting_source_urls', '').strip()
             local_languages = request.form.get('local_languages', '').strip()
 
-            # Server-side validation of required destination fields
             required_map = {
                 'place_name': place_name,
                 'locality_city': locality_city,
@@ -802,7 +1104,6 @@ def destination_create():
                 flash("All required fields marked with an asterisk (*) must be filled.", "error")
                 return render_template('destinations/form.html', destination=request.form, is_edit=False)
 
-            # URL scheme & formatting validation
             if not is_valid_http_url(primary_official_source_url):
                 flash("Primary official portal URL must be a valid web address starting with http:// or https://", "error")
                 return render_template('destinations/form.html', destination=request.form, is_edit=False)
@@ -813,7 +1114,6 @@ def destination_create():
                         flash("Supporting source URLs must be valid web addresses starting with http:// or https:// (separated by | if multiple).", "error")
                         return render_template('destinations/form.html', destination=request.form, is_edit=False)
 
-            # Transactional multi-table write
             with get_db_cursor(commit=True) as cursor:
                 cursor.execute("""
                     INSERT INTO destination_core (place_name, locality_city, district, state_ut, category)
@@ -849,6 +1149,7 @@ def destination_create():
 
 
 @app.route('/destinations/<int:destination_id>/edit', methods=['GET', 'POST'])
+@admin_required
 def destination_edit(destination_id):
     try:
         destination = fetch_one("""
@@ -880,7 +1181,6 @@ def destination_edit(destination_id):
             supporting_source_urls = request.form.get('supporting_source_urls', '').strip()
             local_languages = request.form.get('local_languages', '').strip()
 
-            # Server-side validation of required destination fields
             required_map = {
                 'place_name': place_name,
                 'locality_city': locality_city,
@@ -902,7 +1202,6 @@ def destination_edit(destination_id):
                 form_data['destination_id'] = destination_id
                 return render_template('destinations/form.html', destination=form_data, is_edit=True)
 
-            # URL scheme & formatting validation
             if not is_valid_http_url(primary_official_source_url):
                 flash("Primary official portal URL must be a valid web address starting with http:// or https://", "error")
                 form_data = dict(request.form)
@@ -917,7 +1216,6 @@ def destination_edit(destination_id):
                         form_data['destination_id'] = destination_id
                         return render_template('destinations/form.html', destination=form_data, is_edit=True)
 
-            # Transactional multi-table update
             with get_db_cursor(commit=True) as cursor:
                 cursor.execute("""
                     UPDATE destination_core
@@ -925,7 +1223,6 @@ def destination_edit(destination_id):
                     WHERE destination_id = %s
                 """, (place_name, locality_city, district, state_ut, category, destination_id))
 
-                # Check if detail record exists, update or insert
                 cursor.execute("SELECT destination_id FROM destination_details WHERE destination_id = %s", (destination_id,))
                 if cursor.fetchone():
                     cursor.execute("""
@@ -970,11 +1267,11 @@ def destination_edit(destination_id):
 
 
 @app.route('/destinations/<int:destination_id>/delete', methods=['POST'])
+@admin_required
 def destination_delete(destination_id):
     try:
-        # Check referential integrity: is destination in any trip plan?
         trip_references = fetch_all("""
-            SELECT t.trip_name, s.visit_order
+            SELECT DISTINCT t.trip_name
             FROM trip_plan_destinations s
             JOIN trip_plans t ON s.trip_id = t.trip_id
             WHERE s.destination_id = %s
@@ -989,7 +1286,6 @@ def destination_delete(destination_id):
             )
             return redirect(url_for('manage_destinations'))
 
-        # Safe to delete - cascades to details and budget estimates
         dest = fetch_one("SELECT place_name FROM destination_core WHERE destination_id = %s", (destination_id,))
         if dest:
             execute_query("DELETE FROM destination_core WHERE destination_id = %s", (destination_id,))
@@ -1004,83 +1300,7 @@ def destination_delete(destination_id):
 
 
 # ----------------------------------------------------------------------------
-# 7. Reports Dashboard
-# ----------------------------------------------------------------------------
-@app.route('/reports')
-def reports_dashboard():
-    try:
-        # 1. State / UT distribution
-        state_counts = fetch_all("""
-            SELECT state_ut, COUNT(*) AS dest_count
-            FROM destination_core
-            GROUP BY state_ut
-            ORDER BY dest_count DESC, state_ut ASC
-        """)
-
-        # 2. Category counts
-        category_counts = fetch_all("""
-            SELECT category, COUNT(*) AS cat_count
-            FROM destination_core
-            GROUP BY category
-            ORDER BY cat_count DESC
-        """)
-
-        # 3. Budget statistics by starting city
-        city_budget_stats = fetch_all("""
-            SELECT starting_city,
-                   COUNT(*) AS route_count,
-                   ROUND(AVG(estimated_total_budget_inr), 2) AS avg_budget,
-                   MIN(estimated_total_budget_inr) AS min_budget,
-                   MAX(estimated_total_budget_inr) AS max_budget,
-                   ROUND(AVG(long_distance_round_trip_cost_inr), 2) AS avg_transit
-            FROM budget_estimates
-            GROUP BY starting_city
-            ORDER BY avg_budget ASC
-        """)
-
-        # 4. Subquery: Destinations with above-average budget from New Delhi
-        above_avg_routes = fetch_all("""
-            SELECT c.place_name, c.state_ut, b.trip_duration_days, b.estimated_total_budget_inr
-            FROM budget_estimates b
-            INNER JOIN destination_core c ON b.destination_id = c.destination_id
-            WHERE b.starting_city = 'New Delhi'
-              AND b.estimated_total_budget_inr > (
-                  SELECT AVG(estimated_total_budget_inr)
-                  FROM budget_estimates
-                  WHERE starting_city = 'New Delhi'
-              )
-            ORDER BY b.estimated_total_budget_inr DESC
-            LIMIT 10
-        """)
-
-        # 5. Joined destination, visiting logistics, and budget report
-        joined_report = fetch_all("""
-            SELECT c.place_name, c.state_ut, c.category,
-                   d.best_time_to_visit, d.local_languages,
-                   b.starting_city, b.estimated_total_budget_inr
-            FROM destination_core c
-            INNER JOIN destination_details d ON c.destination_id = d.destination_id
-            INNER JOIN budget_estimates b ON c.destination_id = b.destination_id
-            ORDER BY c.place_name ASC, b.estimated_total_budget_inr ASC
-            LIMIT 15
-        """)
-
-        return render_template(
-            'reports/index.html',
-            state_counts=state_counts,
-            category_counts=category_counts,
-            city_budget_stats=city_budget_stats,
-            above_avg_routes=above_avg_routes,
-            joined_report=joined_report
-        )
-
-    except DatabaseConnectionError as e:
-        return render_template('errors/db_unavailable.html', db_message=str(e)), 503
-
-
-# ----------------------------------------------------------------------------
 # Application Entry Point
 # ----------------------------------------------------------------------------
 if __name__ == '__main__':
-    # Local development server on port 5000
     app.run(host='127.0.0.1', port=5000, debug=Config.DEBUG)

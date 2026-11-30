@@ -74,7 +74,11 @@ class TestUIRefinements(unittest.TestCase):
                 self.assertIn('<option value="Hampi">', html)
 
     def test_invalid_url_scheme_rejected_on_destination_create(self):
-        """Verifies invalid URL scheme is rejected with a friendly message and input preserved."""
+        """Verifies invalid URL scheme is rejected with a friendly message and input preserved for authenticated admin."""
+        with self.client.session_transaction() as sess:
+            sess['is_admin'] = True
+            sess['admin_role'] = 'admin'
+            sess['admin_username'] = 'admin'
         form_data = {
             'place_name': 'Test Shrine',
             'locality_city': 'City',
@@ -98,7 +102,11 @@ class TestUIRefinements(unittest.TestCase):
         self.assertIn('Test Shrine', html)
 
     def test_valid_multiple_supporting_urls_accepted(self):
-        """Verifies supporting_source_urls allows pipe-separated URLs."""
+        """Verifies supporting_source_urls allows pipe-separated URLs for authenticated admin."""
+        with self.client.session_transaction() as sess:
+            sess['is_admin'] = True
+            sess['admin_role'] = 'admin'
+            sess['admin_username'] = 'admin'
         form_data = {
             'place_name': 'Valid Temple',
             'locality_city': 'City',

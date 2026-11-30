@@ -1,4 +1,4 @@
-﻿destination_id,place_name,locality_city,district,state_ut,category
+destination_id,place_name,locality_city,district,state_ut,category
 1,Taj Mahal,Agra,Agra,Uttar Pradesh,Heritage
 2,Qutb Minar,"Mehrauli, New Delhi",South Delhi,Delhi,Heritage
 3,Amber Fort,"Amer, Jaipur",Jaipur,Rajasthan,Heritage
@@ -29,3 +29,23 @@
 28,Dal Lake,Srinagar,Srinagar,Jammu and Kashmir,Nature/Lake
 29,Nohkalikai Falls,Sohra (Cherrapunji),East Khasi Hills,Meghalaya,Nature/Waterfall
 30,Calangute Beach,Calangute,North Goa,Goa,Beach/Coastal
+31,Rani ki Vav,Patan,Patan,Gujarat,Heritage
+32,Gir National Park,Sasan Gir,Junagadh,Gujarat,Wildlife
+33,Charminar,Hyderabad,Hyderabad,Telangana,Heritage
+34,Meenakshi Amman Temple,Madurai,Madurai,Tamil Nadu,Religious/Pilgrimage
+35,Group of Monuments at Mahabalipuram,Mamallapuram,Chengalpattu,Tamil Nadu,Heritage
+36,Mysore Palace,Mysuru,Mysuru,Karnataka,Heritage
+37,Jog Falls,Sagara,Shivamogga,Karnataka,Nature/Waterfall
+38,Pangong Tso,Spangmik,Leh,Ladakh,Nature/Lake
+39,Spiti Valley (Key Monastery),Kaza,Lahaul and Spiti,Himachal Pradesh,Nature/Mountain
+40,Great Himalayan National Park,Sainj and Tirthan Valleys,Kullu,Himachal Pradesh,Wildlife/Nature
+41,Tawang Monastery,Tawang,Tawang,Arunachal Pradesh,Religious/Pilgrimage
+42,Loktak Lake,Moirang,Bishnupur,Manipur,Nature/Lake
+43,Chitrakote Falls,Chitrakoot (Lohandiguda),Bastar,Chhattisgarh,Nature/Waterfall
+44,Bhimbetka Rock Shelters,Obaidullaganj,Raisen,Madhya Pradesh,Heritage
+45,Bandhavgarh National Park,Tala,Umaria,Madhya Pradesh,Wildlife
+46,Jim Corbett National Park,Ramnagar,Nainital,Uttarakhand,Wildlife
+47,Varkala Beach,Varkala,Thiruvananthapuram,Kerala,Beach/Coastal
+48,White Town (French Quarter),Puducherry,Puducherry,Puducherry,Cultural
+49,Tsomgo Lake (Changu Lake),East Sikkim (near Gangtok),Gangtok,Sikkim,Nature/Lake
+50,Elephanta Caves,Gharapuri Island,Raigad,Maharashtra,Heritage

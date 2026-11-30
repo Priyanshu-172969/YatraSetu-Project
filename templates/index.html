@@ -3,72 +3,157 @@
 {% block title %}YatraSetu - Indian Destination Explorer & Trip Planner{% endblock %}
 
 {% block content %}
-<!-- Hero Section (Photograph-Backed with High Contrast) -->
+<!-- Photograph-Led Heritage Hero -->
 <section class="hero-card">
     <div class="hero-content">
-        <span class="hero-tag">Gateway to Indian Journeys</span>
-        <h1 class="hero-title">Explore India's Rich Heritage & Plan Smarter Journeys</h1>
+        <span class="eyebrow-pill eyebrow-pill--light hero-tag">Gateway to Indian Journeys</span>
+        <h1 class="hero-title">
+            Explore India's Rich Heritage &amp; <span class="brand-gradient-text">Plan Smarter Journeys</span>
+        </h1>
         <p class="hero-lead">
-            YatraSetu bridges historical discovery, regional travel logistics, and itemized budget estimates 
-            from major Indian transit hubs. Build multi-stop custom itineraries and compare indicative travel expenses across starting cities.
+            YatraSetu brings together curated cultural, archaeological, and natural destinations across India with itemized indicative budgets from major transit hubs and structured multi-stop trip planning.
         </p>
         <div class="hero-actions">
-            <a href="{{ url_for('destination_list') }}" class="btn btn-primary">🧭 Explore Destinations</a>
-            <a href="{{ url_for('budget_compare') }}" class="btn btn-outline-light">💰 Compare City Budgets</a>
-            <a href="{{ url_for('trip_list') }}" class="btn btn-secondary">🗺️ Plan Itineraries</a>
+            <a href="{{ url_for('destination_list') }}" class="btn btn-primary btn-pill">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+                </svg>
+                Explore Destinations
+            </a>
+            <a href="{{ url_for('budget_compare') }}" class="btn btn-outline-light btn-pill">
+                Compare City Budgets
+            </a>
+            <a href="{{ url_for('trip_list') }}" class="btn btn-outline-light btn-pill">
+                Plan Itineraries
+            </a>
         </div>
+    </div>
+
+    <div class="hero-emblem-showcase">
+        <img src="{{ url_for('static', filename='images/hero-emblem.png') }}"
+             alt="YatraSetu Heritage Travel Emblem uniting Indian monuments and waterways"
+             class="hero-emblem-img"
+             width="148"
+             height="123">
+        <span class="hero-emblem-caption">Explore &bull; Plan &bull; Experience</span>
+        <p class="hero-emblem-sub">
+            {{ stats.total_destinations }} verified places &bull; 3 departure hubs &bull; Official references
+        </p>
     </div>
 </section>
 
-<!-- Database-Driven Statistics Grid -->
-<section class="stats-grid">
-    <div class="stat-card">
+<!-- Four-Point Database-Driven Statistics Banner -->
+<section class="stats-grid" aria-label="Catalog Coverage Statistics">
+    <div class="stat-card stat-card--accent">
         <span class="stat-label">Destinations</span>
         <span class="stat-value">{{ stats.total_destinations }}</span>
-        <span class="stat-desc">Curated cultural, heritage & natural sites</span>
+        <span class="stat-desc">Curated heritage, wildlife, coastal &amp; pilgrimage sites</span>
     </div>
     <div class="stat-card">
-        <span class="stat-label">States & UTs Covered</span>
+        <span class="stat-label">States &amp; UTs Covered</span>
         <span class="stat-value">{{ stats.total_states }}</span>
-        <span class="stat-desc">Across Northern, Southern, Eastern & Western India</span>
+        <span class="stat-desc">Across Northern, Southern, Eastern, Western &amp; NE India</span>
     </div>
     <div class="stat-card">
         <span class="stat-label">Travel Categories</span>
         <span class="stat-value">{{ stats.total_categories }}</span>
-        <span class="stat-desc">Heritage, Wildlife, Pilgrimage & Coastal</span>
+        <span class="stat-desc">Controlled thematic classifications for discovery</span>
     </div>
-    <div class="stat-card">
+    <div class="stat-card stat-card--accent">
         <span class="stat-label">Origin Budget Routes</span>
         <span class="stat-value">{{ stats.total_budgets }}</span>
-        <span class="stat-desc">Indicative prototype estimates from major hubs</span>
+        <span class="stat-desc">8-component indicative estimates from 3 Indian hubs</span>
     </div>
 </section>
 
-<!-- Curated Discovery Pathways -->
-<section style="margin-top: 1.5rem; margin-bottom: 1.5rem;">
-    <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
-        <span style="font-size: 0.88rem; font-weight: 700; color: var(--color-primary); margin-right: 0.25rem;">Curated Themes:</span>
-        <a href="{{ url_for('destination_list', category='Heritage') }}" class="badge badge-heritage" style="text-decoration: none; padding: 0.35rem 0.85rem; font-size: 0.85rem;">🏛️ Heritage & Architecture</a>
-        <a href="{{ url_for('destination_list', category='Religious/Pilgrimage') }}" class="badge badge-religious" style="text-decoration: none; padding: 0.35rem 0.85rem; font-size: 0.85rem;">🛕 Pilgrimages & Temples</a>
-        <a href="{{ url_for('destination_list', category='Wildlife/Nature') }}" class="badge badge-wildlife" style="text-decoration: none; padding: 0.35rem 0.85rem; font-size: 0.85rem;">🐅 Wildlife & Nature</a>
-        <a href="{{ url_for('destination_list', category='Beach/Coastal') }}" class="badge badge-beach" style="text-decoration: none; padding: 0.35rem 0.85rem; font-size: 0.85rem;">🏖️ Coastal & Beaches</a>
+<!-- Destination Category Discovery -->
+<section class="section-block" aria-labelledby="categoryDiscoveryHeading">
+    <div class="page-header" style="margin-bottom: 1.15rem;">
+        <div>
+            <span class="micro-label">Curated Themes</span>
+            <h2 id="categoryDiscoveryHeading" class="page-title" style="margin-top: 0.15rem;">Discover India by Interest</h2>
+        </div>
+    </div>
+
+    <div class="category-discovery-grid">
+        <a href="{{ url_for('destination_list', category='Heritage') }}" class="category-tile">
+            <span class="icon-box" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 21h18"></path><path d="M5 21V9l7-4 7 4v12"></path><path d="M9 21v-6h6v6"></path>
+                </svg>
+            </span>
+            <span>
+                <span class="category-tile-title">Heritage &amp; Architecture</span>
+                <span class="category-tile-desc">Forts, stepwells, caves &amp; UNESCO sites</span>
+            </span>
+        </a>
+
+        <a href="{{ url_for('destination_list', category='Religious/Pilgrimage') }}" class="category-tile">
+            <span class="icon-box" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2l3 5h4l-2 4v10H7V11L5 7h4l3-5z"></path><path d="M10 21v-5h4v5"></path>
+                </svg>
+            </span>
+            <span>
+                <span class="category-tile-title">Pilgrimage &amp; Sacred Sites</span>
+                <span class="category-tile-desc">Historic temples, shrines &amp; monasteries</span>
+            </span>
+        </a>
+
+        <a href="{{ url_for('destination_list', category='Wildlife') }}" class="category-tile">
+            <span class="icon-box" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3c4 4 6 8 6 12a6 6 0 1 1-12 0c0-4 2-8 6-12z"></path>
+                </svg>
+            </span>
+            <span>
+                <span class="category-tile-title">Wildlife &amp; Reserves</span>
+                <span class="category-tile-desc">National parks, wetlands &amp; tiger habitats</span>
+            </span>
+        </a>
+
+        <a href="{{ url_for('destination_list', category='Beach/Coastal') }}" class="category-tile">
+            <span class="icon-box" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 16c2 0 3-2 5-2s3 2 5 2 3-2 5-2 3 2 5 2"></path><path d="M2 20c2 0 3-2 5-2s3 2 5 2 3-2 5-2 3 2 5 2"></path><circle cx="12" cy="7" r="3"></circle>
+                </svg>
+            </span>
+            <span>
+                <span class="category-tile-title">Coastal &amp; Beaches</span>
+                <span class="category-tile-desc">Laterite cliffs, islands &amp; Arabian Sea shores</span>
+            </span>
+        </a>
+
+        <a href="{{ url_for('destination_list', category='Nature/Lake') }}" class="category-tile">
+            <span class="icon-box" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 17l6-8 4 5 3-4 5 7H3z"></path>
+                </svg>
+            </span>
+            <span>
+                <span class="category-tile-title">Lakes, Peaks &amp; Falls</span>
+                <span class="category-tile-desc">Highland lakes, valleys &amp; waterfalls</span>
+            </span>
+        </a>
     </div>
 </section>
 
-<!-- Destination Highlights Section (Database-Driven) -->
-<section style="margin-top: 1rem;">
+<!-- Featured Destinations Grid -->
+<section class="section-block" aria-labelledby="featuredHeading">
     <div class="page-header">
         <div>
-            <h2 class="page-title">Featured Destinations</h2>
-            <p class="page-subtitle">Curated highlights across India's heritage, nature, and culture</p>
+            <span class="micro-label">Representative Highlights</span>
+            <h2 id="featuredHeading" class="page-title" style="margin-top: 0.15rem;">Featured Destinations</h2>
+            <p class="page-subtitle">Explore verified historical profiles, transit gateways, and indicative route budgets</p>
         </div>
-        <a href="{{ url_for('destination_list') }}" class="btn btn-secondary btn-sm">View All Destinations &rarr;</a>
+        <a href="{{ url_for('destination_list') }}" class="btn btn-secondary btn-pill btn-sm">View All {{ stats.total_destinations }} Destinations &rarr;</a>
     </div>
 
     {% if highlights %}
         <div class="card-grid">
             {% for dest in highlights %}
-                <div class="card">
+                <article class="card">
                     {% set img_meta = dest.destination_id | destination_image %}
                     <div class="card-media">
                         {% if img_meta %}
@@ -77,7 +162,7 @@
                             </a>
                         {% else %}
                             <a href="{{ url_for('destination_detail', destination_id=dest.destination_id) }}" class="card-media-fallback" aria-label="View {{ dest.place_name }}">
-                                <span class="fallback-icon" aria-hidden="true">🏛️</span>
+                                <span class="fallback-icon" aria-hidden="true">&#9963;</span>
                                 <span class="fallback-place">{{ dest.place_name }}</span>
                                 <span class="fallback-tag">{{ dest.category }}</span>
                             </a>
@@ -85,7 +170,7 @@
                     </div>
                     <div class="card-header-bar">
                         <span class="badge {{ dest.category | category_badge }}">{{ dest.category }}</span>
-                        <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: 500;">{{ dest.state_ut }}</span>
+                        <span class="card-state-label">{{ dest.state_ut }}</span>
                     </div>
                     <h3 style="margin-bottom: 0.35rem;">
                         <a href="{{ url_for('destination_detail', destination_id=dest.destination_id) }}" class="card-title">
@@ -93,27 +178,61 @@
                         </a>
                     </h3>
                     <div class="card-location">
-                        📍 {{ dest | format_location }}
+                        <span>{{ dest | format_location }}</span>
                     </div>
                     <p class="card-desc">
-                        {{ dest.description[:140] }}{% if dest.description|length > 140 %}...{% endif %}
+                        {% if dest.description %}{{ dest.description[:135] }}{% if dest.description|length > 135 %}...{% endif %}{% endif %}
                     </p>
                     <div class="card-footer-actions">
-                        <a href="{{ url_for('destination_detail', destination_id=dest.destination_id) }}" class="btn btn-secondary btn-sm">
+                        <a href="{{ url_for('destination_detail', destination_id=dest.destination_id) }}" class="btn btn-secondary btn-pill btn-sm">
                             View Details
                         </a>
-                        <a href="{{ url_for('budget_compare', destination_id=dest.destination_id) }}" class="btn btn-primary btn-sm">
+                        <a href="{{ url_for('budget_compare', destination_id=dest.destination_id) }}" class="btn btn-primary btn-pill btn-sm">
                             Check Budgets
                         </a>
                     </div>
-                </div>
+                </article>
             {% endfor %}
         </div>
     {% else %}
-        <div style="background-color: var(--bg-surface); padding: 2rem; border-radius: var(--radius-lg); text-align: center; border: 1px solid var(--border-light);">
+        <div class="detail-section" style="text-align: center; padding: 2.5rem;">
             <p style="color: var(--text-muted); margin-bottom: 1rem;">No destination records found in the database.</p>
-            <a href="{{ url_for('manage_destinations') }}" class="btn btn-primary">Add a Destination</a>
+            <a href="{% if is_admin %}{{ url_for('manage_destinations') }}{% else %}{{ url_for('admin_login') }}{% endif %}" class="btn btn-primary btn-pill">Manage Catalog</a>
         </div>
     {% endif %}
 </section>
+
+<!-- Curated Travel Discoveries -->
+{% if discoveries %}
+<section class="discovery-strip" aria-labelledby="discoveriesHeading">
+    <div class="page-header" style="margin-bottom: 0.5rem;">
+        <div>
+            <span class="micro-label">Regional Spotlight</span>
+            <h2 id="discoveriesHeading" class="page-title" style="font-size: 1.45rem; margin-top: 0.1rem;">Curated Travel Discoveries</h2>
+        </div>
+        <a href="{{ url_for('trip_list') }}" class="btn btn-primary btn-pill btn-sm">Open Trip Planner &rarr;</a>
+    </div>
+    <div class="discovery-grid">
+        {% for item in discoveries %}
+            <div class="discovery-card">
+                <div class="card-header-bar" style="margin-bottom: 0.25rem;">
+                    <span class="badge {{ item.category | category_badge }}">{{ item.category }}</span>
+                    <span class="card-state-label">{{ item.state_ut }}</span>
+                </div>
+                <a href="{{ url_for('destination_detail', destination_id=item.destination_id) }}" class="card-title" style="font-size: 1.08rem;">
+                    {{ item.place_name }}
+                </a>
+                <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;">
+                    {% if item.best_time_to_visit %}
+                        <strong>Season:</strong> {{ item.best_time_to_visit[:95] }}{% if item.best_time_to_visit|length > 95 %}...{% endif %}
+                    {% endif %}
+                </p>
+                <a href="{{ url_for('destination_detail', destination_id=item.destination_id) }}" style="font-size: 0.84rem; font-weight: 600; color: var(--color-accent); text-decoration: none; margin-top: auto;">
+                    Explore guide &rarr;
+                </a>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
 {% endblock %}

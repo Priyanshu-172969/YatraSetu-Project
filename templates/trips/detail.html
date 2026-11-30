@@ -3,62 +3,68 @@
 {% block title %}{{ trip.trip_name }} - Itinerary Details - YatraSetu{% endblock %}
 
 {% block content %}
-<!-- Breadcrumb -->
-<div style="margin-bottom: 1.25rem; font-size: 0.88rem; color: var(--text-muted);">
-    <a href="{{ url_for('trip_list') }}" style="color: var(--color-accent); text-decoration: none;">&larr; Back to All Trip Plans</a>
-    <span> / </span>
+<nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="{{ url_for('trip_list') }}">&larr; Back to All Trip Plans</a>
+    <span aria-hidden="true">/</span>
     <span>{{ trip.trip_name }}</span>
-</div>
+</nav>
 
-<!-- Header -->
 <div class="page-header">
     <div>
-        <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; flex-wrap: wrap;">
-            <span class="badge" style="background-color: #e0e7ff; color: #3730a3; font-weight: 600;">🧭 Origin: {{ trip.starting_city }}</span>
+        <div style="display: flex; align-items: center; gap: 0.65rem; margin-bottom: 0.5rem; flex-wrap: wrap;">
+            <span class="badge badge-beach">Origin: {{ trip.starting_city }}</span>
             <small style="color: var(--text-light); font-weight: 600;">Itinerary #{{ trip.trip_id }}</small>
         </div>
         <h1 class="page-title">{{ trip.trip_name }}</h1>
         <p class="page-subtitle">
-            Target Duration: <strong>{{ trip.planned_duration_days }} Days</strong>
+            Planned Total Trip Duration: <strong>{{ trip.planned_duration_days }} Days</strong>
             {% if trip.created_at %}&nbsp;|&nbsp; Created: {{ trip.created_at.strftime('%d %b %Y') }}{% endif %}
         </p>
     </div>
-    <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-        <a href="{{ url_for('trip_edit', trip_id=trip.trip_id) }}" class="btn btn-secondary">✏️ Edit Details</a>
+    <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+        <a href="{{ url_for('trip_edit', trip_id=trip.trip_id) }}" class="btn btn-secondary btn-pill">Edit Details</a>
         <button type="button"
-                class="btn btn-danger btn-delete-trigger"
+                class="btn btn-danger btn-pill btn-delete-trigger"
                 data-action="{{ url_for('trip_delete', trip_id=trip.trip_id) }}"
                 data-name="{{ trip.trip_name }}"
                 data-title="Delete this trip plan?"
                 data-warning="{% if stops|length > 0 %}This trip contains {{ stops|length }} scheduled destination{% if stops|length != 1 %}s{% endif %}. Deleting the plan will also remove these stops. This action cannot be undone.{% else %}This trip has no scheduled destinations. Deleting the trip plan cannot be undone.{% endif %}">
-            🗑️ Delete Trip
+            Delete Trip
         </button>
     </div>
 </div>
 
 {% if trip.notes %}
-    <div style="background-color: var(--bg-surface); border-left: 4px solid var(--color-accent); padding: 1rem 1.25rem; border-radius: var(--radius-sm); margin-bottom: 2rem; box-shadow: var(--shadow-sm);">
-        <span style="font-size: 0.82rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 0.25rem;">Trip Notes</span>
-        <p style="color: var(--text-main); font-size: 0.95rem; line-height: 1.5;">{{ trip.notes }}</p>
+    <div class="alert alert-info" style="margin-bottom: 1.75rem;">
+        <div>
+            <span class="micro-label" style="display: block; margin-bottom: 0.2rem;">Trip Notes</span>
+            <p style="margin: 0; color: var(--text-main);">{{ trip.notes }}</p>
+        </div>
     </div>
 {% endif %}
 
-<!-- Stops & Itinerary Sequence -->
+{% set stop_days = stops|sum(attribute='planned_days') %}
+{% if trip.planned_duration_days and stop_days > trip.planned_duration_days %}
+    <div class="alert alert-warning" role="alert" style="margin-bottom: 1.5rem;">
+        <div>
+            <strong>Duration Over-Allocation Warning:</strong>
+            Your individual stop stays sum to <strong>{{ stop_days }} days</strong>, which exceeds your planned trip duration of <strong>{{ trip.planned_duration_days }} days</strong> by <strong>{{ stop_days - trip.planned_duration_days }} day{% if (stop_days - trip.planned_duration_days) != 1 %}s{% endif %}</strong>. Consider adjusting stop stays or increasing the planned trip duration.
+        </div>
+    </div>
+{% endif %}
+
 <div class="detail-grid">
-    <!-- Left Column: Itinerary Stops Table -->
+    <!-- Scheduled Stops -->
     <div>
         <div class="detail-section">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 2px solid var(--color-accent-soft); padding-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem;">
-                <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--color-primary); margin: 0;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 2px solid var(--color-accent-soft); padding-bottom: 0.55rem; flex-wrap: wrap; gap: 0.5rem;">
+                <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--color-primary);">
                     Scheduled Stops ({{ stops|length }})
                 </h2>
-                {% set stop_days = stops|sum(attribute='planned_days') %}
                 <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
-                    <span class="badge" style="background-color: var(--color-success-bg); color: var(--color-success); font-size: 0.8rem; font-weight: 600; border: 1px solid rgba(27, 122, 67, 0.2);">
-                        ✓ Live Saved to MySQL
-                    </span>
-                    <span class="badge" style="background-color: var(--bg-muted); color: var(--text-main); font-size: 0.85rem;">
-                        Total Stop Days: <strong>{{ stop_days }}</strong> / {{ trip.planned_duration_days }}
+                    <span class="badge badge-wildlife">Live Saved to MySQL</span>
+                    <span class="badge {% if trip.planned_duration_days and stop_days > trip.planned_duration_days %}badge-religious{% else %}badge-default{% endif %}">
+                        Allocated Stop Days: <strong>{{ stop_days }}</strong> / {{ trip.planned_duration_days or 0 }} Planned
                     </span>
                 </div>
             </div>
@@ -68,77 +74,71 @@
                     <table class="data-table">
                         <thead>
                             <tr>
-                                <th style="width: 70px; text-align: center;">Order</th>
+                                <th style="width: 64px; text-align: center;">Order</th>
                                 <th>Destination</th>
                                 <th>State / UT</th>
-                                <th style="width: 80px; text-align: center;">Days</th>
+                                <th style="width: 78px; text-align: center;">Stay</th>
                                 <th>Stop Notes</th>
-                                <th style="width: 140px; text-align: right;">Actions</th>
+                                <th style="width: 170px; text-align: right;">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for stop in stops %}
                                 <tr>
-                                    <td style="text-align: center; vertical-align: middle;">
-                                        <span style="display: inline-block; width: 28px; height: 28px; line-height: 28px; background-color: var(--color-primary); color: #ffffff; border-radius: 50%; font-weight: 700; font-size: 0.85rem;">
+                                    <td style="text-align: center;">
+                                        <span style="display: inline-block; width: 28px; height: 28px; line-height: 28px; background-color: var(--color-primary); color: #ffffff; border-radius: 50%; font-weight: 700; font-size: 0.84rem;">
                                             {{ stop.visit_order }}
                                         </span>
                                     </td>
                                     <td>
-                                        <a href="{{ url_for('destination_detail', destination_id=stop.destination_id) }}" style="color: var(--color-primary); font-weight: 600; text-decoration: none;">
+                                        <a href="{{ url_for('destination_detail', destination_id=stop.destination_id) }}" style="color: var(--color-primary); font-weight: 700; text-decoration: none;">
                                             {{ stop.place_name }}
                                         </a>
                                         <div style="font-size: 0.8rem; color: var(--text-muted);">{{ stop.locality_city }}</div>
                                     </td>
                                     <td>{{ stop.state_ut }}</td>
-                                    <td style="text-align: center; font-weight: 600;">
+                                    <td style="text-align: center; font-weight: 600; white-space: nowrap;">
                                         {{ stop.planned_days }} d
                                     </td>
                                     <td style="font-size: 0.85rem; color: var(--text-muted);">
                                         {{ stop.stop_notes or '-' }}
                                     </td>
                                     <td style="text-align: right; white-space: nowrap;">
-                                        <!-- Edit Stop Button -->
                                         <button type="button"
-                                                class="btn btn-secondary btn-sm btn-edit-stop"
-                                                style="padding: 0.2rem 0.5rem;"
-                                                title="Edit planned stay duration & notes"
+                                                class="btn btn-secondary btn-pill btn-sm btn-edit-stop"
+                                                title="Edit planned stay duration and notes"
                                                 aria-label="Edit stop {{ stop.place_name }}"
                                                 data-action="{{ url_for('trip_update_stop', trip_id=trip.trip_id, stop_id=stop.stop_id) }}"
                                                 data-name="{{ stop.place_name }}"
                                                 data-order="{{ stop.visit_order }}"
                                                 data-days="{{ stop.planned_days }}"
                                                 data-notes="{{ stop.stop_notes or '' }}">
-                                            ✏️ Edit
+                                            Edit
                                         </button>
 
-                                        <!-- Move Up Form -->
                                         {% if not loop.first %}
                                             <form method="POST" action="{{ url_for('trip_move_stop', trip_id=trip.trip_id, stop_id=stop.stop_id, direction='up') }}" style="display: inline;">
                                                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                                <button type="submit" class="btn btn-secondary btn-sm" title="Move Up" aria-label="Move stop up" style="padding: 0.2rem 0.45rem;">▲</button>
+                                                <button type="submit" class="btn btn-secondary btn-sm" title="Move Up" aria-label="Move {{ stop.place_name }} up">&#9650;</button>
                                             </form>
                                         {% endif %}
 
-                                        <!-- Move Down Form -->
                                         {% if not loop.last %}
                                             <form method="POST" action="{{ url_for('trip_move_stop', trip_id=trip.trip_id, stop_id=stop.stop_id, direction='down') }}" style="display: inline;">
                                                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                                <button type="submit" class="btn btn-secondary btn-sm" title="Move Down" aria-label="Move stop down" style="padding: 0.2rem 0.45rem;">▼</button>
+                                                <button type="submit" class="btn btn-secondary btn-sm" title="Move Down" aria-label="Move {{ stop.place_name }} down">&#9660;</button>
                                             </form>
                                         {% endif %}
 
-                                        <!-- Remove Stop Button -->
                                         <button type="button"
                                                 class="btn btn-danger btn-sm btn-delete-trigger"
-                                                style="padding: 0.2rem 0.5rem;"
-                                                title="Remove this destination stop"
+                                                title="Remove stop"
                                                 aria-label="Remove stop {{ stop.place_name }}"
                                                 data-action="{{ url_for('trip_delete_stop', trip_id=trip.trip_id, stop_id=stop.stop_id) }}"
                                                 data-name="Stop #{{ stop.visit_order }}: {{ stop.place_name }}"
                                                 data-title="Remove this destination stop?"
                                                 data-warning="This stop will be removed from your itinerary and remaining stops will be resequenced.">
-                                            ✕
+                                            &times;
                                         </button>
                                     </td>
                                 </tr>
@@ -147,8 +147,8 @@
                     </table>
                 </div>
 
-                <!-- Modal for Editing Stop Details with Explicit Save Changes -->
-                <div id="editStopModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="editStopTitle">
+                <!-- Accessible Modal for Editing Stop Details -->
+                <div id="editStopModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="editStopTitle" aria-hidden="true">
                     <div class="modal-box">
                         <div class="modal-header">
                             <h3 id="editStopTitle" class="modal-title">Edit Itinerary Stop</h3>
@@ -169,27 +169,26 @@
                                 </div>
                             </div>
                             <div class="modal-footer">
-                                <button type="button" id="editStopCancelBtn" class="btn btn-secondary">Cancel</button>
-                                <button type="submit" class="btn btn-primary">💾 Save Changes</button>
+                                <button type="button" id="editStopCancelBtn" class="btn btn-secondary btn-pill">Cancel</button>
+                                <button type="submit" class="btn btn-primary btn-pill">Save Changes</button>
                             </div>
                         </form>
                     </div>
                 </div>
             {% else %}
-                <div style="text-align: center; padding: 2.75rem 1.5rem; background-color: var(--bg-muted); border-radius: var(--radius-md); border: 1px dashed var(--border-light);">
-                    <div style="font-size: 2.2rem; margin-bottom: 0.75rem;" aria-hidden="true">📍</div>
-                    <h3 style="font-size: 1.15rem; color: var(--color-primary); font-weight: 700; margin-bottom: 0.5rem;">
+                <div style="text-align: center; padding: 2.5rem 1.25rem; background-color: var(--bg-sand); border-radius: var(--radius-md); border: 1px dashed var(--border-strong);">
+                    <h3 style="font-size: 1.15rem; color: var(--color-primary); margin-bottom: 0.5rem;">
                         No destinations added yet
                     </h3>
-                    <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem; max-width: 460px; margin-left: auto; margin-right: auto; line-height: 1.5;">
-                        Your itinerary is currently empty. Use the form on the right to add your first destination stop or browse the explorer.
+                    <p style="color: var(--text-muted); font-size: 0.93rem; margin: 0 auto 1.4rem; max-width: 460px; line-height: 1.55;">
+                        Your itinerary is currently empty. Add your first destination stop or browse the destination explorer.
                     </p>
                     <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
-                        <a href="#addStopSection" id="addFirstStopBtn" class="btn btn-primary">
-                            📍 Add First Stop &darr;
+                        <a href="#addStopSection" id="addFirstStopBtn" class="btn btn-primary btn-pill">
+                            Add First Stop &darr;
                         </a>
-                        <a href="{{ url_for('destination_list') }}" class="btn btn-secondary">
-                            🧭 Browse Destinations
+                        <a href="{{ url_for('destination_list') }}" class="btn btn-secondary btn-pill">
+                            Browse Destinations
                         </a>
                     </div>
                 </div>
@@ -197,10 +196,10 @@
         </div>
     </div>
 
-    <!-- Right Column: Add New Stop Form -->
+    <!-- Add New Stop Form -->
     <div id="addStopSection">
         <div class="detail-section">
-            <h2 class="section-heading">📍 Add a Stop</h2>
+            <h2 class="section-heading">Add a Stop</h2>
             <form method="POST" action="{{ url_for('trip_add_stop', trip_id=trip.trip_id) }}" class="needs-validation">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="form-group" style="margin-bottom: 1rem;">
@@ -214,8 +213,9 @@
                 </div>
 
                 <div class="form-group" style="margin-bottom: 1rem;">
-                    <label class="form-label" for="planned_days">Stay Duration (Days) *</label>
+                    <label class="form-label" for="planned_days">Stop Stay Duration (Days) *</label>
                     <input type="number" id="planned_days" name="planned_days" class="form-control" value="1" min="1" max="30" required>
+                    <small style="color: var(--text-muted); font-size: 0.8rem;">Days spent at this destination (1–30)</small>
                 </div>
 
                 <div class="form-group" style="margin-bottom: 1.25rem;">
@@ -223,7 +223,7 @@
                     <textarea id="stop_notes" name="stop_notes" class="form-control" rows="2" placeholder="Activities planned, arrival timing..."></textarea>
                 </div>
 
-                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                <button type="submit" class="btn btn-primary btn-pill" style="width: 100%;">
                     + Add Stop to Itinerary
                 </button>
             </form>

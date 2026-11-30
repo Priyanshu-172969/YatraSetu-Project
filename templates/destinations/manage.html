@@ -1,99 +1,192 @@
 {% extends "base.html" %}
 
-{% block title %}Manage Destinations - YatraSetu{% endblock %}
+{% block title %}Admin Destination Management - YatraSetu{% endblock %}
 
 {% block content %}
-<div class="page-header">
+<!-- Administrative Workspace Header -->
+<section class="admin-header-banner">
     <div>
-        <h1 class="page-title">Destination Management (CRUD)</h1>
-        <p class="page-subtitle">Local database demonstration area for inserting, viewing, editing, and deleting destination records</p>
+        <span class="eyebrow-pill eyebrow-pill--light" style="margin-bottom: 0.5rem;">Protected Admin Workspace</span>
+        <h1 class="page-title" style="color: #ffffff;">Destination Catalog Management</h1>
+        <p style="color: #cbd5e1; font-size: 0.94rem; margin-top: 0.25rem;">
+            Signed in as <strong>{{ admin_username or 'admin' }}</strong> &bull; Server-authorized catalog operations
+            persisted directly to MySQL
+        </p>
     </div>
-    <a href="{{ url_for('destination_create') }}" class="btn btn-primary">+ Add New Destination</a>
-</div>
+    <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+        <a href="{{ url_for('destination_create') }}" class="btn btn-primary btn-pill">+ Add New Destination</a>
+        <form method="POST" action="{{ url_for('admin_logout') }}" style="display: inline;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-outline-light btn-pill">Logout</button>
+        </form>
+    </div>
+</section>
 
-<!-- Search & State Filter -->
+<!-- Database-Driven Management Statistics -->
+{% if admin_stats %}
+<section class="stats-grid" aria-label="Catalog Completeness Summary">
+    <div class="stat-card stat-card--accent">
+        <span class="stat-label">Total Destinations</span>
+        <span class="stat-value">{{ admin_stats.total_destinations }}</span>
+        <span class="stat-desc">Records in <code>destination_core</code></span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">State / UT Coverage</span>
+        <span class="stat-value">{{ admin_stats.total_states }}</span>
+        <span class="stat-desc">Across {{ admin_stats.total_categories }} travel categories</span>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Detail Profiles</span>
+        <span class="stat-value">{{ admin_stats.total_details }} / {{ admin_stats.total_destinations }}</span>
+        <span class="stat-desc">1:1 records in <code>destination_details</code></span>
+    </div>
+    <div class="stat-card stat-card--accent">
+        <span class="stat-label">Photos &amp; Budgets</span>
+        <span class="stat-value">{{ admin_stats.images_present }} / {{ admin_stats.total_budget_dests }}</span>
+        <span class="stat-desc">Verified local photos / budget-covered places</span>
+    </div>
+</section>
+{% endif %}
+
+<!-- Category Distribution Summary -->
+{% if category_distribution %}
+<section style="margin-bottom: 1.5rem;">
+    <span class="micro-label" style="margin-bottom: 0.55rem;">Database Category Distribution</span>
+    <div class="category-chip-row">
+        {% for row in category_distribution %}
+        <a href="{{ url_for('manage_destinations', category=row.category) }}" class="category-stat-chip"
+            style="text-decoration: none;">
+            <span class="badge {{ row.category | category_badge }}">{{ row.category }}</span>
+            <strong>{{ row.dest_count }}</strong>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- Search & Filter Controls -->
 <div class="filter-panel">
     <form method="GET" action="{{ url_for('manage_destinations') }}" class="filter-form">
-        <div class="form-group" style="grid-column: span 2;">
-            <label class="form-label" for="manageSearch">Search by Place Name or State</label>
-            <input type="text" id="manageSearch" name="q" class="form-control" placeholder="Type destination or state..." value="{{ search_query }}">
+        <div class="form-group">
+            <label class="form-label" for="manageSearch">Search Name, Locality or State</label>
+            <input type="text" id="manageSearch" name="q" class="form-control"
+                placeholder="Type destination, city or state..." value="{{ search_query }}">
         </div>
 
-        <button type="submit" class="btn btn-primary">Search</button>
-        <button type="button" id="clearFiltersBtn" class="btn btn-secondary">Reset</button>
+        <div class="form-group">
+            <label class="form-label" for="manageStateSelect">State / UT</label>
+            <select id="manageStateSelect" name="state" class="form-control">
+                <option value="">All States &amp; UTs</option>
+                {% for st in states %}
+                <option value="{{ st }}" {% if selected_state==st %}selected{% endif %}>{{ st }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="manageCatSelect">Category</label>
+            <select id="manageCatSelect" name="category" class="form-control">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                <option value="{{ cat }}" {% if selected_category==cat %}selected{% endif %}>{{ cat }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-pill">Filter</button>
+        <button type="button" id="clearFiltersBtn" class="btn btn-secondary btn-pill">Reset</button>
     </form>
 </div>
 
-<!-- Destinations Table -->
+<div style="margin-bottom: 1rem; font-size: 0.9rem; color: var(--text-muted);">
+    Displaying <strong>{{ destinations|length }}</strong> catalog record{% if destinations|length != 1 %}s{% endif %}.
+</div>
+
+<!-- Responsive Destinations Table -->
 <div class="table-responsive">
     <table class="data-table">
         <thead>
             <tr>
-                <th style="width: 70px;">ID</th>
-                <th>Place Name</th>
-                <th>City / Locality</th>
-                <th>District</th>
-                <th>State / UT</th>
+                <th style="width: 64px;">ID</th>
+                <th>Destination &amp; Location</th>
                 <th>Category</th>
-                <th>Itinerary Stops</th>
-                <th style="text-align: right; width: 180px;">Actions</th>
+                <th>Data Completeness</th>
+                <th>Itinerary Usage</th>
+                <th style="text-align: right; width: 175px;">Actions</th>
             </tr>
         </thead>
         <tbody>
             {% if destinations %}
-                {% for d in destinations %}
-                    <tr>
-                        <td><strong>#{{ d.destination_id }}</strong></td>
-                        <td>
-                            <a href="{{ url_for('destination_detail', destination_id=d.destination_id) }}" style="color: var(--color-primary); font-weight: 600; text-decoration: none;">
-                                {{ d.place_name }}
-                            </a>
-                        </td>
-                        <td>{{ d.locality_city }}</td>
-                        <td>{{ d.district }}</td>
-                        <td>{{ d.state_ut }}</td>
-                        <td><span class="badge {{ d.category | category_badge }}">{{ d.category }}</span></td>
-                        <td>
-                            {% if d.active_trip_stops > 0 %}
-                                <span class="badge" style="background-color: #fee2e2; color: #991b1b; font-weight: 600;">
-                                    {{ d.active_trip_stops }} plan{% if d.active_trip_stops != 1 %}s{% endif %}
-                                </span>
-                            {% else %}
-                                <span style="color: var(--text-light); font-size: 0.85rem;">None</span>
-                            {% endif %}
-                        </td>
-                        <td style="text-align: right; white-space: nowrap;">
-                            <a href="{{ url_for('destination_edit', destination_id=d.destination_id) }}" class="btn btn-secondary btn-sm" title="Edit Destination Record" aria-label="Edit {{ d.place_name }}">
-                                ✏️ Edit
-                            </a>
-                            <button type="button"
-                                    class="btn btn-danger btn-sm btn-delete-trigger"
-                                    title="Delete Destination"
-                                    aria-label="Delete {{ d.place_name }}"
-                                    data-action="{{ url_for('destination_delete', destination_id=d.destination_id) }}"
-                                    data-name="{{ d.place_name }} (ID #{{ d.destination_id }})"
-                                    data-title="{% if d.active_trip_stops > 0 %}Cannot Delete Destination{% else %}Delete this destination?{% endif %}"
-                                    data-warning="{% if d.active_trip_stops > 0 %}This destination is currently part of {{ d.active_trip_stops }} saved itinerar{% if d.active_trip_stops == 1 %}y{% else %}ies{% endif %}. Please remove it from those itineraries before deleting it.{% else %}This will remove the destination and any associated details and budget estimates from the local application database. This action cannot be undone.{% endif %}">
-                                🗑️ Delete
-                            </button>
-                        </td>
-                    </tr>
-                {% endfor %}
+            {% for d in destinations %}
+            {% set has_img = (d.destination_id | destination_image) is not none %}
+            <tr>
+                <td><strong>#{{ d.destination_id }}</strong></td>
+                <td>
+                    <a href="{{ url_for('destination_detail', destination_id=d.destination_id) }}"
+                        style="color: var(--color-primary); font-weight: 700; text-decoration: none;">
+                        {{ d.place_name }}
+                    </a>
+                    <div style="font-size: 0.82rem; color: var(--text-muted);">
+                        {{ d | format_location }}
+                    </div>
+                </td>
+                <td><span class="badge {{ d.category | category_badge }}">{{ d.category }}</span></td>
+                <td>
+                    <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
+                        <span class="badge {% if has_img %}badge-wildlife{% else %}badge-default{% endif %}">
+                            {% if has_img %}Photo Ready{% else %}No Photo{% endif %}
+                        </span>
+                        <span class="badge {% if d.has_details %}badge-nature{% else %}badge-heritage{% endif %}">
+                            {% if d.has_details %}Details OK{% else %}No Details{% endif %}
+                        </span>
+                        <span class="badge {% if d.budget_count >= 3 %}badge-beach{% else %}badge-default{% endif %}">
+                            {{ d.budget_count }} Budget{% if d.budget_count != 1 %}s{% endif %}
+                        </span>
+                    </div>
+                </td>
+                <td>
+                    {% if d.active_trip_count > 0 %}
+                    <span class="badge" style="background-color: #fee2e2; color: #991b1b;">
+                        {{ d.active_trip_count }} trip{% if d.active_trip_count != 1 %}s{% endif %} ({{
+                        d.active_trip_stops }} stop{% if d.active_trip_stops != 1 %}s{% endif %})
+                    </span>
+                    {% else %}
+                    <span style="color: var(--text-light); font-size: 0.84rem;">Unused</span>
+                    {% endif %}
+                </td>
+                <td style="text-align: right; white-space: nowrap;">
+                    <a href="{{ url_for('destination_edit', destination_id=d.destination_id) }}"
+                        class="btn btn-secondary btn-pill btn-sm" aria-label="Edit {{ d.place_name }}">
+                        Edit
+                    </a>
+                    <button type="button" class="btn btn-danger btn-pill btn-sm btn-delete-trigger"
+                        aria-label="Delete {{ d.place_name }}"
+                        data-action="{{ url_for('destination_delete', destination_id=d.destination_id) }}"
+                        data-name="{{ d.place_name }} (ID #{{ d.destination_id }})"
+                        data-title="{% if d.active_trip_stops > 0 %}Cannot Delete Destination{% else %}Delete this destination?{% endif %}"
+                        data-warning="{% if d.active_trip_stops > 0 %}This destination is currently part of {{ d.active_trip_count }} saved itinerar{% if d.active_trip_count == 1 %}y{% else %}ies{% endif %} ({{ d.active_trip_stops }} stop{% if d.active_trip_stops != 1 %}s{% endif %}). Please remove it from those itineraries before deleting it.{% else %}This will permanently remove the destination and any associated details and budget estimates from the MySQL application database.{% endif %}">
+                        Delete
+                    </button>
+                </td>
+            </tr>
+            {% endfor %}
             {% else %}
-                <tr>
-                    <td colspan="8" style="text-align: center; padding: 2rem; color: var(--text-muted);">
-                        No destination records match your search query.
-                    </td>
-                </tr>
+            <tr>
+                <td colspan="6" style="text-align: center; padding: 2.25rem; color: var(--text-muted);">
+                    No destination records match your current search or filters.
+                </td>
+            </tr>
             {% endif %}
         </tbody>
     </table>
 </div>
 
-<div class="alert alert-info" style="margin-top: 1.75rem; line-height: 1.6;">
+<div class="alert alert-info" style="margin-top: 1.5rem;">
     <div>
-        <strong style="display: block; margin-bottom: 0.25rem;">ℹ️ Destination Management Demonstration Note:</strong>
-        Manage is provided for the DBMS project demonstration. Changes made here are saved directly to the local application database. Editing the database does not automatically update the source CSV files. Newly added destinations do not automatically receive a curated photograph or budget estimate unless corresponding records exist.
+        <strong style="display: block; margin-bottom: 0.2rem;">Database Storage Note</strong>
+        All changes submitted in this workspace are committed directly to the MySQL application database. Source CSV
+        files on disk are not automatically modified, and newly added destinations do not automatically receive curated
+        photographs or budget estimates until imported.
     </div>
 </div>
 {% endblock %}
