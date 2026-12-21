@@ -1,40 +1,69 @@
-# Environment variables & secrets
-.env
-*.env
+# ============================================================
+# YatraSetu - .gitignore
+# Purpose: keep secrets, local databases, caches and OS noise out of Git.
+# The non-secret template `.env.example` IS committed so the project can
+# be cloned and configured by anyone.
+# ============================================================
 
-# Python bytecode & cache
+# ---------- Environment variables & secrets ----------
+.env
+.env.*
+!.env.example
+
+# Credential / key / archive leftovers
+*.pem
+*.p12
+*.key
+*.keystore
+credentials*.json
+secrets*.json
+*.backup
+*.bak
+backup_pre_migration.json
+
+# ---------- Python ----------
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
+*.egg-info/
+.eggs/
+build/
+dist/
 .pytest_cache/
-
-# Virtual environments
+.mypy_cache/
+.ruff_cache/
+.tox/
 venv/
 env/
 ENV/
 .venv/
+virtualenv/
 
-# IDE & Editor files
+# ---------- Flask / instance / logs / local DBs ----------
+instance/
+*.log
+*.log.*
+flask_session/
+*.sqlite
+*.sqlite3
+*.db
+
+# ---------- IDE / editor ----------
 .vscode/
 .idea/
 *.swp
 *.swo
+*~
 
-# OS files
+# ---------- OS files ----------
 Thumbs.db
 Desktop.ini
 .DS_Store
-.env
-.venv/
-__pycache__/
-*.py[cod]
+$RECYCLE.BIN/
 
-.env
-.venv/
-__pycache__/
-*.py[cod]
-
-backup_pre_migration.json
-
+# ---------- Local scratch / temp ----------
 scratch/
+tmp/
+temp/
+*.tmp
