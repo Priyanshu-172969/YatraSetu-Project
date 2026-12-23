@@ -6,6 +6,7 @@
 
 ---
 
+
 ## 1. Project Overview & Problem Statement
 
 India offers extraordinary architectural, archaeological, spiritual, wildlife, and natural travel destinations, yet domestic travellers frequently face scattered logistics and unrealistic trip-cost guesswork:
