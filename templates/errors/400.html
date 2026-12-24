@@ -4,13 +4,20 @@
 
 {% block content %}
 <div class="error-card">
-    <span class="error-code error-code--warning">400</span>
+    <div class="error-icon-badge" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+    </div>
+    <span class="error-code error-code--warning tabular-nums">400</span>
     <h1 class="error-heading">Unable to Process Request</h1>
     <p class="error-copy">
         {{ error_message or "The request could not be processed. This typically occurs when a security or CSRF token has expired. Please refresh the page and try again." }}
     </p>
     <div class="error-actions">
-        <button type="button" onclick="window.location.reload()" class="btn btn-primary btn-pill">Refresh Page</button>
+        <button type="button" data-reload-page="true" class="btn btn-primary btn-pill">Refresh Page</button>
         <a href="{{ url_for('home') }}" class="btn btn-secondary btn-pill">Return to Home</a>
     </div>
 </div>

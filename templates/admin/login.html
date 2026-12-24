@@ -10,16 +10,17 @@
                  alt="YatraSetu Heritage Travel Emblem"
                  class="auth-emblem"
                  width="68"
-                 height="68">
+                 height="68"
+                 decoding="async">
             <span class="eyebrow-pill eyebrow-pill--light">Protected Catalog Workspace</span>
-            <h1 id="adminLoginHeading" class="auth-title">Admin Login</h1>
+            <h1 id="adminLoginHeading" class="auth-title font-display">Admin Login</h1>
             <p class="auth-subtitle">
                 Sign in with your environment-configured administrator credentials to manage destinations, visitor logistics, and reference links.
             </p>
         </div>
 
         {% if not admin_configured %}
-            <div class="alert alert-warning" role="alert">
+            <div class="alert alert-warning auth-alert-inset" role="alert">
                 <div>
                     <strong>Server configuration required:</strong> Administrator credentials (<code>ADMIN_USERNAME</code> and <code>ADMIN_PASSWORD_HASH</code>) are not configured in the server environment. Sign-in is disabled until configured.
                 </div>

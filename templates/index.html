@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 
-{% block title %}YatraSetu - Indian Destination Explorer & Trip Planner{% endblock %}
+{% block title %}YatraSetu - Indian Destination Explorer &amp; Trip Planner{% endblock %}
 
 {% block content %}
 <!-- Photograph-Led Heritage Hero -->
-<section class="hero-card">
+<section class="hero-card hero-grid">
     <div class="hero-content">
         <span class="eyebrow-pill eyebrow-pill--light hero-tag">Gateway to Indian Journeys</span>
         <h1 class="hero-title">
@@ -34,11 +34,15 @@
 
     <div class="hero-emblem-showcase">
         <img src="{{ url_for('static', filename='images/hero-emblem.png') }}"
-            alt="YatraSetu Heritage Travel Emblem uniting Indian monuments and waterways" class="hero-emblem-img"
-            width="148" height="123">
+            alt="YatraSetu Heritage Travel Emblem uniting Indian monuments and waterways"
+            class="hero-emblem-img"
+            width="148"
+            height="123"
+            decoding="async">
         <span class="hero-emblem-caption">Explore &bull; Plan &bull; Experience</span>
         <p class="hero-emblem-sub">
-            {{ stats.total_destinations }} verified places &bull; 3 departure hubs &bull; Official references
+            <span class="tabular-nums">{{ stats.total_destinations }}</span> verified places &bull;
+            <span class="tabular-nums">3</span> departure hubs &bull; Official references
         </p>
     </div>
 </section>
@@ -47,33 +51,32 @@
 <section class="stats-grid" aria-label="Catalog Coverage Statistics">
     <div class="stat-card stat-card--accent">
         <span class="stat-label">Destinations</span>
-        <span class="stat-value">{{ stats.total_destinations }}</span>
+        <span class="stat-value tabular-nums">{{ stats.total_destinations }}</span>
         <span class="stat-desc">Curated heritage, wildlife, coastal &amp; pilgrimage sites</span>
     </div>
     <div class="stat-card">
         <span class="stat-label">States &amp; UTs Covered</span>
-        <span class="stat-value">{{ stats.total_states }}</span>
+        <span class="stat-value tabular-nums">{{ stats.total_states }}</span>
         <span class="stat-desc">Across Northern, Southern, Eastern, Western &amp; NE India</span>
     </div>
     <div class="stat-card">
         <span class="stat-label">Travel Categories</span>
-        <span class="stat-value">{{ stats.total_categories }}</span>
+        <span class="stat-value tabular-nums">{{ stats.total_categories }}</span>
         <span class="stat-desc">Controlled thematic classifications for discovery</span>
     </div>
     <div class="stat-card stat-card--accent">
         <span class="stat-label">Origin Budget Routes</span>
-        <span class="stat-value">{{ stats.total_budgets }}</span>
+        <span class="stat-value tabular-nums">{{ stats.total_budgets }}</span>
         <span class="stat-desc">8-component indicative estimates from 3 Indian hubs</span>
     </div>
 </section>
 
 <!-- Destination Category Discovery -->
 <section class="section-block" aria-labelledby="categoryDiscoveryHeading">
-    <div class="page-header" style="margin-bottom: 1.15rem;">
+    <div class="page-header mb-4">
         <div>
             <span class="micro-label">Curated Themes</span>
-            <h2 id="categoryDiscoveryHeading" class="page-title" style="margin-top: 0.15rem;">Discover India by Interest
-            </h2>
+            <h2 id="categoryDiscoveryHeading" class="page-title mt-1">Discover India by Interest</h2>
         </div>
     </div>
 
@@ -155,12 +158,12 @@
     <div class="page-header">
         <div>
             <span class="micro-label">Representative Highlights</span>
-            <h2 id="featuredHeading" class="page-title" style="margin-top: 0.15rem;">Featured Destinations</h2>
-            <p class="page-subtitle">Explore verified historical profiles, transit gateways, and indicative route
-                budgets</p>
+            <h2 id="featuredHeading" class="page-title mt-1">Featured Destinations</h2>
+            <p class="page-subtitle">Explore verified historical profiles, transit gateways, and indicative route budgets</p>
         </div>
-        <a href="{{ url_for('destination_list') }}" class="btn btn-secondary btn-pill btn-sm">View All {{
-            stats.total_destinations }} Destinations &rarr;</a>
+        <a href="{{ url_for('destination_list') }}" class="btn btn-secondary btn-pill btn-sm">
+            View All <span class="tabular-nums">{{ stats.total_destinations }}</span> Destinations &rarr;
+        </a>
     </div>
 
     {% if highlights %}
@@ -172,12 +175,15 @@
                 {% if img_meta %}
                 <a href="{{ url_for('destination_detail', destination_id=dest.destination_id) }}"
                     aria-label="View {{ dest.place_name }}">
-                    <img src="{{ url_for('static', filename=img_meta.path) }}" alt="{{ dest.place_name }}"
-                        loading="lazy">
+                    <img src="{{ url_for('static', filename=img_meta.path) }}"
+                        alt="{{ dest.place_name }}"
+                        loading="lazy"
+                        decoding="async">
                 </a>
                 {% else %}
                 <a href="{{ url_for('destination_detail', destination_id=dest.destination_id) }}"
-                    class="card-media-fallback" aria-label="View {{ dest.place_name }}">
+                    class="card-media-fallback"
+                    aria-label="View {{ dest.place_name }}">
                     <span class="fallback-icon" aria-hidden="true">&#9963;</span>
                     <span class="fallback-place">{{ dest.place_name }}</span>
                     <span class="fallback-tag">{{ dest.category }}</span>
@@ -188,7 +194,7 @@
                 <span class="badge {{ dest.category | category_badge }}">{{ dest.category }}</span>
                 <span class="card-state-label">{{ dest.state_ut }}</span>
             </div>
-            <h3 style="margin-bottom: 0.35rem;">
+            <h3 class="mb-1">
                 <a href="{{ url_for('destination_detail', destination_id=dest.destination_id) }}" class="card-title">
                     {{ dest.place_name }}
                 </a>
@@ -197,8 +203,7 @@
                 <span>{{ dest | format_location }}</span>
             </div>
             <p class="card-desc">
-                {% if dest.description %}{{ dest.description[:135] }}{% if dest.description|length > 135 %}...{% endif
-                %}{% endif %}
+                {% if dest.description %}{{ dest.description | truncate(135, False, '...') }}{% endif %}
             </p>
             <div class="card-footer-actions">
                 <a href="{{ url_for('destination_detail', destination_id=dest.destination_id) }}"
@@ -214,8 +219,9 @@
         {% endfor %}
     </div>
     {% else %}
-    <div class="detail-section" style="text-align: center; padding: 2.5rem;">
-        <p style="color: var(--text-muted); margin-bottom: 1rem;">No destination records found in the database.</p>
+    <div class="empty-state">
+        <h3 class="empty-state-title">No Destinations Cataloged Yet</h3>
+        <p class="empty-state-copy">No destination records were found in the database.</p>
         <a href="{% if is_admin %}{{ url_for('manage_destinations') }}{% else %}{{ url_for('admin_login') }}{% endif %}"
             class="btn btn-primary btn-pill">Manage Catalog</a>
     </div>
@@ -224,37 +230,38 @@
 
 <!-- Curated Travel Discoveries -->
 {% if discoveries %}
-<section class="discovery-strip" aria-labelledby="discoveriesHeading">
-    <div class="page-header" style="margin-bottom: 0.5rem;">
+<section class="discovery-strip reveal-on-scroll" aria-labelledby="discoveriesHeading">
+    <div class="page-header mb-2">
         <div>
             <span class="micro-label">Regional Spotlight</span>
-            <h2 id="discoveriesHeading" class="page-title" style="font-size: 1.45rem; margin-top: 0.1rem;">Curated
-                Travel Discoveries</h2>
+            <h2 id="discoveriesHeading" class="page-title mt-1">Curated Travel Discoveries</h2>
         </div>
         <a href="{{ url_for('trip_list') }}" class="btn btn-primary btn-pill btn-sm">Open Trip Planner &rarr;</a>
     </div>
     <div class="discovery-grid">
         {% for item in discoveries %}
-        <div class="discovery-card">
-            <div class="card-header-bar" style="margin-bottom: 0.25rem;">
+        <article class="discovery-card">
+            <div class="card-header-bar mb-1">
                 <span class="badge {{ item.category | category_badge }}">{{ item.category }}</span>
                 <span class="card-state-label">{{ item.state_ut }}</span>
             </div>
-            <a href="{{ url_for('destination_detail', destination_id=item.destination_id) }}" class="card-title"
-                style="font-size: 1.08rem;">
-                {{ item.place_name }}
-            </a>
-            <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;">
-                {% if item.best_time_to_visit %}
-                <strong>Season:</strong> {{ item.best_time_to_visit[:95] }}{% if item.best_time_to_visit|length > 95
-                %}...{% endif %}
-                {% endif %}
+            <h3>
+                <a href="{{ url_for('destination_detail', destination_id=item.destination_id) }}" class="card-title">
+                    {{ item.place_name }}
+                </a>
+            </h3>
+            {% if item.best_time_to_visit %}
+            <p class="card-desc mb-2">
+                <strong>Season:</strong> {{ item.best_time_to_visit | truncate(95, False, '...') }}
             </p>
-            <a href="{{ url_for('destination_detail', destination_id=item.destination_id) }}"
-                style="font-size: 0.84rem; font-weight: 600; color: var(--color-accent); text-decoration: none; margin-top: auto;">
-                Explore guide &rarr;
-            </a>
-        </div>
+            {% endif %}
+            <div class="card-footer-actions">
+                <a href="{{ url_for('destination_detail', destination_id=item.destination_id) }}"
+                    class="btn btn-secondary btn-pill btn-sm">
+                    Explore guide &rarr;
+                </a>
+            </div>
+        </article>
         {% endfor %}
     </div>
 </section>

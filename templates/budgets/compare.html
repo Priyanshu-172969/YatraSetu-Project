@@ -6,17 +6,17 @@
 <div class="page-header">
     <div>
         <span class="micro-label">3-Hub Indicative Cost Explorer</span>
-        <h1 class="page-title" style="margin-top: 0.15rem;">Budget Comparison Explorer</h1>
+        <h1 class="page-title mt-1">Budget Comparison Explorer</h1>
         <p class="page-subtitle">Compare 8 itemized planning allowances across New Delhi, Kolkata, and Bengaluru</p>
     </div>
 </div>
 
 <!-- Destination Selector Form -->
 <div class="filter-panel">
-    <form method="GET" action="{{ url_for('budget_compare') }}" class="form-grid-2-1" style="align-items: flex-end;">
+    <form method="GET" action="{{ url_for('budget_compare') }}" class="form-grid-2-1">
         <div class="form-group">
             <label class="form-label" for="destSelector">Select Destination to Compare</label>
-            <select id="destSelector" name="destination_id" class="form-control" onchange="this.form.submit()">
+            <select id="destSelector" name="destination_id" class="form-control" data-auto-submit="true">
                 <option value="">-- Choose a Destination --</option>
                 {% for d in destinations %}
                     <option value="{{ d.destination_id }}" {% if selected_dest and selected_dest.destination_id == d.destination_id %}selected{% endif %}>
@@ -26,36 +26,35 @@
             </select>
         </div>
         <div class="form-group">
+            <span class="form-label form-label--desktop-spacer" aria-hidden="true">&nbsp;</span>
             <button type="submit" class="btn btn-primary btn-pill">Compare Rates</button>
         </div>
     </form>
 </div>
 
 {% if selected_dest %}
-    <div class="detail-section" style="margin-bottom: 1.5rem;">
-        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
-            <div>
-                <span class="badge {{ selected_dest.category | category_badge }}" style="margin-bottom: 0.5rem;">{{ selected_dest.category }}</span>
-                <h2 style="color: var(--color-primary); font-size: 1.5rem;">{{ selected_dest.place_name }}</h2>
-                <p style="color: var(--text-muted); font-size: 0.94rem;">{{ selected_dest | format_location }}</p>
-            </div>
-            <a href="{{ url_for('destination_detail', destination_id=selected_dest.destination_id) }}" class="btn btn-secondary btn-pill btn-sm">
-                View Full Destination Profile &rarr;
-            </a>
+    <div class="budget-summary-banner">
+        <div>
+            <span class="badge {{ selected_dest.category | category_badge }} mb-2">{{ selected_dest.category }}</span>
+            <h2 class="font-display">{{ selected_dest.place_name }}</h2>
+            <p class="page-subtitle">{{ selected_dest | format_location }}</p>
         </div>
+        <a href="{{ url_for('destination_detail', destination_id=selected_dest.destination_id) }}" class="btn btn-secondary btn-pill btn-sm">
+            View Full Destination Profile &rarr;
+        </a>
     </div>
 
     {% if estimates %}
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
-            <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--color-primary);">
-                Available Origin Hub Estimates ({{ estimates|length }} Routes)
+        <div class="card-header-bar mb-3">
+            <h3 class="section-heading mb-1">
+                Available Origin Hub Estimates (<span class="tabular-nums">{{ estimates|length }}</span> Routes)
             </h3>
             <span class="badge badge-default">Indicative planning estimate. Not a live fare quotation.</span>
         </div>
 
-        <div class="alert alert-info" style="margin-bottom: 1.5rem;">
+        <div class="alert alert-info mb-4">
             <div>
-                <strong style="display: block; margin-bottom: 0.2rem;">Understanding Trip Duration & Transport Assumptions:</strong>
+                <strong class="mb-1">Understanding Trip Duration & Transport Assumptions:</strong>
                 <strong>Total Trip Duration</strong> covers the full journey window (travel days and sightseeing from the origin hub).
                 <strong>Accommodation Nights</strong> covers destination lodging nights.
                 <strong>Long-Distance Transit</strong> models the round-trip allowance from the starting city; return travel is included in the total. Estimates are indicative unless independently verified against live booking portals.
@@ -69,31 +68,102 @@
             {% for est in estimates %}
                 {% set pct = ((est.estimated_total_budget_inr | float) / max_budget * 100) | round(1) %}
                 <div class="budget-bar-row">
-                    <strong style="font-size: 0.9rem; color: var(--color-primary);">{{ est.starting_city }}</strong>
+                    <strong>{{ est.starting_city }}</strong>
                     <div class="budget-bar-track" aria-hidden="true">
                         <div class="budget-bar-fill" style="width: {{ pct }}%;"></div>
                     </div>
-                    <span style="font-weight: 700; text-align: right; color: var(--color-primary); font-variant-numeric: tabular-nums;">
+                    <strong class="tabular-nums">
                         &#8377;{{ "{:,.2f}".format(est.estimated_total_budget_inr) }}
-                    </span>
+                    </strong>
                 </div>
             {% endfor %}
         </section>
         {% endif %}
 
-        <!-- Side-by-Side Starting City Cards -->
+        <!-- Side-by-Side 8-Component Comparison Matrix -->
+        <section class="budget-matrix-wrap" tabindex="0" aria-label="8-Component Budget Comparison Matrix">
+            <table class="budget-matrix-table">
+                <caption class="sr-only">8-Component Cost Comparison Matrix Across Departure Hubs</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Cost Component (INR)</th>
+                        {% for est in estimates %}
+                            <th scope="col">{{ est.starting_city }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">Long-Distance Transit (Round-Trip)</th>
+                        {% for est in estimates %}
+                            <td class="tabular-nums">&#8377;{{ "{:,.2f}".format(est.long_distance_round_trip_cost_inr) }}</td>
+                        {% endfor %}
+                    </tr>
+                    <tr>
+                        <th scope="row">Onward Transit</th>
+                        {% for est in estimates %}
+                            <td class="tabular-nums">&#8377;{{ "{:,.2f}".format(est.onward_transport_cost_inr) }}</td>
+                        {% endfor %}
+                    </tr>
+                    <tr>
+                        <th scope="row">Local Commute</th>
+                        {% for est in estimates %}
+                            <td class="tabular-nums">&#8377;{{ "{:,.2f}".format(est.local_transport_cost_inr) }}</td>
+                        {% endfor %}
+                    </tr>
+                    <tr>
+                        <th scope="row">Accommodation</th>
+                        {% for est in estimates %}
+                            <td class="tabular-nums">&#8377;{{ "{:,.2f}".format(est.accommodation_cost_inr) }}</td>
+                        {% endfor %}
+                    </tr>
+                    <tr>
+                        <th scope="row">Food &amp; Water</th>
+                        {% for est in estimates %}
+                            <td class="tabular-nums">&#8377;{{ "{:,.2f}".format(est.food_and_water_cost_inr) }}</td>
+                        {% endfor %}
+                    </tr>
+                    <tr>
+                        <th scope="row">Entry / Mandatory Fees</th>
+                        {% for est in estimates %}
+                            <td class="tabular-nums">&#8377;{{ "{:,.2f}".format(est.entry_and_mandatory_fees_inr) }}</td>
+                        {% endfor %}
+                    </tr>
+                    <tr>
+                        <th scope="row">Other Essentials</th>
+                        {% for est in estimates %}
+                            <td class="tabular-nums">&#8377;{{ "{:,.2f}".format(est.other_essential_cost_inr) }}</td>
+                        {% endfor %}
+                    </tr>
+                    <tr>
+                        <th scope="row">Contingency Buffer</th>
+                        {% for est in estimates %}
+                            <td class="tabular-nums">&#8377;{{ "{:,.2f}".format(est.contingency_cost_inr) }}</td>
+                        {% endfor %}
+                    </tr>
+                    <tr class="is-total-row">
+                        <th scope="row">Indicative Total Estimate</th>
+                        {% for est in estimates %}
+                            <td class="tabular-nums">&#8377;{{ "{:,.2f}".format(est.estimated_total_budget_inr) }}</td>
+                        {% endfor %}
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Side-by-Side Starting City Breakdown Cards -->
         <div class="budget-grid">
             {% for est in estimates %}
+                {% set conf_lower = (est.confidence_level or '') | lower %}
+                {% set conf_class = 'confidence-badge--high' if 'high' in conf_lower else ('confidence-badge--medium' if 'medium' in conf_lower else ('confidence-badge--low' if 'low' in conf_lower else 'confidence-badge--prototype')) %}
                 <article class="card budget-card">
-                    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.75rem; flex-wrap: wrap;">
-                        <h4 style="font-size: 1.2rem; font-weight: 700; color: var(--color-primary);">
-                            From {{ est.starting_city }}
-                        </h4>
-                        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem;">
-                            <span class="badge badge-beach">
+                    <div class="card-header-bar">
+                        <h4 class="card-title">From {{ est.starting_city }}</h4>
+                        <div class="cluster">
+                            <span class="badge badge-beach tabular-nums">
                                 {{ est.trip_duration_days }} Day{% if est.trip_duration_days != 1 %}s{% endif %} Total Trip
                             </span>
-                            <span class="badge badge-default">
+                            <span class="badge badge-default tabular-nums">
                                 {% if est.accommodation_nights == 0 %}Day Excursion (0 Nights){% elif est.accommodation_nights == 1 %}1 Night Stay{% else %}{{ est.accommodation_nights }} Nights Stay{% endif %}
                             </span>
                         </div>
@@ -101,64 +171,67 @@
 
                     <div class="budget-total-box">
                         <span class="micro-label">Indicative Total Estimate</span>
-                        <strong class="budget-amount">
+                        <strong class="budget-amount tabular-nums">
                             &#8377;{{ "{:,.2f}".format(est.estimated_total_budget_inr) }}
                         </strong>
-                        <span style="display: block; font-size: 0.76rem; color: var(--text-muted); margin-top: 0.2rem;">
+                        <span class="form-hint">
                             Indicative planning estimate. Not a live fare quotation.
                         </span>
                     </div>
 
                     <!-- Eight Itemized Cost Components -->
-                    <div class="info-list" style="font-size: 0.87rem; margin-bottom: 1rem;">
+                    <div class="info-list mb-4">
                         <div class="info-row">
                             <span class="info-label">Long-Distance Transit (Round-Trip)</span>
-                            <span class="info-val">&#8377;{{ "{:,.2f}".format(est.long_distance_round_trip_cost_inr) }}</span>
+                            <span class="info-val tabular-nums">&#8377;{{ "{:,.2f}".format(est.long_distance_round_trip_cost_inr) }}</span>
                         </div>
                         <div class="info-row">
                             <span class="info-label">Onward Transit</span>
-                            <span class="info-val">&#8377;{{ "{:,.2f}".format(est.onward_transport_cost_inr) }}</span>
+                            <span class="info-val tabular-nums">&#8377;{{ "{:,.2f}".format(est.onward_transport_cost_inr) }}</span>
                         </div>
                         <div class="info-row">
                             <span class="info-label">Local Commute</span>
-                            <span class="info-val">&#8377;{{ "{:,.2f}".format(est.local_transport_cost_inr) }}</span>
+                            <span class="info-val tabular-nums">&#8377;{{ "{:,.2f}".format(est.local_transport_cost_inr) }}</span>
                         </div>
                         <div class="info-row">
                             <span class="info-label">Accommodation</span>
-                            <span class="info-val">&#8377;{{ "{:,.2f}".format(est.accommodation_cost_inr) }}</span>
+                            <span class="info-val tabular-nums">&#8377;{{ "{:,.2f}".format(est.accommodation_cost_inr) }}</span>
                         </div>
                         <div class="info-row">
                             <span class="info-label">Food &amp; Water</span>
-                            <span class="info-val">&#8377;{{ "{:,.2f}".format(est.food_and_water_cost_inr) }}</span>
+                            <span class="info-val tabular-nums">&#8377;{{ "{:,.2f}".format(est.food_and_water_cost_inr) }}</span>
                         </div>
                         <div class="info-row">
                             <span class="info-label">Entry / Mandatory Fees</span>
-                            <span class="info-val">&#8377;{{ "{:,.2f}".format(est.entry_and_mandatory_fees_inr) }}</span>
+                            <span class="info-val tabular-nums">&#8377;{{ "{:,.2f}".format(est.entry_and_mandatory_fees_inr) }}</span>
                         </div>
                         <div class="info-row">
                             <span class="info-label">Other Essentials</span>
-                            <span class="info-val">&#8377;{{ "{:,.2f}".format(est.other_essential_cost_inr) }}</span>
+                            <span class="info-val tabular-nums">&#8377;{{ "{:,.2f}".format(est.other_essential_cost_inr) }}</span>
                         </div>
-                        <div class="info-row" style="border-bottom: none;">
+                        <div class="info-row">
                             <span class="info-label">Contingency Buffer</span>
-                            <span class="info-val">&#8377;{{ "{:,.2f}".format(est.contingency_cost_inr) }}</span>
+                            <span class="info-val tabular-nums">&#8377;{{ "{:,.2f}".format(est.contingency_cost_inr) }}</span>
                         </div>
                     </div>
 
-                    <!-- Confidence, Verification Date, Status & Limitations Prominently Displayed -->
-                    <div style="background-color: var(--bg-sand); border-radius: var(--radius-md); padding: 0.85rem; font-size: 0.83rem; color: var(--text-main); margin-bottom: 0.75rem;">
-                        <p style="margin-bottom: 0.35rem;">
+                    <!-- Confidence, Verification Date, Status & Limitations -->
+                    <div class="budget-meta-box">
+                        <p class="mb-1">
                             <strong>Transport Assumption:</strong> {{ est.transport_mode }} ({{ est.transport_class }})
                         </p>
-                        <p style="margin-bottom: 0.35rem;">
-                            <strong>Confidence:</strong> {{ est.confidence_level }}
+                        <p class="mb-1">
+                            <strong>Confidence:</strong>
+                            {% if est.confidence_level %}
+                                <span class="confidence-badge {{ conf_class }}">{{ est.confidence_level }}</span>
+                            {% endif %}
                         </p>
-                        <p style="margin-bottom: 0.35rem;">
+                        <p class="tabular-nums mb-1">
                             <strong>Verification Date:</strong> {{ est.date_checked }}
                             {% if est.data_status %}&bull; <strong>Status:</strong> {{ est.data_status }}{% endif %}
                         </p>
                         {% if est.limitations %}
-                            <p style="color: var(--color-warning); margin-top: 0.45rem; line-height: 1.45; border-top: 1px solid var(--border-light); padding-top: 0.45rem;">
+                            <p class="form-hint mt-2">
                                 <strong>Limitations:</strong> {{ est.limitations }}
                             </p>
                         {% endif %}
@@ -168,12 +241,13 @@
                     {% if est.source_urls %}
                         {% set b_urls = est.source_urls | split_urls %}
                         {% if b_urls %}
-                            <div style="font-size: 0.81rem; margin-bottom: 0.65rem;">
-                                <strong style="color: var(--color-primary); display: block; margin-bottom: 0.25rem;">Reference Sources:</strong>
-                                <div style="display: flex; flex-direction: column; gap: 0.2rem;">
+                            <div class="mb-3">
+                                <strong class="micro-label mb-1">Reference Sources</strong>
+                                <div class="stack">
                                     {% for u in b_urls %}
-                                        <a href="{{ u }}" target="_blank" rel="noopener noreferrer" style="color: var(--color-primary-light); word-break: break-all;">
-                                            {{ u }} &nearr;
+                                        <a href="{{ u }}" target="_blank" rel="noopener noreferrer" class="source-link-card">
+                                            <span>{{ u }}</span>
+                                            <span aria-hidden="true">&nearr;</span>
                                         </a>
                                     {% endfor %}
                                 </div>
@@ -181,15 +255,13 @@
                         {% endif %}
                     {% endif %}
 
-                    <details style="font-size: 0.82rem; color: var(--text-muted); border-top: 1px dashed var(--border-strong); padding-top: 0.55rem; margin-top: auto;">
-                        <summary style="font-weight: 600; color: var(--color-primary); cursor: pointer; padding: 0.2rem 0;">
-                            View Calculation Methodology
-                        </summary>
-                        <div style="padding-top: 0.5rem; line-height: 1.5;">
-                            <p style="margin-bottom: 0.35rem;">
+                    <details class="budget-methodology">
+                        <summary>View Calculation Methodology</summary>
+                        <div class="mt-2">
+                            <p class="mb-1">
                                 <strong>Travel Season:</strong> {{ est.target_travel_period }}
                             </p>
-                            <p style="margin: 0;">
+                            <p>
                                 <strong>Formula &amp; Rationale:</strong> {{ est.calculation_methodology }}
                             </p>
                         </div>
@@ -198,11 +270,9 @@
             {% endfor %}
         </div>
     {% else %}
-        <div class="detail-section" style="padding: 3rem 2rem; text-align: center; max-width: 650px; margin: 2rem auto;">
-            <h3 style="color: var(--color-primary); font-size: 1.35rem; margin-bottom: 0.5rem;">
-                Budget estimates unavailable
-            </h3>
-            <p style="color: var(--text-muted); line-height: 1.6; font-size: 0.95rem; margin-bottom: 1.5rem;">
+        <div class="empty-state">
+            <h3 class="empty-state-title">Budget estimates unavailable</h3>
+            <p class="empty-state-copy">
                 No budget estimates are currently available for this destination. This academic prototype contains predefined estimates for the cataloged destination dataset.
             </p>
             <a href="{{ url_for('destination_detail', destination_id=selected_dest.destination_id) }}" class="btn btn-secondary btn-pill btn-sm">
@@ -212,9 +282,9 @@
     {% endif %}
 
 {% else %}
-    <div class="detail-section" style="padding: 3rem 2rem; text-align: center; max-width: 720px; margin: 2rem auto;">
-        <h2 style="color: var(--color-primary); font-size: 1.4rem; margin-bottom: 0.5rem;">Select a Destination Above</h2>
-        <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.65;">
+    <div class="empty-state">
+        <h2 class="empty-state-title">Select a Destination Above</h2>
+        <p class="empty-state-copy">
             Choose any destination from the dropdown to compare its 8 itemized planning cost allowances across Bengaluru, Kolkata, and New Delhi. All figures are indicative planning estimates and not live fare quotations.
         </p>
     </div>
