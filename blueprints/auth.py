@@ -160,23 +160,22 @@ def register():
             email_result = send_verification_email(email, display_name, verify_url, expires_hours=verify_hours)
 
             if email_result['sent']:
-                flash(
-                    "Thank you. If this email address is eligible for registration, "
-                    "please check your inbox for verification instructions.",
-                    "info"
-                )
+                current_app.logger.info("Verification email sent for user_id=%s", user_id)
             elif not email_result['configured']:
-                flash(
-                    "Your registration was received, but outbound email delivery is currently unavailable "
-                    "on this server. Verification emails cannot be sent yet.",
-                    "warning"
+                current_app.logger.warning(
+                    "Verification email skipped (SMTP unconfigured) for user_id=%s", user_id
                 )
             else:
-                flash(
-                    "Your registration was received, but we could not send the verification email right now. "
-                    "Please try resending verification shortly.",
-                    "warning"
+                current_app.logger.warning(
+                    "Verification email delivery failed for user_id=%s", user_id
                 )
+
+            # Identical external response across duplicate, new, unconfigured-SMTP, and failed-SMTP outcomes
+            flash(
+                "Thank you. If this email address is eligible for registration, "
+                "please check your inbox for verification instructions.",
+                "info"
+            )
 
             return redirect(url_for('auth.verify_email_notice'))
         except DatabaseConnectionError:

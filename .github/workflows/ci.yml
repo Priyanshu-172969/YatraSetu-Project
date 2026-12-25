@@ -31,11 +31,11 @@ jobs:
       APP_ENV: testing
       FLASK_DEBUG: "0"
       SECRET_KEY: ci-ephemeral-test-secret-key-not-used-in-production-0001
-      DB_HOST: 127.0.0.1
-      DB_PORT: "3306"
-      DB_USER: root
-      DB_PASSWORD: ci_root_password_not_for_prod
-      DB_NAME: yatrasetu_ci
+      MYSQL_HOST: 127.0.0.1
+      MYSQL_PORT: "3306"
+      MYSQL_DATABASE: yatrasetu_ci
+      MYSQL_USER: root
+      MYSQL_PASSWORD: ci_root_password_not_for_prod
       REQUIRE_EMAIL_VERIFICATION: "1"
 
     steps:

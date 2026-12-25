@@ -2,8 +2,8 @@
 
 > **Tagline:** Explore India. Plan Better. Travel Further.  
 > **Stack:** Python 3.13 (Flask 3.1 Blueprints), MySQL Community Server 8.0+, Authlib (OAuth 2.0/OIDC), Jinja2, Vanilla CSS3, Vanilla JavaScript  
-> **Branch:** ` v2-complete-redesign` 
-> **Status:** Uncommitted working tree ready for user review (do not commit/push until approved)
+> **Branch:** `v2-complete-redesign`  
+> **Status:** Post-commit CI fix, registration zero-enumeration fix, and documentation updates applied locally (uncommitted, awaiting user review)
 
 ---
 
@@ -35,9 +35,9 @@ YatraSetu V3 transforms the V2 academic DBMS prototype into a cohesive, multi-us
   - Strict `Content-Security-Policy` (`script-src 'self'`, `style-src 'self'`, zero `'unsafe-inline'`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `Cache-Control: no-store` on sensitive routes.
   - Persistent MySQL-backed sliding-window rate limiter (`rate_limits` table storing SHA-256 hashed keys only) that **fails closed (503)** instead of silently falling back to memory outside testing/explicit dev opt-in, plus `ipaddress`-validated `TRUSTED_PROXY_COUNT` client IP extraction.
   - `APP_ENV=production` fail-fast validation rejecting missing, short (<32 char), or placeholder `SECRET_KEY` and forcing `DEBUG=False`.
-  - Non-enumerating duplicate `/register` response, `GET` confirmation + CSRF-protected `POST` atomic email verification consumption, and `503` (not `/login` redirect) when DB fails during authenticated session lookup.
+  - Non-enumerating `/register` response (identical HTTP status, redirect, and flash across duplicate, new, unconfigured-SMTP, and failed-SMTP outcomes), `GET` confirmation + CSRF-protected `POST` atomic email verification consumption, and `503` (not `/login` redirect) when DB fails during authenticated session lookup.
   - Zero raw DB/host/port/env-var details in public error pages (`503`, `400`, `500`), flashes, or FAQs; server-side pagination (`per_page=20`) on `/manage/destinations`.
-  - Full modular Blueprints (`blueprints/`) and Services (`services/`) architecture plus minimal CI workflow at `.github/workflows/ci.yml`.
+  - Full modular Blueprints (`blueprints/`) and Services (`services/`) architecture plus GitHub Actions CI workflow at `.github/workflows/ci.yml` configured with `MYSQL_*` database environment variables matching `config.py`.
 
 ---
 
@@ -143,16 +143,21 @@ python app.py
 
 ## 4. Verification Results
 
-- **Unit + Live MySQL Integration Suite:** `python -m unittest discover -s tests -q` → **102 tests** (including live MySQL User A vs User B isolation, `session_version` revocation, CSRF, OAuth anti-hijack, strict CSP, and all 86 preserved/adapted V2 checks).
-- **Database Migration Verified:** Live MySQL 8.0.46 `dry-run → apply → verify → idempotency re-check` preserved `50` `destination_core`, `50` `destination_details`, and `150` `budget_estimates` rows identically. Backup saved locally to gitignored `scratch/backups/yatrasetu_pre_v3_backup.json`.
-- **Headless Chrome CDP QA:** **116 checks, 0 failures, 10 screenshots** across `320×640`, `375×812`, `414×896`, `768×1024`, `1024×768`, `1280×800`, and `1440×900` covering public + authenticated pages, register terms-checkbox guard, password visibility toggle, live optimistic Save/Unsave heart toggle, mobile nav `Escape` dismissal, `prefers-reduced-motion` (`1e-05s`), zero horizontal overflow, zero broken images, zero unlabeled controls, and CSP-safe bar-width hydration.
+- **Unit + Live MySQL Integration Suite:** `python -m unittest discover -s tests -q` → **118 tests, OK** (52.019s), covering live MySQL User A vs User B isolation, `session_version` revocation, CSRF, OAuth anti-hijack, strict CSP, `/register` zero-enumeration across duplicate and SMTP states, Phase 4 security hardening, admin pagination, 80-destination CSV/metadata integrity, and preserved V2 checks.
+- **CSV & Local MySQL Verification (80-Destination Catalog):**
+  - `python import_data.py --validate-only` → **PASSED** (`80` destinations, `80` details, `150` budget estimates; honest warning that IDs 51–80 have no indicative budget estimates yet).
+  - `python migrate_db.py --verify` (local `yatrasetu_db`, MySQL 8.0) → **PASSED** (`10` InnoDB tables, `destination_core`: `80`, `destination_details`: `80`, `budget_estimates`: `150`, `trip_plans` ownership FK/index ready).
+  - `python import_data.py --dry-run` → **PASSED** (`Skipped 80` core, `Skipped 80` details, `Skipped 150` budgets, `Rejected 0`).
+  - `static/images/destinations/image_metadata.json` → **80 / 80** entries verified with `0` missing local image files (credits in `docs/IMAGE_CREDITS.md`).
+- **Previous Headless Chrome CDP QA (historical V3 redesign pass, not re-run in this patch):** **116 checks, 0 failures, 10 screenshots** across `320×640`, `375×812`, `414×896`, `768×1024`, `1024×768`, `1280×800`, and `1440×900` covering public + authenticated pages, register terms-checkbox guard, password visibility toggle, live optimistic Save/Unsave heart toggle, mobile nav `Escape` dismissal, `prefers-reduced-motion` (`1e-05s`), zero horizontal overflow, zero broken images, zero unlabeled controls, and CSP-safe bar-width hydration.
 - **Security Check (`/complete-security-check`):** Private detailed report stored at gitignored `scratch/security/AUDIT.md` — **0 Critical / 0 High** code issues open; pending external credentials & runtime items documented transparently.
 
 ---
 
 ## 5. Honest Limitations & Pending Configuration
-1. **External OAuth Credentials Pending:** Google & GitHub OAuth integrations are implemented via Authlib and unit-tested, but live browser sign-in requires configuring real `GOOGLE_*` / `GITHUB_*` credentials in `.env`.
-2. **SMTP Credentials Pending:** Email verification, email change, and password reset flows are implemented and token-tested; real outbound delivery requires configuring `SMTP_*` variables.
-3. **`pip-audit` Not Installed:** Dependency CVE scanning could not be executed in this environment without installing extra tooling.
-4. **Reference MCP Limitations:** `frontend-suggestions-react-bits` MCP was used; `frontend-orchestrator` and `frontend-suggestions-motionsites` MCP servers were not connected in this session (public web fallback used for `reelipse.com` and `motionsites.ai`).
-5. **Pre-Launch Hardening Opportunities:** Consider adding CAPTCHA/Turnstile on public auth forms, pagination on `/manage/destinations`, and a pinned lockfile before large-scale public traffic.
+1. **GitHub Actions CI Remote Run Pending:** `.github/workflows/ci.yml` has been updated locally from `DB_*` to `MYSQL_*` to match `config.py`. Remote CI will only execute after you review, commit, and push.
+2. **External OAuth Credentials Pending:** Google & GitHub OAuth integrations are implemented via Authlib and unit-tested, but live browser sign-in requires configuring real `GOOGLE_*` / `GITHUB_*` credentials in `.env`.
+3. **SMTP Credentials Pending:** Email verification, email change, and password reset flows are implemented and token-tested; real outbound delivery requires configuring `SMTP_*` variables.
+4. **`pip-audit` Not Installed Locally:** Dependency CVE scanning runs as an advisory step in CI; it could not be executed locally without installing extra tooling.
+5. **Reference MCP Limitations:** `frontend-suggestions-react-bits` MCP was used during the earlier redesign; `frontend-orchestrator` and `frontend-suggestions-motionsites` MCP servers were not connected in that session.
+6. **Pre-Launch Hardening Opportunities:** Consider adding CAPTCHA/Turnstile on public auth forms and a pinned dependency lockfile before large-scale public traffic.

@@ -187,6 +187,60 @@ class TestV3AuthHeadersSEOAndIsolation(unittest.TestCase):
             self.assertEqual(res_dup.status_code, 302)
             self.assertIn('/verify-email', res_dup.headers.get('Location', ''))
 
+    def test_register_responses_identical_across_duplicate_and_smtp_states(self):
+        """Ensure /register returns identical status, redirect, and flash across duplicate and SMTP outcomes."""
+        from contextlib import contextmanager
+
+        outcomes = []
+        payload = {
+            'display_name': 'Ananya Sen',
+            'email': 'enumtest@example.com',
+            'password': 'SafePassword123',
+            'confirm_password': 'SafePassword123',
+            'accept_terms': 'on',
+        }
+
+        def _post_register(existing_row, email_result):
+            clear_memory_limits()
+            client = app.test_client()
+            csrf = _csrf_from_html(client.get('/register').data.decode('utf-8'))
+            data = dict(payload, csrf_token=csrf)
+
+            fake_cur = MagicMock()
+            fake_cur.lastrowid = 123
+
+            @contextmanager
+            def _fake_cursor(commit=True):
+                yield fake_cur
+
+            with patch('blueprints.auth.fetch_one', return_value=existing_row), \
+                 patch('blueprints.auth.get_db_cursor', side_effect=_fake_cursor), \
+                 patch('blueprints.auth.send_verification_email', return_value=email_result):
+                resp = client.post('/register', data=data, follow_redirects=False)
+                with client.session_transaction() as sess:
+                    flashes = list(sess.get('_flashes', []))
+                return (resp.status_code, resp.headers.get('Location', ''), flashes)
+
+        # 1. Duplicate email
+        outcomes.append(('duplicate', _post_register({'user_id': 99}, {'sent': False, 'configured': True})))
+        # 2. New registration + SMTP configured and succeeded
+        outcomes.append(('smtp_sent', _post_register(None, {'sent': True, 'configured': True})))
+        # 3. New registration + SMTP unconfigured
+        outcomes.append(('smtp_unconfigured', _post_register(None, {'sent': False, 'configured': False})))
+        # 4. New registration + SMTP configured but delivery failed
+        outcomes.append(('smtp_failed', _post_register(None, {'sent': False, 'configured': True})))
+
+        baseline_label, baseline = outcomes[0]
+        self.assertEqual(baseline[0], 302)
+        self.assertTrue(baseline[1].endswith('/verify-email'))
+        self.assertEqual(len(baseline[2]), 1)
+        self.assertEqual(baseline[2][0][0], 'info')
+        for label, result in outcomes[1:]:
+            self.assertEqual(
+                result, baseline,
+                f"Register response mismatch between {baseline_label} and {label}"
+            )
+
     def test_login_unverified_wrong_password_and_rate_limit(self):
         pw_hash = hash_password('ValidPass99')
         user_row = {

@@ -88,4 +88,4 @@ No external network image dependencies exist at runtime; images load locally wit
 | 60 | **Chennakesava Temple, Belur** | `60-chennakesava-belur.jpg` | Ms Sarah Welch | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:12th-century_Belur_Hindu_temples_complex,_exterior.jpg) |
 
 ---
-*Verified local destination photography catalog: 50 / 50 destinations.*
+*Verified local destination photography catalog: 80 / 80 destinations.*
