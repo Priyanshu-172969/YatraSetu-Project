@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}MySQL Database Unavailable - YatraSetu{% endblock %}
+{% block title %}Service Temporarily Unavailable — YatraSetu{% endblock %}
 
 {% block content %}
 <div class="error-card">
@@ -11,35 +11,14 @@
             <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
         </svg>
     </div>
-    <span class="eyebrow-pill mb-2">Database Connectivity</span>
-    <h1 class="error-heading">MySQL Database Connection Needed</h1>
+    <span class="error-code error-code--warning tabular-nums">503</span>
+    <h1 class="error-heading">Service Temporarily Unavailable</h1>
     <p class="error-copy">
-        YatraSetu is running in local DBMS mode, but could not connect to MySQL Server.
+        We are having temporary trouble reaching our travel catalog right now. Please wait a moment and try again.
     </p>
-
-    {% if db_message %}
-        <div class="error-detail-box">
-            <strong>Status Detail:</strong>
-            <p class="mt-1"><code>{{ db_message }}</code></p>
-        </div>
-    {% endif %}
-
-    <div class="db-steps-card">
-        <h2 class="section-heading">How to Connect Your Local MySQL Server (3 Quick Steps):</h2>
-        <ol>
-            <li><strong>Start MySQL:</strong> Ensure MySQL Server is running on <code>127.0.0.1:3306</code>.</li>
-            <li><strong>Configure Credentials:</strong> Copy <code>.env.example</code> to <code>.env</code> and set <code>MYSQL_PASSWORD</code>.</li>
-            <li>
-                <strong>Initialize &amp; Import:</strong>
-                <pre class="db-code-block">python init_db.py
-python import_data.py --apply</pre>
-            </li>
-        </ol>
-    </div>
-
     <div class="error-actions">
-        <a href="{{ request.path }}" class="btn btn-primary btn-pill">Retry Connection</a>
-        <a href="{{ url_for('home') }}" class="btn btn-secondary btn-pill">Home</a>
+        <a href="{{ request.path }}" class="btn btn-primary btn-pill">Try Again</a>
+        <a href="{{ url_for('home') }}" class="btn btn-secondary btn-pill">Return Home</a>
     </div>
 </div>
 {% endblock %}

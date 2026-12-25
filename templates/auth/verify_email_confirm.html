@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Confirm Email Verification — YatraSetu{% endblock %}
+
+{% block content %}
+<section class="auth-shell" aria-labelledby="confirmVerifyHeading">
+    <div class="auth-card">
+        <div class="auth-brand-panel">
+            <span class="eyebrow-pill eyebrow-pill--light">Account Verification</span>
+            <h1 id="confirmVerifyHeading" class="auth-title font-display">Confirm Your Email</h1>
+            <p class="auth-subtitle">
+                {% if purpose == 'email_change' %}
+                    Click the button below to confirm your new email address for YatraSetu.
+                {% else %}
+                    Click the button below to finish verifying your YatraSetu email address.
+                {% endif %}
+            </p>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.verify_email_token', token=token) }}" class="auth-form stack">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <p class="form-hint">
+                For your security, email links require confirmation before activating so automated link previews cannot use your link.
+            </p>
+            <button type="submit" class="btn btn-primary btn-pill w-full">
+                {% if purpose == 'email_change' %}Confirm New Email Address{% else %}Verify My Email Address{% endif %}
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <a href="{{ url_for('auth.login') }}" class="auth-back-link">&larr; Return to Sign In</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

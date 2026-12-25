@@ -30,17 +30,21 @@ class Config:
     MYSQL_USER = os.environ.get('MYSQL_USER', 'root')
     MYSQL_PASSWORD = os.environ.get('MYSQL_PASSWORD', '')
 
+    # Environment Mode ('development' | 'production' | 'testing')
+    APP_ENV = (os.environ.get('APP_ENV') or os.environ.get('FLASK_ENV') or 'development').strip().lower()
+    IS_PRODUCTION = APP_ENV == 'production'
+
     # Public Base URL (used for absolute OAuth callbacks, canonical tags, sitemap, and email links)
     APP_BASE_URL = os.environ.get('APP_BASE_URL', 'http://127.0.0.1:5000').rstrip('/')
 
     # Flask Session & Cookie Security
     SECRET_KEY = os.environ.get('SECRET_KEY') or secrets.token_hex(32)
     SECRET_KEY_FROM_ENV = bool(os.environ.get('SECRET_KEY'))
-    DEBUG = _parse_bool(os.environ.get('FLASK_DEBUG'), default=False)
+    DEBUG = False if IS_PRODUCTION else _parse_bool(os.environ.get('FLASK_DEBUG'), default=False)
     SESSION_COOKIE_NAME = 'yatrasetu_session'
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = 'Lax'
-    SESSION_COOKIE_SECURE = _parse_bool(os.environ.get('SESSION_COOKIE_SECURE'), default=False)
+    SESSION_COOKIE_SECURE = _parse_bool(os.environ.get('SESSION_COOKIE_SECURE'), default=IS_PRODUCTION)
     PERMANENT_SESSION_LIFETIME = timedelta(hours=max(1, _parse_int(os.environ.get('SESSION_LIFETIME_HOURS'), 2)))
     MAX_CONTENT_LENGTH = 1 * 1024 * 1024  # 1 MB ceiling for form requests (no file uploads)
 
@@ -52,6 +56,36 @@ class Config:
     EMAIL_VERIFY_EXPIRY_HOURS = max(1, _parse_int(os.environ.get('EMAIL_VERIFY_EXPIRY_HOURS'), 24))
     PASSWORD_RESET_EXPIRY_MINUTES = max(10, _parse_int(os.environ.get('PASSWORD_RESET_EXPIRY_MINUTES'), 30))
     RATE_LIMIT_ENABLED = _parse_bool(os.environ.get('RATE_LIMIT_ENABLED'), default=True)
+    ALLOW_IN_MEMORY_RATE_LIMIT_FALLBACK = _parse_bool(
+        os.environ.get('ALLOW_IN_MEMORY_RATE_LIMIT_FALLBACK'),
+        default=False,
+    )
+
+    @classmethod
+    def validate_production_config(cls):
+        """
+        Fails fast in production mode if critical secrets or security settings are missing/weak.
+        Never permits silent ephemeral SECRET_KEY generation in production.
+        """
+        if not cls.IS_PRODUCTION:
+            return
+        raw_secret = (os.environ.get('SECRET_KEY') or '').strip()
+        effective_secret = (cls.SECRET_KEY or '').strip()
+        placeholder_substrings = ('replace-with', 'replace_with', 'changeme', 'your-secret')
+        if (
+            not raw_secret
+            or len(raw_secret) < 32
+            or not effective_secret
+            or len(effective_secret) < 32
+            or any(p in effective_secret.lower() for p in placeholder_substrings)
+            or any(p in raw_secret.lower() for p in placeholder_substrings)
+        ):
+            raise RuntimeError(
+                "Production startup aborted: SECRET_KEY must be set to a persistent random value "
+                "of at least 32 characters when APP_ENV=production."
+            )
+        if cls.DEBUG:
+            raise RuntimeError("Production startup aborted: FLASK_DEBUG must be disabled when APP_ENV=production.")
 
     # Administrator Credentials (fail-closed if unset; never ships a default password)
     ADMIN_USERNAME = os.environ.get('ADMIN_USERNAME', '').strip()

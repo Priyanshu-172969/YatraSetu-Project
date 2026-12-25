@@ -353,13 +353,24 @@ def validate_all_datasets(base_dir='.'):
         except (InvalidOperation, TypeError):
             all_errors.append(f"budget_estimates.csv (Row {row_num}): Missing or non-numeric monetary value detected")
 
-    # Enforce complete origin-city coverage per destination
+    # Enforce origin-city coverage per destination:
+    # - Destinations with 0 budget rows emit an explicit warning (zero-fabrication policy).
+    # - Destinations with partial coverage (1-2 origins) are rejected as errors.
+    dests_without_budgets = []
     for d_id, cities in sorted(dest_cities_map.items()):
+        if not cities:
+            dests_without_budgets.append(d_id)
+            continue
         missing_cities = EXPECTED_STARTING_CITIES - cities
         if missing_cities:
             all_errors.append(
                 f"budget_estimates.csv: destination_id {d_id} missing budget estimate(s) for {sorted(missing_cities)}"
             )
+    if dests_without_budgets:
+        all_warnings.append(
+            f"budget_estimates.csv: {len(dests_without_budgets)} destination(s) have no indicative budget estimates yet "
+            f"(IDs: {dests_without_budgets}). No fares were fabricated."
+        )
 
     is_valid = len(all_errors) == 0
     data_dict = {

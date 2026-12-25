@@ -27,8 +27,9 @@ class TestFlaskRoutes(unittest.TestCase):
         with patch('app.check_db_connection', return_value=(False, "Connection to 127.0.0.1:3306 refused")):
             response = self.client.get('/')
             self.assertEqual(response.status_code, 503)
-            self.assertIn(b"MySQL Database Connection Needed", response.data)
-            self.assertIn(b"127.0.0.1:3306", response.data)
+            self.assertIn(b"Service Temporarily Unavailable", response.data)
+            self.assertNotIn(b"127.0.0.1:3306", response.data)
+            self.assertNotIn(b"MySQL Database Connection Needed", response.data)
 
     def test_home_route_with_mocked_db(self):
         """Verifies that the home page renders stats and highlights correctly when DB returns data."""

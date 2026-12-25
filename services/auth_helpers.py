@@ -7,6 +7,7 @@ from the protected administrator workspace (`is_admin` + `admin_role`).
 from functools import wraps
 from urllib.parse import urlencode
 from flask import current_app, flash, g, redirect, request, session, url_for, abort
+from db import DatabaseConnectionError, DatabaseQueryError
 from services.db_proxy import fetch_one
 from services.security import is_safe_redirect_url
 
@@ -19,17 +20,22 @@ def ensure_csrf_token(sess=None):
     return target['_csrf_token']
 
 
-def get_current_user():
+def get_current_user(raise_on_db_error=False):
     """
     Loads and validates the authenticated traveller from session + DB.
-    Checks is_active=1 and session_version match so password changes / resets /
-    account deletions immediately invalidate stale cookies across devices.
+    Checks is_active=1, session_version match, and REQUIRE_EMAIL_VERIFICATION.
+    Distinguishes DB outages (DatabaseConnectionError -> HTTP 503 when
+    raise_on_db_error=True) from invalid/expired/revoked/unverified sessions.
+    Never grants auth when verification cannot complete.
     """
     if hasattr(g, '_ys_user_loaded'):
+        if raise_on_db_error and getattr(g, '_ys_user_db_error', False):
+            raise DatabaseConnectionError("Authentication storage temporarily unavailable.")
         return g._ys_current_user
 
     g._ys_user_loaded = True
     g._ys_current_user = None
+    g._ys_user_db_error = False
     user_id = session.get('user_id')
     if not user_id:
         return None
@@ -42,8 +48,17 @@ def get_current_user():
             FROM users
             WHERE user_id = %s
         """, (user_id,))
-    except Exception:
-        # Fail closed on DB error — never grant auth without verifying
+    except (DatabaseConnectionError, DatabaseQueryError) as exc:
+        g._ys_user_db_error = True
+        current_app.logger.error("Session verification DB failure for user_id=%s: %s", user_id, type(exc).__name__)
+        if raise_on_db_error:
+            raise DatabaseConnectionError("Authentication storage temporarily unavailable.") from None
+        return None
+    except Exception as exc:
+        g._ys_user_db_error = True
+        current_app.logger.error("Unexpected session verification failure: %s", type(exc).__name__)
+        if raise_on_db_error:
+            raise DatabaseConnectionError("Authentication storage temporarily unavailable.") from None
         return None
 
     sess_ver = session.get('user_session_version')
@@ -88,7 +103,7 @@ def user_login_required(view_func):
     """
     @wraps(view_func)
     def wrapped(*args, **kwargs):
-        user = get_current_user()
+        user = get_current_user(raise_on_db_error=True)
         if not user:
             if request.method in ('GET', 'HEAD'):
                 raw_next = request.full_path.rstrip('?') if request.query_string else request.path

@@ -4,14 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}YatraSetu: Indian Destination Explorer &amp; Trip Planner{% endblock %}</title>
-    <meta name="description" content="{% block meta_description %}Explore 50 curated Indian destinations across 28 States and UTs, compare 8-component indicative budgets from New Delhi, Kolkata, and Bengaluru, and build private multi-stop itineraries.{% endblock %}">
+    <meta name="description" content="{% block meta_description %}Explore {{ catalog_total_count or 'curated' }} Indian destinations across States and UTs, compare 8-component indicative budgets from New Delhi, Kolkata, and Bengaluru, and build private multi-stop itineraries.{% endblock %}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="canonical" href="{% block canonical %}{{ canonical_url }}{% endblock %}">
     <!-- Open Graph & Social Card Metadata (SSR rendered for crawlers) -->
     <meta property="og:site_name" content="YatraSetu">
     <meta property="og:type" content="{% block og_type %}website{% endblock %}">
     <meta property="og:title" content="{% block og_title %}YatraSetu — Explore India. Plan Better. Travel Further.{% endblock %}">
-    <meta property="og:description" content="{% block og_description %}Discover 50 verified Indian destinations with official references, 3-city indicative budget comparisons, and private multi-stop trip planning.{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}Discover {{ catalog_total_count or 'curated' }} verified Indian destinations with official references, 3-city indicative budget comparisons, and private multi-stop trip planning.{% endblock %}">
     <meta property="og:url" content="{{ canonical_url }}">
     <meta property="og:image" content="{% block og_image %}{{ og_image_url }}{% endblock %}">
     <meta name="twitter:card" content="summary_large_image">

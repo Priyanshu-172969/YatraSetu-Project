@@ -21,13 +21,13 @@
             </h2>
             <ul class="auth-aside-list">
                 <li><span class="auth-aside-check" aria-hidden="true">&#10003;</span><span>Private multi-stop itineraries linked exclusively to your account.</span></li>
-                <li><span class="auth-aside-check" aria-hidden="true">&#10003;</span><span>Save favourite destinations across 28 States &amp; Union Territories.</span></li>
+                <li><span class="auth-aside-check" aria-hidden="true">&#10003;</span><span>Save favourite destinations across Indian States &amp; Union Territories.</span></li>
                 <li><span class="auth-aside-check" aria-hidden="true">&#10003;</span><span>Compare 8-component indicative budgets from New Delhi, Kolkata &amp; Bengaluru.</span></li>
                 <li><span class="auth-aside-check" aria-hidden="true">&#10003;</span><span>Connect Google or GitHub securely inside Profile Settings.</span></li>
             </ul>
         </div>
         <p class="auth-aside-note">
-            Protected by Werkzeug password hashing, CSRF tokens, and server-side ownership checks.
+            Private accounts, protected sessions, and strict ownership enforcement keep your saved trips yours alone.
         </p>
     </aside>
 
@@ -66,7 +66,7 @@
 
         {% if not google_configured or not github_configured %}
             <p class="form-hint">
-                Social sign-in activates automatically once provider credentials are configured in <code>.env</code>. Email &amp; password sign-in works independently.
+                Some social sign-in providers are currently unavailable on this server. Email &amp; password sign-in remains active.
             </p>
         {% endif %}
 

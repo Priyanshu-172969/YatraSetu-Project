@@ -32,8 +32,9 @@ def trip_list():
         """, (user['user_id'],))
 
         return render_template('trips/list.html', trips=trips, starting_cities=starting_cities)
-    except DatabaseConnectionError as e:
-        return render_template('errors/db_unavailable.html', db_message=str(e)), 503
+    except DatabaseConnectionError:
+        current_app.logger.error("Trip list DB unavailable")
+        return render_template('errors/db_unavailable.html'), 503
 
 
 @user_login_required
@@ -98,8 +99,9 @@ def trip_detail(trip_id):
 
         all_destinations = fetch_all("SELECT destination_id, place_name, state_ut FROM destination_core ORDER BY place_name ASC")
         return render_template('trips/detail.html', trip=trip, stops=stops, all_destinations=all_destinations)
-    except DatabaseConnectionError as e:
-        return render_template('errors/db_unavailable.html', db_message=str(e)), 503
+    except DatabaseConnectionError:
+        current_app.logger.error("Trip detail DB unavailable")
+        return render_template('errors/db_unavailable.html'), 503
 
 
 @user_login_required
@@ -148,8 +150,9 @@ def trip_edit(trip_id):
         city_rows = fetch_all("SELECT DISTINCT starting_city FROM budget_estimates ORDER BY starting_city ASC")
         starting_cities = [r['starting_city'] for r in city_rows if isinstance(r, dict) and 'starting_city' in r]
         return render_template('trips/edit.html', trip=trip, starting_cities=starting_cities)
-    except DatabaseConnectionError as e:
-        return render_template('errors/db_unavailable.html', db_message=str(e)), 503
+    except DatabaseConnectionError:
+        current_app.logger.error("Trip edit DB unavailable")
+        return render_template('errors/db_unavailable.html'), 503
     except HTTPException:
         raise
     except Exception as e:
@@ -171,8 +174,9 @@ def trip_delete(trip_id):
         execute_query("DELETE FROM trip_plans WHERE trip_id = %s AND user_id = %s", (trip_id, user['user_id']))
         flash(f"Trip plan '{trip['trip_name']}' was successfully deleted.", "success")
         return redirect(url_for('trip_list'))
-    except DatabaseConnectionError as e:
-        return render_template('errors/db_unavailable.html', db_message=str(e)), 503
+    except DatabaseConnectionError:
+        current_app.logger.error("Trip delete DB unavailable")
+        return render_template('errors/db_unavailable.html'), 503
     except HTTPException:
         raise
     except Exception as e:

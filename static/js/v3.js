@@ -301,5 +301,240 @@
                 });
             });
         }
+
+        // 11. Original Reelipse-Inspired Destination Orbit (Vanilla JS, rAF transform-only)
+        // Supports pointer drag, touch swipe, Prev/Next buttons, Arrow keys, Pause/Resume,
+        // hover/focus pause, and strict prefers-reduced-motion compliance.
+        const orbitStage = document.getElementById('destinationOrbit');
+        if (orbitStage) {
+            const items = Array.prototype.slice.call(orbitStage.querySelectorAll('[data-orbit-item]'));
+            const total = items.length;
+            if (total > 0) {
+                const band = orbitStage.closest('[data-orbit-band]') || document;
+                const prevBtn = band.querySelector('[data-orbit-prev]');
+                const nextBtn = band.querySelector('[data-orbit-next]');
+                const toggleBtn = band.querySelector('[data-orbit-toggle]');
+                const counterEl = band.querySelector('[data-orbit-counter]');
+                const titleEl = band.querySelector('[data-orbit-title]');
+                const locEl = band.querySelector('[data-orbit-location]');
+                const ctaEl = band.querySelector('[data-orbit-cta]');
+
+                const stepAngle = (Math.PI * 2) / total;
+                let angle = 0;                 // current angle (radians)
+                let targetAngle = null;        // snapped destination angle when stepping
+                let isPaused = Boolean(prefersReducedMotion);
+                let isHovered = false;
+                let isFocused = false;
+                let isDragging = false;
+                let dragStartX = 0;
+                let dragStartAngle = 0;
+                let dragMoved = false;
+                let activeIndex = 0;
+                let lastTime = performance.now();
+
+                function syncToggleButton() {
+                    if (!toggleBtn) return;
+                    toggleBtn.setAttribute('aria-pressed', isPaused ? 'true' : 'false');
+                    toggleBtn.textContent = isPaused ? 'Resume Orbit' : 'Pause Orbit';
+                }
+
+                function pad2(n) {
+                    return n < 10 ? '0' + n : String(n);
+                }
+
+                function updateReadout(idx) {
+                    if (idx === activeIndex && counterEl && counterEl.textContent) return;
+                    activeIndex = idx;
+                    const active = items[idx];
+                    if (!active) return;
+                    if (counterEl) {
+                        counterEl.textContent = pad2(idx + 1) + ' / ' + pad2(total);
+                    }
+                    if (titleEl) titleEl.textContent = active.getAttribute('data-title') || '';
+                    if (locEl) {
+                        const loc = active.getAttribute('data-location') || '';
+                        const cat = active.getAttribute('data-category') || '';
+                        locEl.textContent = cat ? (loc + ' \u2022 ' + cat) : loc;
+                    }
+                    if (ctaEl) {
+                        ctaEl.setAttribute('href', active.getAttribute('data-url') || '#');
+                    }
+                    items.forEach(function (el, i) {
+                        const isAct = i === idx;
+                        el.classList.toggle('is-active', isAct);
+                    });
+                }
+
+                function layoutOrbit() {
+                    const width = orbitStage.clientWidth || 1000;
+                    const compact = width < 640;
+                    const rx = compact ? Math.min(width * 0.42, 165) : Math.min(width * 0.36, 420);
+                    const ry = compact ? 38 : 74;
+
+                    let frontIdx = 0;
+                    let bestDepth = -999;
+
+                    items.forEach(function (el, i) {
+                        const theta = angle + i * stepAngle;
+                        const x = Math.sin(theta) * rx;
+                        const depth = Math.cos(theta); // -1 back .. +1 front
+                        const y = (1 - depth) * (ry * 0.46) - ry * 0.38;
+                        const scale = compact
+                            ? 0.72 + (depth + 1) * 0.16
+                            : 0.68 + (depth + 1) * 0.2;
+                        const opacity = 0.28 + Math.max(0, (depth + 1) / 2) * 0.72;
+                        const z = Math.round(depth * 100) + 120;
+
+                        el.style.transform =
+                            'translate(-50%, -50%) translate3d(' + x.toFixed(1) + 'px, ' + y.toFixed(1) + 'px, 0) scale(' + scale.toFixed(3) + ')';
+                        el.style.opacity = opacity.toFixed(2);
+                        el.style.zIndex = String(z);
+
+                        if (depth > bestDepth) {
+                            bestDepth = depth;
+                            frontIdx = i;
+                        }
+                    });
+
+                    updateReadout(frontIdx);
+                }
+
+                function snapStep(delta) {
+                    const currentNearest = Math.round((-angle) / stepAngle);
+                    const nextIdx = currentNearest + delta;
+                    targetAngle = -nextIdx * stepAngle;
+                    if (prefersReducedMotion) {
+                        angle = targetAngle;
+                        targetAngle = null;
+                        layoutOrbit();
+                    }
+                }
+
+                if (toggleBtn) {
+                    toggleBtn.addEventListener('click', function () {
+                        isPaused = !isPaused;
+                        syncToggleButton();
+                    });
+                }
+                if (prevBtn) {
+                    prevBtn.addEventListener('click', function () {
+                        snapStep(-1);
+                    });
+                }
+                if (nextBtn) {
+                    nextBtn.addEventListener('click', function () {
+                        snapStep(1);
+                    });
+                }
+
+                orbitStage.addEventListener('keydown', function (e) {
+                    if (e.key === 'ArrowRight') {
+                        e.preventDefault();
+                        snapStep(1);
+                    } else if (e.key === 'ArrowLeft') {
+                        e.preventDefault();
+                        snapStep(-1);
+                    } else if (e.key === ' ') {
+                        e.preventDefault();
+                        isPaused = !isPaused;
+                        syncToggleButton();
+                    }
+                });
+
+                orbitStage.addEventListener('pointerenter', function () { isHovered = true; });
+                orbitStage.addEventListener('pointerleave', function () { isHovered = false; });
+                orbitStage.addEventListener('focusin', function () { isFocused = true; });
+                orbitStage.addEventListener('focusout', function () { isFocused = false; });
+
+                orbitStage.addEventListener('pointerdown', function (e) {
+                    if (e.button !== undefined && e.button !== 0) return;
+                    isDragging = true;
+                    dragMoved = false;
+                    dragStartX = e.clientX;
+                    dragStartAngle = angle;
+                    targetAngle = null;
+                    orbitStage.classList.add('is-dragging');
+                });
+
+                window.addEventListener('pointermove', function (e) {
+                    if (!isDragging) return;
+                    const dx = e.clientX - dragStartX;
+                    if (Math.abs(dx) > 6) dragMoved = true;
+                    angle = dragStartAngle + dx * 0.0052;
+                    layoutOrbit();
+                });
+
+                window.addEventListener('pointerup', function () {
+                    if (!isDragging) return;
+                    isDragging = false;
+                    orbitStage.classList.remove('is-dragging');
+                    const nearest = Math.round((-angle) / stepAngle);
+                    targetAngle = -nearest * stepAngle;
+                    if (prefersReducedMotion) {
+                        angle = targetAngle;
+                        targetAngle = null;
+                        layoutOrbit();
+                    }
+                });
+
+                // Prevent accidental link navigation right after dragging the orbit
+                items.forEach(function (el) {
+                    el.addEventListener('click', function (e) {
+                        if (dragMoved) {
+                            e.preventDefault();
+                            dragMoved = false;
+                        } else if (!el.classList.contains('is-active')) {
+                            e.preventDefault();
+                            const idx = parseInt(el.getAttribute('data-index') || '0', 10);
+                            const currentMod = ((Math.round((-angle) / stepAngle) % total) + total) % total;
+                            let diff = idx - currentMod;
+                            if (diff > total / 2) diff -= total;
+                            if (diff < -total / 2) diff += total;
+                            snapStep(diff);
+                        }
+                    });
+                });
+
+                window.addEventListener('resize', layoutOrbit);
+
+                if (motionQuery && typeof motionQuery.addEventListener === 'function') {
+                    motionQuery.addEventListener('change', function (ev) {
+                        if (ev.matches) {
+                            isPaused = true;
+                            syncToggleButton();
+                        }
+                    });
+                }
+
+                syncToggleButton();
+                activeIndex = -1;
+                layoutOrbit();
+
+                function tick(now) {
+                    const dt = Math.min(0.05, (now - lastTime) / 1000);
+                    lastTime = now;
+
+                    if (!isDragging) {
+                        if (targetAngle !== null) {
+                            const delta = targetAngle - angle;
+                            if (Math.abs(delta) < 0.002) {
+                                angle = targetAngle;
+                                targetAngle = null;
+                            } else {
+                                angle += delta * Math.min(1, dt * 8.5);
+                            }
+                            layoutOrbit();
+                        } else if (!isPaused && !isHovered && !isFocused && !document.hidden) {
+                            angle -= dt * 0.22; // gentle, legible cinematic revolution
+                            layoutOrbit();
+                        }
+                    }
+
+                    window.requestAnimationFrame(tick);
+                }
+
+                window.requestAnimationFrame(tick);
+            }
+        }
     });
 })();

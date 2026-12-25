@@ -14,13 +14,8 @@
     <span class="error-code error-code--danger tabular-nums">500</span>
     <h1 class="error-heading">Server Operation Encountered an Issue</h1>
     <p class="error-copy">
-        An unexpected error occurred while processing your request. Any active database transactions have been safely rolled back.
+        Something went wrong while handling your request. Please try again in a moment, or return to the homepage.
     </p>
-    {% if error_message %}
-        <div class="error-detail-box">
-            <code>{{ error_message }}</code>
-        </div>
-    {% endif %}
     <div class="error-actions">
         <a href="{{ url_for('home') }}" class="btn btn-primary btn-pill">Return to Home</a>
     </div>

@@ -69,7 +69,7 @@
                 <p class="form-hint">Changing your email sends a verification link to the new address. Your current email stays active until confirmed.</p>
                 <div>
                     <button type="submit" class="btn btn-secondary btn-pill" {% if not email_configured %}disabled aria-describedby="emailSmtpWarn"{% endif %}>Request Email Change</button>
-                    {% if not email_configured %}<p id="emailSmtpWarn" class="form-hint mt-1">Email changes are disabled because SMTP delivery is not configured on this server.</p>{% endif %}
+                    {% if not email_configured %}<p id="emailSmtpWarn" class="form-hint mt-1">Email changes are temporarily unavailable because outbound email delivery is not enabled on this server.</p>{% endif %}
                 </div>
             </form>
         </section>

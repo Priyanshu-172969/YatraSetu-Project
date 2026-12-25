@@ -44,7 +44,8 @@ class TestBackendFixes(unittest.TestCase):
             'planned_duration_days': '7'
         })
         self.assertEqual(response.status_code, 400)
-        self.assertIn(b"CSRF", response.data)
+        self.assertIn(b"form session expired", response.data)
+        self.assertNotIn(b"CSRF", response.data)
 
     def _sign_in_owner(self):
         with self.client.session_transaction() as sess:

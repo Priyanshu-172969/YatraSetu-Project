@@ -20,13 +20,11 @@ def is_email_configured():
 
 def _send_smtp(to_email, subject, text_body, html_body):
     if not is_email_configured():
+        current_app.logger.warning("Transactional email skipped: SMTP_HOST or SMTP_FROM_EMAIL is not configured.")
         return {
             'sent': False,
             'configured': False,
-            'message': (
-                "Email delivery is not configured on this server (SMTP_HOST / SMTP_FROM_EMAIL missing). "
-                "No email was sent."
-            ),
+            'message': "Email delivery is currently unavailable on this server. No email was sent.",
         }
 
     host = current_app.config['SMTP_HOST']

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block title %}YatraSetu — Explore India. Plan Better. Travel Further.{% endblock %}
-{% block meta_description %}Discover 50 curated Indian destinations across 28 States and UTs, compare 8-component indicative budgets from New Delhi, Kolkata, and Bengaluru, and plan private multi-stop trips.{% endblock %}
+{% block meta_description %}Discover {{ stats.total_destinations }} curated Indian destinations across {{ stats.total_states }} States and UTs, compare 8-component indicative budgets from New Delhi, Kolkata, and Bengaluru, and plan private multi-stop trips.{% endblock %}
 {% block body_attrs %} class="page-home"{% endblock %}
 
 {% block structured_data %}
@@ -109,6 +109,82 @@
         </div>
     </div>
 </section>
+
+<!-- 2.5 Original Reelipse-Inspired Indian Destination Orbit -->
+{% if orbit_picks %}
+<section class="orbit-band" aria-labelledby="orbitHeading" data-orbit-band>
+    <div class="editorial-container">
+        <div class="ed-section-head orbit-head">
+            <div>
+                <span class="micro-label">Visual Atlas &bull; Interactive Orbit</span>
+                <h2 id="orbitHeading" class="ed-section-title">India in Motion</h2>
+                <p class="ed-section-sub">Drag, swipe, or step through curated heritage, temple, archaeological, and regional destinations.</p>
+            </div>
+            <div class="orbit-controls" role="group" aria-label="Destination orbit controls">
+                <button type="button" class="orbit-btn" data-orbit-prev aria-label="Previous destination">&larr; Prev</button>
+                <button type="button" class="orbit-btn orbit-btn--toggle" data-orbit-toggle aria-pressed="false">Pause Orbit</button>
+                <button type="button" class="orbit-btn" data-orbit-next aria-label="Next destination">Next &rarr;</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="orbit-stage"
+         id="destinationOrbit"
+         tabindex="0"
+         role="region"
+         aria-roledescription="carousel"
+         aria-label="Featured Indian destinations orbit">
+        <div class="orbit-ring" aria-hidden="true"></div>
+        <div class="orbit-ring orbit-ring--outer" aria-hidden="true"></div>
+        <div class="orbit-track" data-orbit-track>
+            {% for pick in orbit_picks %}
+                {% set pick_img = pick.destination_id | destination_image %}
+                <a href="{{ url_for('destination_detail', destination_id=pick.destination_id) }}"
+                   class="orbit-plate{% if loop.first %} is-active{% endif %}"
+                   data-orbit-item
+                   data-index="{{ loop.index0 }}"
+                   data-title="{{ pick.place_name }}"
+                   data-location="{{ pick | format_location }}"
+                   data-category="{{ pick.category }}"
+                   data-url="{{ url_for('destination_detail', destination_id=pick.destination_id) }}"
+                   aria-label="{{ pick.place_name }} in {{ pick.state_ut }}">
+                    {% if pick_img %}
+                        <img src="{{ url_for('static', filename=pick_img.path) }}"
+                             alt="{{ pick.place_name }}"
+                             {% if loop.index > 3 %}loading="lazy"{% endif %}
+                             decoding="async"
+                             draggable="false">
+                    {% endif %}
+                    <span class="orbit-plate__overlay" aria-hidden="true"></span>
+                    <span class="orbit-plate__meta">
+                        <span class="orbit-plate__idx tabular-nums">{{ "%02d"|format(loop.index) }}</span>
+                        <span class="orbit-plate__name">{{ pick.place_name }}</span>
+                        <span class="orbit-plate__state">{{ pick.state_ut }}</span>
+                    </span>
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="editorial-container">
+        <div class="orbit-readout" aria-live="polite">
+            <div class="orbit-readout__info">
+                <span class="orbit-readout__index tabular-nums" data-orbit-counter>01 / {{ "%02d"|format(orbit_picks|length) }}</span>
+                <div>
+                    <strong class="orbit-readout__title" data-orbit-title>{{ orbit_picks[0].place_name }}</strong>
+                    <span class="orbit-readout__loc" data-orbit-location>{{ orbit_picks[0] | format_location }} &bull; {{ orbit_picks[0].category }}</span>
+                </div>
+            </div>
+            <div class="orbit-readout__actions">
+                <a href="{{ url_for('destination_detail', destination_id=orbit_picks[0].destination_id) }}"
+                   class="btn btn-primary btn-pill btn-sm"
+                   data-orbit-cta>Open Guide &rarr;</a>
+                <span class="orbit-hint">Drag, swipe, or use Arrow keys</span>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
 
 <!-- 3. Curated Circuits — Asymmetric Editorial Bento -->
 {% if collections %}
@@ -258,7 +334,7 @@
                     <div class="story-lead__media">
                         {% if lead_img %}
                             <a href="{{ url_for('destination_detail', destination_id=lead.destination_id) }}" aria-label="Read guide for {{ lead.place_name }}">
-                                <img src="{{ url_for('static', filename=lead_img.path) }}" alt="{{ lead.place_name }}" loading="lazy" decoding="async">
+                                <img src="{{ url_for('static', filename=lead_img.path) }}" alt="{{ lead.place_name }}" decoding="async">
                             </a>
                         {% endif %}
                     </div>
@@ -406,11 +482,11 @@
             </div>
             <div class="transparency-tile">
                 <strong>Honest Indicative Budgets</strong>
-                <p>All 150 budget rows carry methodology, verification date, confidence level, and limitations — clearly labeled as planning estimates.</p>
+                <p>All <span class="tabular-nums">{{ stats.total_budgets }}</span> published budget rows carry methodology, verification date, confidence level, and limitations — unresearched routes stay honestly marked unavailable.</p>
             </div>
             <div class="transparency-tile">
                 <strong>Verified Photo Attribution</strong>
-                <p>All 50 local destination photographs credit the actual Wikimedia Commons photographer, licence, and original source link.</p>
+                <p>Every cataloged local destination photograph credits the actual Wikimedia Commons photographer, licence, and original source link.</p>
             </div>
         </div>
     </div>

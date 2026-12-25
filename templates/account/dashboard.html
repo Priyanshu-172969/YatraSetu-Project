@@ -11,11 +11,11 @@
         {% if not account_user.email_verified %}
             <div class="alert alert-warning" role="status">
                 <div>
-                    <strong>Email not yet verified:</strong> Your account (<code>{{ account_user.email }}</code>) is active under local development policy, but its email address has not been confirmed.
+                    <strong>Email not yet verified:</strong> Your email address (<code>{{ account_user.email }}</code>) has not been confirmed yet.
                     {% if email_configured %}
                         <a href="{{ url_for('auth.verify_email_notice') }}">Send a verification link &rarr;</a>
                     {% else %}
-                        Configure <code>SMTP_HOST</code> and <code>SMTP_FROM_EMAIL</code> to enable email verification links.
+                        Email delivery is currently unavailable on this server.
                     {% endif %}
                 </div>
             </div>
@@ -170,7 +170,7 @@
                 <div class="empty-state">
                     <h3 class="empty-state-title">No Saved Places Yet</h3>
                     <p class="empty-state-copy">Tap the heart button on any destination card across YatraSetu to keep your favourites handy here.</p>
-                    <a href="{{ url_for('destination_list') }}" class="btn btn-secondary btn-pill btn-sm">Explore 50 Destinations</a>
+                    <a href="{{ url_for('destination_list') }}" class="btn btn-secondary btn-pill btn-sm">Explore {% if catalog_total_count %}{{ catalog_total_count }} {% endif %}Destinations</a>
                 </div>
             {% endif %}
         </section>

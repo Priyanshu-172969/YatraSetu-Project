@@ -33,11 +33,7 @@ def admin_login():
 
         if not is_admin_configured():
             current_app.logger.error("Admin login rejected: ADMIN_USERNAME or ADMIN_PASSWORD_HASH is not configured.")
-            flash(
-                "Administrator authentication is not configured on this server. "
-                "Set ADMIN_USERNAME and ADMIN_PASSWORD_HASH in your environment.",
-                "error"
-            )
+            flash("Administrator sign-in is currently unavailable until server setup is completed.", "error")
             return render_template('admin/login.html', next_url=safe_next, submitted_username=username), 503
 
         if not is_allowed('admin_login_ip', client_ip, limit=5, window_seconds=300):
@@ -90,9 +86,15 @@ def admin_logout():
 @admin_required
 def manage_destinations():
     try:
+        import math
         search_query = request.args.get('q', '').strip()[:120]
         selected_state = request.args.get('state', '').strip()[:100]
         selected_category = request.args.get('category', '').strip()[:100]
+        try:
+            page = max(1, int(request.args.get('page', 1)))
+        except (ValueError, TypeError):
+            page = 1
+        per_page = 20
 
         where_clauses = []
         params = []
@@ -108,6 +110,13 @@ def manage_destinations():
 
         where_sql = ("WHERE " + " AND ".join(where_clauses)) if where_clauses else ""
 
+        count_row = fetch_one(f"SELECT COUNT(*) AS c FROM destination_core c {where_sql}", params)
+        total_matches = int(count_row['c']) if count_row and 'c' in count_row else 0
+        total_pages = max(1, math.ceil(total_matches / per_page))
+        if page > total_pages:
+            page = total_pages
+        offset = (page - 1) * per_page
+
         destinations = fetch_all(f"""
             SELECT c.destination_id, c.place_name, c.locality_city, c.district, c.state_ut, c.category,
                    COUNT(DISTINCT s.trip_id) AS active_trip_count,
@@ -121,7 +130,8 @@ def manage_destinations():
             {where_sql}
             GROUP BY c.destination_id, c.place_name, c.locality_city, c.district, c.state_ut, c.category
             ORDER BY c.destination_id ASC
-        """, params)
+            LIMIT %s OFFSET %s
+        """, params + [per_page, offset])
 
         states = [row['state_ut'] for row in fetch_all("SELECT DISTINCT state_ut FROM destination_core ORDER BY state_ut ASC") if isinstance(row, dict) and 'state_ut' in row]
         categories = [row['category'] for row in fetch_all("SELECT DISTINCT category FROM destination_core ORDER BY category ASC") if isinstance(row, dict) and 'category' in row]
@@ -162,9 +172,13 @@ def manage_destinations():
             categories=categories,
             category_distribution=category_distribution,
             admin_stats=admin_stats,
+            current_page=page,
+            total_pages=total_pages,
+            total_matches=total_matches,
         )
-    except DatabaseConnectionError as e:
-        return render_template('errors/db_unavailable.html', db_message=str(e)), 503
+    except DatabaseConnectionError:
+        current_app.logger.error("Admin manage_destinations DB unavailable")
+        return render_template('errors/db_unavailable.html'), 503
 
 
 def _extract_destination_form():
@@ -220,8 +234,9 @@ def destination_create():
             return redirect(url_for('destination_detail', destination_id=dest_id))
 
         return render_template('destinations/form.html', destination=None, is_edit=False)
-    except DatabaseConnectionError as e:
-        return render_template('errors/db_unavailable.html', db_message=str(e)), 503
+    except DatabaseConnectionError:
+        current_app.logger.error("Admin destination_create DB unavailable")
+        return render_template('errors/db_unavailable.html'), 503
     except HTTPException:
         raise
     except Exception as e:
@@ -302,8 +317,9 @@ def destination_edit(destination_id):
             return redirect(url_for('destination_detail', destination_id=destination_id))
 
         return render_template('destinations/form.html', destination=destination, is_edit=True)
-    except DatabaseConnectionError as e:
-        return render_template('errors/db_unavailable.html', db_message=str(e)), 503
+    except DatabaseConnectionError:
+        current_app.logger.error("Admin destination_edit DB unavailable")
+        return render_template('errors/db_unavailable.html'), 503
     except HTTPException:
         raise
     except Exception as e:
@@ -358,8 +374,9 @@ def manage_legacy_trips():
             ORDER BY t.created_at DESC
         """)
         return render_template('admin/legacy_trips.html', legacy_trips=legacy_trips)
-    except DatabaseConnectionError as e:
-        return render_template('errors/db_unavailable.html', db_message=str(e)), 503
+    except DatabaseConnectionError:
+        current_app.logger.error("Admin legacy_trips DB unavailable")
+        return render_template('errors/db_unavailable.html'), 503
 
 
 @admin_required

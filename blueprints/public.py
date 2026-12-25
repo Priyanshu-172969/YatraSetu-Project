@@ -44,9 +44,8 @@ def _compute_region_counts(states_counts):
 
 
 def _safe_db_msg(err):
-    if current_app.config.get('DEBUG') or current_app.config.get('TESTING'):
-        return str(err)
-    return "Unable to reach the database service right now. Please try again in a moment."
+    current_app.logger.error("Public DB unavailable: %s", type(err).__name__)
+    return ""
 
 
 def home():
@@ -106,6 +105,32 @@ def home():
                 'sample_names': [m['place_name'] for m in matched[:3]],
             })
 
+        # Also supply orbit showcase picks (diverse heritage + cultural + underrated photography)
+        orbit_candidates = fetch_all("""
+            SELECT c.destination_id, c.place_name, c.locality_city, c.state_ut, c.category
+            FROM destination_core c
+            ORDER BY c.destination_id ASC
+        """)
+        orbit_picks = []
+        get_img = current_app.jinja_env.globals.get('get_destination_image')
+        preferred_ids = [1, 5, 7, 3, 6, 31, 35, 14, 10, 41, 51, 52, 54, 61, 71]
+        by_orbit_id = {int(r['destination_id']): r for r in orbit_candidates if isinstance(r, dict) and 'destination_id' in r}
+        for oid in preferred_ids:
+            row = by_orbit_id.get(oid)
+            if row and get_img and get_img(oid):
+                orbit_picks.append(row)
+            if len(orbit_picks) >= 8:
+                break
+        if len(orbit_picks) < 8:
+            seen_o = {int(x['destination_id']) for x in orbit_picks}
+            for row in orbit_candidates:
+                did = int(row['destination_id']) if isinstance(row, dict) and 'destination_id' in row else None
+                if did and did not in seen_o and get_img and get_img(did):
+                    orbit_picks.append(row)
+                    seen_o.add(did)
+                if len(orbit_picks) >= 8:
+                    break
+
         user = get_current_user()
         saved_ids = _get_saved_destination_ids(user)
 
@@ -116,11 +141,13 @@ def home():
             discoveries=discoveries,
             regions=regions,
             collections=collections,
+            orbit_picks=orbit_picks,
             faqs=FAQS,
             saved_ids=saved_ids,
         )
     except DatabaseConnectionError as e:
-        return render_template('errors/db_unavailable.html', db_message=_safe_db_msg(e)), 503
+        _safe_db_msg(e)
+        return render_template('errors/db_unavailable.html'), 503
 
 
 def destination_list():
@@ -221,7 +248,8 @@ def destination_list():
             saved_ids=saved_ids,
         )
     except DatabaseConnectionError as e:
-        return render_template('errors/db_unavailable.html', db_message=_safe_db_msg(e)), 503
+        _safe_db_msg(e)
+        return render_template('errors/db_unavailable.html'), 503
 
 
 def destination_detail(destination_id):
@@ -270,7 +298,8 @@ def destination_detail(destination_id):
             related_destinations=related,
         )
     except DatabaseConnectionError as e:
-        return render_template('errors/db_unavailable.html', db_message=_safe_db_msg(e)), 503
+        _safe_db_msg(e)
+        return render_template('errors/db_unavailable.html'), 503
 
 
 def budget_compare():
@@ -304,7 +333,8 @@ def budget_compare():
             max_budget=max_budget,
         )
     except DatabaseConnectionError as e:
-        return render_template('errors/db_unavailable.html', db_message=_safe_db_msg(e)), 503
+        _safe_db_msg(e)
+        return render_template('errors/db_unavailable.html'), 503
 
 
 @public_bp.route('/collections')
@@ -323,7 +353,8 @@ def collections_index():
             })
         return render_template('public/collections.html', collections=enriched)
     except DatabaseConnectionError as e:
-        return render_template('errors/db_unavailable.html', db_message=_safe_db_msg(e)), 503
+        _safe_db_msg(e)
+        return render_template('errors/db_unavailable.html'), 503
 
 
 @public_bp.route('/collections/<slug>')
@@ -354,7 +385,8 @@ def collection_detail(slug):
             other_collections=[c for c in CURATED_COLLECTIONS if c['slug'] != slug],
         )
     except DatabaseConnectionError as e:
-        return render_template('errors/db_unavailable.html', db_message=_safe_db_msg(e)), 503
+        _safe_db_msg(e)
+        return render_template('errors/db_unavailable.html'), 503
 
 
 @public_bp.route('/privacy')

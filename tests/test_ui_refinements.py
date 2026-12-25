@@ -215,7 +215,7 @@ class TestUIRefinements(unittest.TestCase):
                 self.assertEqual(res.status_code, 200)
                 html = res.data.decode('utf-8')
                 self.assertIn('Budget estimates unavailable', html)
-                self.assertIn('academic prototype contains predefined estimates', html)
+                self.assertIn('no fares are fabricated', html)
 
     def test_modal_csrf_token_and_accessible_markup(self):
         """Verifies delete confirmation modal includes session CSRF token and accessible dialog attributes."""
@@ -233,7 +233,8 @@ class TestUIRefinements(unittest.TestCase):
         self.assertEqual(res.status_code, 400)
         html = res.data.decode('utf-8')
         self.assertIn('Unable to Process Request', html)
-        self.assertIn('CSRF', html)
+        self.assertIn('form session expired', html)
+        self.assertNotIn('CSRF', html)
         self.assertIn('Refresh Page', html)
 
 

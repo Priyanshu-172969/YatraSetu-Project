@@ -16,7 +16,7 @@
         {% if not email_configured %}
             <div class="alert alert-warning auth-alert-inset" role="alert">
                 <div>
-                    <strong>Email delivery not configured:</strong> <code>SMTP_HOST</code> and <code>SMTP_FROM_EMAIL</code> are not set in the server environment, so no verification emails can be dispatched yet.
+                    <strong>Email delivery unavailable:</strong> Outbound verification email delivery is not currently enabled on this server.
                 </div>
             </div>
         {% endif %}

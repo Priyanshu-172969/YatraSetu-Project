@@ -101,7 +101,7 @@ class TestAdminAuthAndV2Features(unittest.TestCase):
             'password': 'anything'
         })
         self.assertEqual(res.status_code, 503)
-        self.assertIn(b'not configured', res.data)
+        self.assertIn(b'unavailable until server setup is completed', res.data)
         with self.client.session_transaction() as sess:
             self.assertFalse(sess.get('is_admin', False))
 

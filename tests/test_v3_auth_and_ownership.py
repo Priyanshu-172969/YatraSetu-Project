@@ -184,7 +184,8 @@ class TestV3AuthHeadersSEOAndIsolation(unittest.TestCase):
                 'confirm_password': 'SafePassword123',
                 'accept_terms': 'on',
             })
-            self.assertEqual(res_dup.status_code, 409)
+            self.assertEqual(res_dup.status_code, 302)
+            self.assertIn('/verify-email', res_dup.headers.get('Location', ''))
 
     def test_login_unverified_wrong_password_and_rate_limit(self):
         pw_hash = hash_password('ValidPass99')

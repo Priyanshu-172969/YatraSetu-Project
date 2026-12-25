@@ -135,9 +135,14 @@ def register():
         try:
             existing = fetch_one("SELECT user_id FROM users WHERE email = %s", (email,))
             if existing:
-                # Reject duplicate creation safely without leaking account specifics
-                errors['email'] = "Could not register with this email address. If you already have an account, please sign in or reset your password."
-                return render_template('auth/register.html', errors=errors, form_values=form_values, next_url=safe_next, **_oauth_context()), 409
+                # Zero account enumeration: never reveal whether this email is already registered
+                current_app.logger.info("Duplicate registration attempt suppressed for email=%s", mask_email(email))
+                flash(
+                    "Thank you. If this email address is eligible for registration, "
+                    "please check your inbox for verification instructions.",
+                    "info"
+                )
+                return redirect(url_for('auth.verify_email_notice'))
 
             pw_hash = hash_password(password)
             verify_hours = int(current_app.config.get('EMAIL_VERIFY_EXPIRY_HOURS', 24))
@@ -155,22 +160,28 @@ def register():
             email_result = send_verification_email(email, display_name, verify_url, expires_hours=verify_hours)
 
             if email_result['sent']:
-                flash("Account created! We sent a verification link to your email address. Verify it before signing in.", "success")
+                flash(
+                    "Thank you. If this email address is eligible for registration, "
+                    "please check your inbox for verification instructions.",
+                    "info"
+                )
             elif not email_result['configured']:
                 flash(
-                    "Account created in pending-verification state, but email delivery is NOT configured on this server "
-                    "(configure SMTP_HOST and SMTP_FROM_EMAIL in .env). No verification email was sent.",
+                    "Your registration was received, but outbound email delivery is currently unavailable "
+                    "on this server. Verification emails cannot be sent yet.",
                     "warning"
                 )
             else:
                 flash(
-                    "Account created, but sending the verification email failed. Please use Resend Verification shortly.",
+                    "Your registration was received, but we could not send the verification email right now. "
+                    "Please try resending verification shortly.",
                     "warning"
                 )
 
             return redirect(url_for('auth.verify_email_notice'))
-        except DatabaseConnectionError as e:
-            return render_template('errors/db_unavailable.html', db_message=str(e)), 503
+        except DatabaseConnectionError:
+            current_app.logger.error("Registration DB unavailable")
+            return render_template('errors/db_unavailable.html'), 503
         except Exception as exc:
             current_app.logger.error("Registration failed: %s", type(exc).__name__)
             flash("An unexpected error occurred while creating your account. Please try again.", "error")
@@ -184,13 +195,29 @@ def verify_email_notice():
     return render_template('auth/verify_email.html', **_oauth_context())
 
 
-@auth_bp.route('/verify-email/<token>')
+@auth_bp.route('/verify-email/<token>', methods=['GET', 'POST'])
 def verify_email_token(token):
     if not token or len(token) < 20 or len(token) > 200:
         flash("That verification link is invalid or malformed.", "error")
         return redirect(url_for('auth.verify_email_notice'))
 
     digest = hash_token(token)
+    if request.method == 'GET':
+        # Read-only confirmation step protects single-use tokens from email link scanners/previews
+        try:
+            row = fetch_one("""
+                SELECT purpose, expires_at, used_at
+                FROM auth_tokens
+                WHERE token_hash = %s AND purpose IN ('email_verify', 'email_change')
+            """, (digest,))
+            if not row or row['used_at'] is not None or row['expires_at'] <= _utc_now_naive():
+                flash("This verification link is invalid, already used, or expired. Request a new link below.", "error")
+                return redirect(url_for('auth.verify_email_notice'))
+            return render_template('auth/verify_email_confirm.html', token=token, purpose=row['purpose'])
+        except DatabaseConnectionError:
+            current_app.logger.error("Email verification preview DB unavailable")
+            return render_template('errors/db_unavailable.html'), 503
+
     try:
         with get_db_cursor(commit=True) as cursor:
             cursor.execute("""
@@ -220,8 +247,8 @@ def verify_email_token(token):
                     (new_email, row['user_id'])
                 )
                 if cursor.fetchone():
-                    flash("That email address is already registered to another account.", "error")
-                    return redirect(url_for('account.profile'))
+                    flash("That email address cannot be confirmed right now.", "error")
+                    return redirect(url_for('account.profile') if get_current_user() else url_for('auth.login'))
                 cursor.execute("""
                     UPDATE users
                     SET email = %s, pending_email = NULL, email_verified = 1
@@ -236,8 +263,9 @@ def verify_email_token(token):
 
         flash("Email verified! You can now sign in to your YatraSetu account.", "success")
         return redirect(url_for('auth.login'))
-    except DatabaseConnectionError as e:
-        return render_template('errors/db_unavailable.html', db_message=str(e)), 503
+    except DatabaseConnectionError:
+        current_app.logger.error("Email verification POST DB unavailable")
+        return render_template('errors/db_unavailable.html'), 503
     except Exception as exc:
         current_app.logger.error("Email verification error: %s", type(exc).__name__)
         flash("Unable to complete email verification right now. Please try again.", "error")
@@ -260,7 +288,7 @@ def resend_verification():
         return redirect(url_for('auth.verify_email_notice'))
 
     if not is_email_configured():
-        flash("Email delivery is not configured on this server (SMTP_HOST / SMTP_FROM_EMAIL missing). No email was sent.", "warning")
+        flash("Email delivery is currently unavailable on this server. No verification email was sent.", "warning")
         return redirect(url_for('auth.verify_email_notice'))
 
     try:
@@ -317,8 +345,9 @@ def login():
                 FROM users
                 WHERE email = %s
             """, (email,))
-        except DatabaseConnectionError as e:
-            return render_template('errors/db_unavailable.html', db_message=str(e)), 503
+        except DatabaseConnectionError:
+            current_app.logger.error("Login DB unavailable")
+            return render_template('errors/db_unavailable.html'), 503
 
         if not user or not user.get('password_hash'):
             verify_password(DUMMY_PASSWORD_HASH, password)
@@ -392,8 +421,7 @@ def forgot_password():
 
         if not is_email_configured():
             flash(
-                "Email delivery is not configured on this server (SMTP_HOST / SMTP_FROM_EMAIL missing). "
-                "Password reset emails cannot be sent until SMTP is configured.",
+                "Password reset email delivery is currently unavailable on this server. Please try again later.",
                 "warning"
             )
             return render_template('auth/forgot_password.html', **_oauth_context()), 503
@@ -478,8 +506,9 @@ def reset_password(token):
             return redirect(url_for('auth.login'))
 
         return render_template('auth/reset_password.html', token=token, errors={})
-    except DatabaseConnectionError as e:
-        return render_template('errors/db_unavailable.html', db_message=str(e)), 503
+    except DatabaseConnectionError:
+        current_app.logger.error("Password reset DB unavailable")
+        return render_template('errors/db_unavailable.html'), 503
 
 
 # ----------------------------------------------------------------------------

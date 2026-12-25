@@ -91,7 +91,8 @@ def dashboard():
             email_configured=is_email_configured(),
         )
     except DatabaseConnectionError as e:
-        return render_template('errors/db_unavailable.html', db_message=str(e)), 503
+        current_app.logger.error("Account DB unavailable: %s", type(e).__name__)
+        return render_template('errors/db_unavailable.html'), 503
 
 
 @account_bp.route('/trips')
@@ -136,7 +137,8 @@ def my_trips():
             selected_origin=selected_origin,
         )
     except DatabaseConnectionError as e:
-        return render_template('errors/db_unavailable.html', db_message=str(e)), 503
+        current_app.logger.error("Account DB unavailable: %s", type(e).__name__)
+        return render_template('errors/db_unavailable.html'), 503
 
 
 @account_bp.route('/saved')
@@ -157,7 +159,8 @@ def saved_places():
         """, (uid,))
         return render_template('account/saved.html', account_user=user, saved=saved)
     except DatabaseConnectionError as e:
-        return render_template('errors/db_unavailable.html', db_message=str(e)), 503
+        current_app.logger.error("Account DB unavailable: %s", type(e).__name__)
+        return render_template('errors/db_unavailable.html'), 503
 
 
 @account_bp.route('/saved/toggle/<int:destination_id>', methods=['POST'])
@@ -305,7 +308,8 @@ def profile():
             errors=errors,
         )
     except DatabaseConnectionError as e:
-        return render_template('errors/db_unavailable.html', db_message=str(e)), 503
+        current_app.logger.error("Account DB unavailable: %s", type(e).__name__)
+        return render_template('errors/db_unavailable.html'), 503
 
 
 @account_bp.route('/security', methods=['GET', 'POST'])
@@ -371,7 +375,8 @@ def security():
             errors=errors,
         )
     except DatabaseConnectionError as e:
-        return render_template('errors/db_unavailable.html', db_message=str(e)), 503
+        current_app.logger.error("Account DB unavailable: %s", type(e).__name__)
+        return render_template('errors/db_unavailable.html'), 503
 
 
 @account_bp.route('/delete', methods=['POST'])
@@ -408,7 +413,8 @@ def delete_account():
         flash("Your YatraSetu account and personal itineraries have been permanently deleted.", "success")
         return redirect(url_for('home'))
     except DatabaseConnectionError as e:
-        return render_template('errors/db_unavailable.html', db_message=str(e)), 503
+        current_app.logger.error("Account DB unavailable: %s", type(e).__name__)
+        return render_template('errors/db_unavailable.html'), 503
     except Exception as exc:
         current_app.logger.error("Account deletion error user_id=%s: %s", uid, type(exc).__name__)
         flash("Could not delete your account right now. Please try again.", "error")

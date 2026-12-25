@@ -166,6 +166,7 @@ def category_badge(category):
 
 
 def create_app():
+    Config.validate_production_config()
     flask_app = Flask(__name__)
     flask_app.config.from_object(Config)
 
@@ -199,7 +200,7 @@ def create_app():
             session_token = session.get('_csrf_token')
             if not token or not session_token or not hmac.compare_digest(str(token), str(session_token)):
                 flask_app.logger.warning("CSRF validation failed for %s %s", request.method, request.path)
-                abort(400, description="Invalid or missing CSRF security token. Please refresh the page and try again.")
+                abort(400, description="Your form session expired or could not be verified. Please refresh the page and try again.")
 
     # Defense-in-depth HTTP security headers + no-store for authenticated/auth routes
     @flask_app.after_request
@@ -221,12 +222,29 @@ def create_app():
             https_enabled=bool(flask_app.config.get('SESSION_COOKIE_SECURE')),
         )
 
-    # Template context (safe non-secret metadata only)
+    # Template context (safe non-secret metadata only; dynamic catalog counts for SEO/labels)
     @flask_app.context_processor
     def inject_context():
         user = get_current_user()
         base_url = (flask_app.config.get('APP_BASE_URL') or request.url_root).rstrip('/')
         canonical = f"{base_url}{request.path}"
+        catalog_total = None
+        if not hasattr(flask_app, '_ys_catalog_count_cache'):
+            flask_app._ys_catalog_count_cache = {'val': None, 'ts': 0.0}
+        import time as _t
+        now = _t.time()
+        cache = flask_app._ys_catalog_count_cache
+        if cache['val'] is not None and (now - cache['ts']) < 60 and not flask_app.config.get('TESTING'):
+            catalog_total = cache['val']
+        elif not flask_app.config.get('TESTING'):
+            try:
+                row = fetch_one("SELECT COUNT(*) AS c FROM destination_core")
+                if row and 'c' in row:
+                    catalog_total = int(row['c'])
+                    cache['val'] = catalog_total
+                    cache['ts'] = now
+            except Exception:
+                catalog_total = None
         return {
             'current_user': user,
             'is_authenticated': bool(user),
@@ -238,16 +256,18 @@ def create_app():
             'canonical_url': canonical,
             'app_base_url': base_url,
             'og_image_url': f"{base_url}/static/images/og-preview.png",
+            'catalog_total_count': catalog_total,
         }
 
-    # Error handlers
+    # Error handlers (strictly generic user-facing copy; diagnostics stay in server logs)
     @flask_app.errorhandler(DatabaseConnectionError)
     def handle_db_connection_error(error):
-        return render_template('errors/db_unavailable.html', db_message="Database service is currently unavailable. Please verify MySQL connectivity and retry."), 503
+        flask_app.logger.error("Service unavailable (DB/throttling) on %s %s: %s", request.method, request.path, type(error).__name__)
+        return render_template('errors/db_unavailable.html'), 503
 
     @flask_app.errorhandler(400)
     def handle_bad_request(error):
-        desc = getattr(error, 'description', 'Invalid or missing CSRF security token. Please refresh the page and try again.')
+        desc = getattr(error, 'description', 'The request could not be processed. Please refresh the page and try again.')
         return render_template('errors/400.html', error_message=str(desc)), 400
 
     @flask_app.errorhandler(401)
@@ -268,7 +288,8 @@ def create_app():
 
     @flask_app.errorhandler(500)
     def handle_internal_error(error):
-        return render_template('errors/500.html', error_message="An unexpected error occurred on the server."), 500
+        flask_app.logger.error("Unhandled internal error on %s %s", request.method, request.path)
+        return render_template('errors/500.html'), 500
 
     # Register blueprints for new V3 namespaces
     flask_app.register_blueprint(public_bp)

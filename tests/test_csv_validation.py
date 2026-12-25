@@ -44,7 +44,7 @@ class TestCSVValidation(unittest.TestCase):
                 self.assertEqual(headers, expected_cols, f"Mismatch in headers for {os.path.basename(filepath)}")
 
     def test_row_counts(self):
-        """Verifies expanded V2 dataset counts: 50 core, 50 details, 150 budget records."""
+        """Verifies expanded dataset counts: 80 core, 80 details, 150 preserved budget records."""
         with open(self.core_file, 'r', encoding='utf-8-sig') as f:
             core_count = sum(1 for _ in csv.DictReader(f))
         with open(self.details_file, 'r', encoding='utf-8-sig') as f:
@@ -52,12 +52,12 @@ class TestCSVValidation(unittest.TestCase):
         with open(self.budget_file, 'r', encoding='utf-8-sig') as f:
             budget_count = sum(1 for _ in csv.DictReader(f))
 
-        self.assertEqual(core_count, 50, "destination_core.csv must have 50 records")
-        self.assertEqual(details_count, 50, "destination_details.csv must have 50 records")
-        self.assertEqual(budget_count, 150, "budget_estimates.csv must have 150 records")
+        self.assertEqual(core_count, 80, "destination_core.csv must have 80 records")
+        self.assertEqual(details_count, 80, "destination_details.csv must have 80 records")
+        self.assertEqual(budget_count, 150, "budget_estimates.csv must preserve the 150 researched records")
 
     def test_cross_file_destination_ids(self):
-        """Verifies 1:1 match between core and details, and 1:3 match in budget estimates."""
+        """Verifies 1:1 match between core and details, and budget FK references within core IDs."""
         with open(self.core_file, 'r', encoding='utf-8-sig') as f:
             core_ids = [int(r['destination_id']) for r in csv.DictReader(f)]
         with open(self.details_file, 'r', encoding='utf-8-sig') as f:
@@ -70,9 +70,10 @@ class TestCSVValidation(unittest.TestCase):
         self.assertEqual(len(details_ids), len(set(details_ids)), "Details IDs contain duplicates")
         self.assertEqual(set(core_ids), set(details_ids), "Core IDs do not match Details IDs")
 
-        # Check budget foreign key references
+        # Every budget FK must exist in core, and IDs 1..50 must all remain covered
         budget_dest_ids = set(int(r['destination_id']) for r in budget_rows)
-        self.assertEqual(set(core_ids), budget_dest_ids, "Budget destinations do not match core IDs")
+        self.assertTrue(budget_dest_ids.issubset(set(core_ids)), "Budget destinations contain orphan FKs")
+        self.assertEqual(budget_dest_ids, set(range(1, 51)), "Original 50 budgeted destinations must remain intact")
 
     def test_starting_cities_coverage(self):
         """Verifies that every destination has estimates for Bengaluru, Kolkata, and New Delhi."""
@@ -124,9 +125,10 @@ class TestCSVValidation(unittest.TestCase):
         valid, datasets, errors, warnings = validate_all_datasets(self.base_dir)
         self.assertTrue(valid, f"validate_all_datasets returned False with errors: {errors}")
         self.assertEqual(len(errors), 0)
-        self.assertEqual(len(datasets['core']), 50)
-        self.assertEqual(len(datasets['details']), 50)
+        self.assertEqual(len(datasets['core']), 80)
+        self.assertEqual(len(datasets['details']), 80)
         self.assertEqual(len(datasets['budget']), 150)
+        self.assertTrue(any('no indicative budget estimates yet' in w for w in warnings))
 
 if __name__ == '__main__':
     unittest.main()

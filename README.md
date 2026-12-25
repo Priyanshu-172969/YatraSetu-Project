@@ -11,11 +11,12 @@
 
 YatraSetu V3 transforms the V2 academic DBMS prototype into a cohesive, multi-user Indian travel discovery and personalized trip-planning platform while preserving every existing destination, detail profile, photograph, attribution, and 8-component budget estimate.
 
-- **Preserved Public Catalog:** 50 curated Indian destinations across **28 States & Union Territories**, **10 controlled categories**, **50 Wikimedia Commons photos with full licence attribution**, and **150 indicative budget estimates** (50 × 3 departure hubs: New Delhi, Kolkata, Bengaluru).
-- **Reelipse-Inspired Discovery Architecture (Travel-Adapted):**
-  - Photograph-led hero with integrated destination search and eased multi-stop heritage scrim.
-  - **6 Curated Collections** (`/collections`, `/collections/<slug>`) built from real catalog IDs.
-  - **7 Regional India Explorers** (North, South, East, West, Central, North-East, Islands & UTs) with live DB counts.
+- **Expanded Public Catalog:** **80 curated Indian destinations** across **33 States & Union Territories** (adding Haryana, Jharkhand, Tripura, Chandigarh, and Dadra and Nagar Haveli and Daman and Diu — including 16 underrated historical/cultural/archaeological sites), **10 controlled categories**, verified Wikimedia Commons photos with full licence attribution in `docs/IMAGE_CREDITS.md`, and **150 preserved indicative budget estimates** (IDs 1–50 × 3 departure hubs: New Delhi, Kolkata, Bengaluru — zero fabricated fares for IDs 51–80). See [docs/NEW_30_DESTINATIONS_RESEARCH.md](docs/NEW_30_DESTINATIONS_RESEARCH.md).
+- **Dark-Toned Bottle Green, Bone & Vermillion Heritage Identity:**
+  - Full-bleed dark Bottle Green (`#0a1b13` / `#0e241a` / `#122e21`) editorial atmosphere, crisp Bone typography/hairlines (`#f5f0e3` / `#eae2ce`), and restrained Vermillion focal accents (`#be3518` / `#f37252`) — WCAG AA verified.
+  - **Original Reelipse-Inspired Destination Orbit** (`#destinationOrbit`): interactive photograph-led elliptical orbit with pointer drag, touch swipe, Prev/Next buttons, `ArrowLeft`/`ArrowRight` keyboard controls, explicit Pause/Resume toggle, hover/focus pause, and `prefers-reduced-motion` support (zero external animation libraries).
+  - **7 Curated Collections** (`/collections`, `/collections/<slug>`) including *Underrated Heritage & Regional Wonders*.
+  - **7 Regional India Explorers** with live DB counts across all 33 represented States & UTs.
   - Enhanced **Destination Explorer** (`/destinations`) with Search, Region, State/UT, Category filters, removable filter chips, scroll-position restoration, and bookmarking.
   - **Data Transparency & Accessible FAQ** sections, plus `/privacy`, `/terms`, `/robots.txt`, `/sitemap.xml`, and `1200×630` Open Graph preview (`static/images/og-preview.png`).
 - **Multi-User Authentication (Three Official Methods):**
@@ -30,10 +31,13 @@ YatraSetu V3 transforms the V2 academic DBMS prototype into a cohesive, multi-us
   - Environment-configured credentials (`ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH`) strictly independent from traveller accounts.
   - Hidden from ordinary logged-out primary navigation; accessible at `/admin/login` → `/manage/destinations`.
   - New **Legacy Unassigned Trips Governance** (`/manage/legacy-trips`) isolates pre-V3 `user_id IS NULL` itineraries exclusively for administrators.
-- **Complete Security Hardening:**
+- **Complete Security Hardening (including Phase 4 Remediation):**
   - Strict `Content-Security-Policy` (`script-src 'self'`, `style-src 'self'`, zero `'unsafe-inline'`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `Cache-Control: no-store` on sensitive routes.
-  - Persistent MySQL-backed sliding-window rate limiter (`rate_limits` table storing SHA-256 hashed keys only) + safe `TRUSTED_PROXY_COUNT` IP extraction.
-  - Full modular Blueprints (`blueprints/`) and Services (`services/`) architecture.
+  - Persistent MySQL-backed sliding-window rate limiter (`rate_limits` table storing SHA-256 hashed keys only) that **fails closed (503)** instead of silently falling back to memory outside testing/explicit dev opt-in, plus `ipaddress`-validated `TRUSTED_PROXY_COUNT` client IP extraction.
+  - `APP_ENV=production` fail-fast validation rejecting missing, short (<32 char), or placeholder `SECRET_KEY` and forcing `DEBUG=False`.
+  - Non-enumerating duplicate `/register` response, `GET` confirmation + CSRF-protected `POST` atomic email verification consumption, and `503` (not `/login` redirect) when DB fails during authenticated session lookup.
+  - Zero raw DB/host/port/env-var details in public error pages (`503`, `400`, `500`), flashes, or FAQs; server-side pagination (`per_page=20`) on `/manage/destinations`.
+  - Full modular Blueprints (`blueprints/`) and Services (`services/`) architecture plus minimal CI workflow at `.github/workflows/ci.yml`.
 
 ---
 
@@ -64,7 +68,7 @@ sql/
   data_dictionary.md
 ```
 
-**Tables:** `destination_core` (50), `destination_details` (50), `budget_estimates` (150, `CHECK`-enforced 8-component sum), `users`, `oauth_accounts`, `auth_tokens`, `saved_destinations`, `trip_plans` (nullable `user_id` FK preserving legacy trips), `trip_plan_destinations`, `rate_limits`.
+**Tables:** `destination_core` (80), `destination_details` (80), `budget_estimates` (150, `CHECK`-enforced 8-component sum), `users`, `oauth_accounts`, `auth_tokens`, `saved_destinations`, `trip_plans` (nullable `user_id` FK preserving legacy trips), `trip_plan_destinations`, `rate_limits`.
 
 See **[docs/er_diagram_and_normalization.md](docs/er_diagram_and_normalization.md)** and **[sql/data_dictionary.md](sql/data_dictionary.md)**.
 

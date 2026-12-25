@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 
 {% block title %}Explore Indian Destinations — YatraSetu{% endblock %}
-{% block meta_description %}Search and filter 50 curated Indian destinations by region, State/UT, and travel category with verified sources and 3-city budget links.{% endblock %}
+{% block meta_description %}Search and filter {{ catalog_total_count or 'curated' }} Indian destinations by region, State/UT, and travel category with verified sources and 3-city budget links.{% endblock %}
 {% block body_attrs %} data-preserve-scroll="true"{% endblock %}
 
 {% block content %}
 <div class="page-header">
     <div>
-        <span class="micro-label">50-Destination Atlas</span>
+        <span class="micro-label">{% if catalog_total_count %}{{ catalog_total_count }}-Destination{% else %}Pan-India{% endif %} Atlas</span>
         <h1 class="page-title mt-1">Destination Explorer</h1>
         <p class="page-subtitle">Discover historical monuments, sacred shrines, wildlife reserves, highland lakes, and coastal landscapes across India</p>
     </div>

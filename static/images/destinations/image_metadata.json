@@ -498,5 +498,305 @@
     "license_url": "https://creativecommons.org/licenses/by/4.0",
     "source_url": "https://commons.wikimedia.org/wiki/File:Elephanta_Caves,_India,_Shiva.jpg",
     "file_size_kb": 204.5
+  },
+  {
+    "destination_id": 51,
+    "place_name": "Brihadisvara Temple, Thanjavur",
+    "filename": "51-brihadisvara-temple.jpg",
+    "artist": "Nandhinikandhasamy",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Vimana_of_the_Brihadisvara_Temple,_Thanjavur,_Tamil_Nadu,_India_(2016).jpg",
+    "file_size_kb": 143.4
+  },
+  {
+    "destination_id": 52,
+    "place_name": "Fatehpur Sikri",
+    "filename": "52-fatehpur-sikri.jpg",
+    "artist": "Marcin Białek",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Fatehput_Sikiri_Buland_Darwaza_gate_2010.jpg",
+    "file_size_kb": 317.5
+  },
+  {
+    "destination_id": 53,
+    "place_name": "Red Fort Complex",
+    "filename": "53-red-fort.jpg",
+    "artist": "Ronakshah1990",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Lahori_Gate,_Red_Fort,_Delhi_-_Lit_up_at_night.jpg",
+    "file_size_kb": 256.7
+  },
+  {
+    "destination_id": 54,
+    "place_name": "Humayun's Tomb",
+    "filename": "54-humayuns-tomb.jpg",
+    "artist": "Zeel Satyendra Modi",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Humayun_Tomb_Back_side_View_2,_New_Delhi,_India.jpg",
+    "file_size_kb": 59.7
+  },
+  {
+    "destination_id": 55,
+    "place_name": "Basilica of Bom Jesus",
+    "filename": "55-basilica-bom-jesus.jpg",
+    "artist": "iMahesh",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Front_Elevation_of_Basilica_of_Bom_Jesus.jpg",
+    "file_size_kb": 279.9
+  },
+  {
+    "destination_id": 56,
+    "place_name": "Champaner-Pavagadh Archaeological Park",
+    "filename": "56-champaner-pavagadh.jpg",
+    "artist": "Meghdhanu",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Champaner_Archilogical_Park1.jpg",
+    "file_size_kb": 286.4
+  },
+  {
+    "destination_id": 57,
+    "place_name": "Pattadakal Group of Monuments",
+    "filename": "57-pattadakal.jpg",
+    "artist": "Nithin bolar k",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Pattadakal_000.JPG",
+    "file_size_kb": 267.9
+  },
+  {
+    "destination_id": 58,
+    "place_name": "Dholavira",
+    "filename": "58-dholavira.jpg",
+    "artist": "Prof Ranga Sai",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Cicular_houses_Dholavira.jpg",
+    "file_size_kb": 354.9
+  },
+  {
+    "destination_id": 59,
+    "place_name": "Kakatiya Rudreshwara (Ramappa) Temple",
+    "filename": "59-ramappa-temple.jpg",
+    "artist": "Nirav Lad",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Ramappa_Temple_(Human_Scale).jpg",
+    "file_size_kb": 356.7
+  },
+  {
+    "destination_id": 60,
+    "place_name": "Chennakesava Temple, Belur",
+    "filename": "60-chennakesava-belur.jpg",
+    "artist": "Ms Sarah Welch",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:12th-century_Belur_Hindu_temples_complex,_exterior.jpg",
+    "file_size_kb": 303.6
+  },
+  {
+    "destination_id": 61,
+    "place_name": "Moidams of Charaideo",
+    "filename": "61-moidams-charaideo.jpg",
+    "artist": "Mozzworld",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Charaideo_Maidam_of_Ahom_Kings_at_Charaideo_in_Sivasagar,_Assam_1.jpg",
+    "file_size_kb": 319.2
+  },
+  {
+    "destination_id": 62,
+    "place_name": "Chittorgarh Fort",
+    "filename": "62-chittorgarh-fort.jpg",
+    "artist": "Ssjoshi111",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Chittorgarh_fort.JPG",
+    "file_size_kb": 367.4
+  },
+  {
+    "destination_id": 63,
+    "place_name": "Rakhigarhi Archaeological Site",
+    "filename": "63-rakhigarhi.jpg",
+    "artist": "Durgeshkushvaha",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Rakhigarhi_Harappan_civilization.jpg",
+    "file_size_kb": 93.9
+  },
+  {
+    "destination_id": 64,
+    "place_name": "Cellular Jail National Memorial",
+    "filename": "64-cellular-jail.jpg",
+    "artist": "Jomesh",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Front_View_of_Cellular_Jail,_Port_Blair.JPG",
+    "file_size_kb": 184.6
+  },
+  {
+    "destination_id": 65,
+    "place_name": "Maluti Temples",
+    "filename": "65-maluti-temples.jpg",
+    "artist": "AMITABHA GUPTA",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Some_clusters_of_temples_in_the_village_of_Maluti_at_Dumka_district_in_Jharkhand_State.jpg",
+    "file_size_kb": 277.7
+  },
+  {
+    "destination_id": 66,
+    "place_name": "Kumbhalgarh Fort",
+    "filename": "66-kumbhalgarh-fort.jpg",
+    "artist": "Sutharmahaveer",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Fort_view_of_kumbhalgarh_fort.jpg",
+    "file_size_kb": 218.9
+  },
+  {
+    "destination_id": 67,
+    "place_name": "Victoria Memorial Hall",
+    "filename": "67-victoria-memorial.jpg",
+    "artist": "Subhrajyoti07",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Victoria_Memorial_situated_in_Kolkata.jpg",
+    "file_size_kb": 151.9
+  },
+  {
+    "destination_id": 68,
+    "place_name": "Bishnupur Terracotta Temples",
+    "filename": "68-bishnupur-temples.jpg",
+    "artist": "Jonoikobangali",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Rasmancha_Arnab_Dutta_2011.JPG",
+    "file_size_kb": 171.1
+  },
+  {
+    "destination_id": 69,
+    "place_name": "Orchha Heritage Complex",
+    "filename": "69-orchha-complex.jpg",
+    "artist": "Ms Sarah Welch",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source_url": "https://commons.wikimedia.org/wiki/File:0121321_16th_to_18th_century_Bundela_Chhatris,_Orchha,_Madhya_Pradesh_003.jpg",
+    "file_size_kb": 207.5
+  },
+  {
+    "destination_id": 70,
+    "place_name": "Mandu (Mandavgarh)",
+    "filename": "70-mandu.jpg",
+    "artist": "Nvvchar",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Jahaz_Mahal_on_the_bank_of_Hauz-i-Shamsi.jpg",
+    "file_size_kb": 309.8
+  },
+  {
+    "destination_id": 71,
+    "place_name": "Unakoti Rock-Cut Reliefs",
+    "filename": "71-unakoti.jpg",
+    "artist": "Barunghosh",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Unakoti_3.jpg",
+    "file_size_kb": 631.6
+  },
+  {
+    "destination_id": 72,
+    "place_name": "Martand Sun Temple",
+    "filename": "72-martand-sun-temple.jpg",
+    "artist": "Goutam1962",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Ruins_of_The_Martand_Sun_Temple_02.jpg",
+    "file_size_kb": 323.5
+  },
+  {
+    "destination_id": 73,
+    "place_name": "Veerabhadra Temple, Lepakshi",
+    "filename": "73-lepakshi-temple.jpg",
+    "artist": "Magentic Manifestations",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Veerabhadra_Temple_Tower.JPG",
+    "file_size_kb": 484.5
+  },
+  {
+    "destination_id": 74,
+    "place_name": "Udayagiri and Khandagiri Caves",
+    "filename": "74-udayagiri-khandagiri.jpg",
+    "artist": "Phadke09",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Udayagiri_and_Khandagiri_Caves,_Bhubaneswar-Bhubaneswar-Odisha-img_004.jpg",
+    "file_size_kb": 207.9
+  },
+  {
+    "destination_id": 75,
+    "place_name": "Golconda Fort",
+    "filename": "75-golconda-fort.jpg",
+    "artist": "Bernard Gagnon",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Golconda_Fort_005.jpg",
+    "file_size_kb": 307.1
+  },
+  {
+    "destination_id": 76,
+    "place_name": "Badami Cave Temples",
+    "filename": "76-badami-caves.jpg",
+    "artist": "Ms Sarah Welch",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:6th_-_7th_century_Badami_cave_temples_layout_exterior_annotated.jpg",
+    "file_size_kb": 375.3
+  },
+  {
+    "destination_id": 77,
+    "place_name": "Vikramashila Mahavihara",
+    "filename": "77-vikramashila.jpg",
+    "artist": "Reeturanjan",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Vikramshila,_bhagalpur(bihar).jpg",
+    "file_size_kb": 180.9
+  },
+  {
+    "destination_id": 78,
+    "place_name": "Chandigarh Capitol Complex",
+    "filename": "78-chandigarh-capitol.jpg",
+    "artist": "duncid",
+    "license": "CC BY-SA 2.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Palace_of_Assembly_Chandigarh_2006_(cropped).jpg",
+    "file_size_kb": 156.2
+  },
+  {
+    "destination_id": 79,
+    "place_name": "Diu Fort",
+    "filename": "79-diu-fort.jpg",
+    "artist": "Dilip Somani",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:A_big_bell_in_Diu_fortress,_Diu,_India_(2016).jpg",
+    "file_size_kb": 366.1
+  },
+  {
+    "destination_id": 80,
+    "place_name": "Ancient Buddhist Site of Sarnath",
+    "filename": "80-sarnath.jpg",
+    "artist": "Maskaravivek",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Dhamek_Stupa_in_Sarnath_Varanasi.HEIC.jpg",
+    "file_size_kb": 312.5
   }
 ]

@@ -59,7 +59,7 @@
         {% else %}
             <div class="empty-state">
                 <h2 class="empty-state-title">Your Shortlist Is Empty</h2>
-                <p class="empty-state-copy">Browse YatraSetu's 50 curated Indian destinations and tap the heart button to save places here.</p>
+                <p class="empty-state-copy">Browse YatraSetu's {% if catalog_total_count %}{{ catalog_total_count }} {% endif %}curated Indian destinations and tap the heart button to save places here.</p>
                 <a href="{{ url_for('destination_list') }}" class="btn btn-primary btn-pill">Browse Destinations</a>
             </div>
         {% endif %}
