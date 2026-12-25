@@ -13,7 +13,7 @@
 
 <!-- Destination Selector Form -->
 <div class="filter-panel">
-    <form method="GET" action="{{ url_for('budget_compare') }}" class="form-grid-2-1">
+    <form method="GET" action="{{ url_for('budget_compare') }}" class="filter-form">
         <div class="form-group">
             <label class="form-label" for="destSelector">Select Destination to Compare</label>
             <select id="destSelector" name="destination_id" class="form-control" data-auto-submit="true">
@@ -25,10 +25,7 @@
                 {% endfor %}
             </select>
         </div>
-        <div class="form-group">
-            <span class="form-label form-label--desktop-spacer" aria-hidden="true">&nbsp;</span>
-            <button type="submit" class="btn btn-primary btn-pill">Compare Rates</button>
-        </div>
+        <button type="submit" class="btn btn-primary btn-pill">Compare Rates</button>
     </form>
 </div>
 

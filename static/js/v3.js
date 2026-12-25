@@ -50,6 +50,16 @@
     }
 
     document.addEventListener('DOMContentLoaded', function () {
+        // 0. Subtle frosted scroll-state toggle on sticky header
+        const navbarEl = document.querySelector('.navbar');
+        if (navbarEl) {
+            function syncNavbarScroll() {
+                navbarEl.classList.toggle('is-scrolled', (window.scrollY || 0) > 24);
+            }
+            window.addEventListener('scroll', syncNavbarScroll, { passive: true });
+            syncNavbarScroll();
+        }
+
         // 1. Account Dropdown Controller
         const menuTrigger = document.getElementById('accountMenuBtn');
         const menuPanel = document.getElementById('accountDropdownPanel');
@@ -368,8 +378,8 @@
                 function layoutOrbit() {
                     const width = orbitStage.clientWidth || 1000;
                     const compact = width < 640;
-                    const rx = compact ? Math.min(width * 0.42, 165) : Math.min(width * 0.36, 420);
-                    const ry = compact ? 38 : 74;
+                    const rx = compact ? Math.min(width * 0.44, 175) : Math.min(width * 0.37, 460);
+                    const ry = compact ? 24 : 44;
 
                     let frontIdx = 0;
                     let bestDepth = -999;
@@ -378,16 +388,23 @@
                         const theta = angle + i * stepAngle;
                         const x = Math.sin(theta) * rx;
                         const depth = Math.cos(theta); // -1 back .. +1 front
-                        const y = (1 - depth) * (ry * 0.46) - ry * 0.38;
+                        const norm = (depth + 1) / 2;  // 0 back .. 1 front
+                        const y = (1 - depth) * (ry * 0.35) - ry * 0.18;
                         const scale = compact
-                            ? 0.72 + (depth + 1) * 0.16
-                            : 0.68 + (depth + 1) * 0.2;
-                        const opacity = 0.28 + Math.max(0, (depth + 1) / 2) * 0.72;
+                            ? 0.72 + norm * 0.28
+                            : 0.68 + norm * 0.32;
+                        // Hide far-back plates cleanly so zero silhouettes bleed behind hero cards
+                        const opacity = compact
+                            ? (depth < 0.05 ? 0 : Math.min(1, (depth - 0.05) * 1.45))
+                            : (depth < -0.18 ? 0 : Math.min(1, (depth + 0.18) * 1.15));
+                        const brightness = 0.46 + norm * 0.54;
                         const z = Math.round(depth * 100) + 120;
 
                         el.style.transform =
                             'translate(-50%, -50%) translate3d(' + x.toFixed(1) + 'px, ' + y.toFixed(1) + 'px, 0) scale(' + scale.toFixed(3) + ')';
-                        el.style.opacity = opacity.toFixed(2);
+                        el.style.opacity = opacity.toFixed(3);
+                        el.style.filter = 'brightness(' + brightness.toFixed(2) + ') saturate(' + (0.72 + norm * 0.32).toFixed(2) + ')';
+                        el.style.pointerEvents = opacity < 0.15 ? 'none' : 'auto';
                         el.style.zIndex = String(z);
 
                         if (depth > bestDepth) {
