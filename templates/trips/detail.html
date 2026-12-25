@@ -88,7 +88,7 @@
                      aria-valuemin="0"
                      aria-valuemax="{{ planned_total if planned_total > 0 else 1 }}">
                     <div class="allocation-meter__fill{% if is_over_allocated %} allocation-meter__fill--over{% endif %}"
-                         style="width: {{ alloc_pct }}%;"></div>
+                         data-bar-width="{{ alloc_pct }}"></div>
                 </div>
             </div>
 

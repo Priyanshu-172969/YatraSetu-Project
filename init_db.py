@@ -1,7 +1,7 @@
 """
-init_db.py - Safe Database Initialization for YatraSetu
-Creates the configured MySQL database (Config.MYSQL_DATABASE) and the 5 required
-application tables if they do not exist.
+init_db.py - Safe Database Initialization for YatraSetu V3
+Creates the configured MySQL database (Config.MYSQL_DATABASE) and all canonical
+V3 application tables if they do not exist, and upgrades legacy V2 trip_plans safely.
 Never drops databases or tables, and never erases existing records.
 """
 
@@ -10,6 +10,20 @@ import re
 import sys
 import mysql.connector
 from config import Config
+
+
+EXPECTED_TABLES = {
+    'destination_core',
+    'destination_details',
+    'budget_estimates',
+    'users',
+    'oauth_accounts',
+    'auth_tokens',
+    'saved_destinations',
+    'trip_plans',
+    'trip_plan_destinations',
+    'rate_limits',
+}
 
 
 def validate_db_identifier(name):
@@ -84,6 +98,11 @@ def ensure_check_constraints(cursor, db_name):
             'chk_stop_days_range',
             'CHECK (planned_days >= 1 AND planned_days <= 30)'
         ),
+        (
+            'users',
+            'chk_users_session_version',
+            'CHECK (session_version >= 1)'
+        ),
     ]
 
     cursor.execute("""
@@ -93,7 +112,15 @@ def ensure_check_constraints(cursor, db_name):
     """, (db_name,))
     existing_checks = {row[0] for row in cursor.fetchall()}
 
+    cursor.execute("""
+        SELECT TABLE_NAME FROM information_schema.TABLES
+        WHERE TABLE_SCHEMA = %s
+    """, (db_name,))
+    existing_tables = {row[0] for row in cursor.fetchall()}
+
     for table_name, constraint_name, check_expr in desired_checks:
+        if table_name not in existing_tables:
+            continue
         if constraint_name not in existing_checks:
             cursor.execute(
                 f"ALTER TABLE `{table_name}` ADD CONSTRAINT `{constraint_name}` {check_expr};"
@@ -101,12 +128,45 @@ def ensure_check_constraints(cursor, db_name):
             print(f"[OK] Added CHECK constraint '{constraint_name}' on '{table_name}'.")
 
 
+def ensure_trip_owner_column(cursor, db_name):
+    """Upgrades an existing V2 trip_plans table non-destructively with nullable user_id."""
+    cursor.execute("""
+        SELECT COUNT(*) FROM information_schema.COLUMNS
+        WHERE TABLE_SCHEMA = %s AND TABLE_NAME = 'trip_plans' AND COLUMN_NAME = 'user_id'
+    """, (db_name,))
+    if cursor.fetchone()[0] == 0:
+        cursor.execute("ALTER TABLE `trip_plans` ADD COLUMN `user_id` INT NULL AFTER `trip_id`;")
+        print("[OK] Added nullable column trip_plans.user_id.")
+
+    cursor.execute("""
+        SELECT COUNT(*) FROM information_schema.STATISTICS
+        WHERE TABLE_SCHEMA = %s AND TABLE_NAME = 'trip_plans' AND INDEX_NAME = 'idx_trip_plans_user_updated'
+    """, (db_name,))
+    if cursor.fetchone()[0] == 0:
+        cursor.execute("ALTER TABLE `trip_plans` ADD INDEX `idx_trip_plans_user_updated` (`user_id`, `updated_at`);")
+        print("[OK] Added index idx_trip_plans_user_updated.")
+
+    cursor.execute("""
+        SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS
+        WHERE CONSTRAINT_SCHEMA = %s AND TABLE_NAME = 'trip_plans'
+          AND CONSTRAINT_NAME = 'fk_trip_owner' AND CONSTRAINT_TYPE = 'FOREIGN KEY'
+    """, (db_name,))
+    if cursor.fetchone()[0] == 0:
+        cursor.execute("""
+            ALTER TABLE `trip_plans`
+            ADD CONSTRAINT `fk_trip_owner`
+            FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`)
+            ON DELETE CASCADE ON UPDATE CASCADE;
+        """)
+        print("[OK] Added foreign key fk_trip_owner.")
+
+
 def init_database():
-    """Initializes the configured MySQL database and five tables safely."""
+    """Initializes the configured MySQL database and all V3 tables safely."""
     db_name = validate_db_identifier(Config.MYSQL_DATABASE)
 
     print("=" * 60)
-    print("YatraSetu: Safe Database Initialization")
+    print("YatraSetu V3: Safe Database Initialization")
     print(f"Target Server: {Config.MYSQL_HOST}:{Config.MYSQL_PORT}")
     print(f"Database:      {db_name}")
     print(f"User:          {Config.MYSQL_USER}")
@@ -153,30 +213,24 @@ def init_database():
         for stmt in statements:
             cursor.execute(stmt)
 
+        ensure_trip_owner_column(cursor, db_name)
         ensure_check_constraints(cursor, db_name)
         conn.commit()
 
         cursor.execute("SHOW TABLES;")
         tables = [row[0] for row in cursor.fetchall()]
-        expected_tables = {
-            'destination_core',
-            'destination_details',
-            'budget_estimates',
-            'trip_plans',
-            'trip_plan_destinations'
-        }
 
         print("\nExisting Tables in database:")
         for t in tables:
-            marker = "[OK]" if t in expected_tables else "[?]"
+            marker = "[OK]" if t in EXPECTED_TABLES else "[?]"
             print(f"  {marker} {t}")
 
-        missing = expected_tables - set(tables)
+        missing = EXPECTED_TABLES - set(tables)
         if missing:
             print(f"[WARN] Missing tables: {missing}")
             return False
 
-        print("\n[OK] All 5 required YatraSetu tables verified successfully!")
+        print(f"\n[OK] All {len(EXPECTED_TABLES)} required YatraSetu V3 tables verified successfully!")
         return True
 
     except mysql.connector.Error as err:

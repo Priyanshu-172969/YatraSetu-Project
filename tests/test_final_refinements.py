@@ -20,10 +20,20 @@ class TestFinalRefinements(unittest.TestCase):
         app.config['WTF_CSRF_ENABLED'] = False
         self.client = app.test_client()
 
+    def _login_owner(self):
+        with self.client.session_transaction() as sess:
+            sess['user_id'] = 1
+            sess['user_session_version'] = 1
+
+    def _mock_user(self):
+        return {'user_id': 1, 'display_name': 'Owner', 'email': 'owner@example.com', 'email_verified': 1, 'is_active': 1, 'session_version': 1, 'has_password': 1, 'avatar_url': None}
+
     def test_trip_detail_renders_live_saved_and_edit_controls(self):
         """Verifies trip detail renders instant-save indicator, edit stop triggers, and edit modal."""
+        self._login_owner()
         mock_trip = {
             'trip_id': 101,
+            'user_id': 1,
             'trip_name': 'Golden Triangle Tour',
             'starting_city': 'New Delhi',
             'planned_duration_days': 5,
@@ -44,7 +54,7 @@ class TestFinalRefinements(unittest.TestCase):
                 'category': 'Heritage'
             }
         ]
-        with patch('app.fetch_one', return_value=mock_trip):
+        with patch('app.fetch_one', side_effect=lambda q, p=None: self._mock_user() if 'FROM users' in q else mock_trip):
             with patch('app.fetch_all', side_effect=[mock_stops, [{'destination_id': 1, 'place_name': 'Taj Mahal', 'state_ut': 'UP'}]]):
                 res = self.client.get('/trips/101')
                 self.assertEqual(res.status_code, 200)
@@ -62,15 +72,17 @@ class TestFinalRefinements(unittest.TestCase):
 
     def test_empty_itinerary_renders_add_first_stop_button(self):
         """Verifies empty itinerary panel renders the designated Add First Stop control."""
+        self._login_owner()
         mock_trip = {
             'trip_id': 102,
+            'user_id': 1,
             'trip_name': 'Empty Expedition',
             'starting_city': 'Bengaluru',
             'planned_duration_days': 3,
             'notes': '',
             'created_at': None
         }
-        with patch('app.fetch_one', return_value=mock_trip):
+        with patch('app.fetch_one', side_effect=lambda q, p=None: self._mock_user() if 'FROM users' in q else mock_trip):
             with patch('app.fetch_all', side_effect=[[], [{'destination_id': 1, 'place_name': 'Taj Mahal', 'state_ut': 'UP'}]]):
                 res = self.client.get('/trips/102')
                 self.assertEqual(res.status_code, 200)
@@ -83,10 +95,11 @@ class TestFinalRefinements(unittest.TestCase):
 
     def test_trip_update_stop_route_validates_and_executes(self):
         """Verifies /trips/<trip_id>/stops/<stop_id>/update validates input and executes SQL update."""
+        self._login_owner()
         mock_trip = {'trip_id': 101}
         mock_stop = {'stop_id': 1, 'visit_order': 1}
 
-        with patch('app.fetch_one', side_effect=[mock_trip, mock_stop]):
+        with patch('app.fetch_one', side_effect=[self._mock_user(), mock_trip, mock_stop]):
             with patch('app.execute_query') as mock_exec:
                 res = self.client.post('/trips/101/stops/1/update', data={
                     'planned_days': '3',
@@ -106,10 +119,11 @@ class TestFinalRefinements(unittest.TestCase):
 
     def test_trip_update_stop_rejects_invalid_days(self):
         """Verifies /trips/<trip_id>/stops/<stop_id>/update rejects zero or negative days."""
+        self._login_owner()
         mock_trip = {'trip_id': 101}
         mock_stop = {'stop_id': 1, 'visit_order': 1}
 
-        with patch('app.fetch_one', side_effect=[mock_trip, mock_stop]):
+        with patch('app.fetch_one', side_effect=[self._mock_user(), mock_trip, mock_stop]):
             with patch('app.execute_query') as mock_exec:
                 res = self.client.post('/trips/101/stops/1/update', data={
                     'planned_days': '0',

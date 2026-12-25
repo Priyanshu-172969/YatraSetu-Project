@@ -46,55 +46,80 @@ class TestBackendFixes(unittest.TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn(b"CSRF", response.data)
 
+    def _sign_in_owner(self):
+        with self.client.session_transaction() as sess:
+            sess['user_id'] = 1
+            sess['user_session_version'] = 1
+
+    def _mock_user(self):
+        return {'user_id': 1, 'display_name': 'Owner', 'email': 'owner@example.com', 'email_verified': 1, 'is_active': 1, 'session_version': 1, 'has_password': 1, 'avatar_url': None}
+
     def test_csrf_protection_accepts_valid_token(self):
-        """Verifies that POST with a valid session CSRF token is accepted."""
+        """Verifies that POST with a valid session CSRF token is accepted for authenticated user."""
         app.config['WTF_CSRF_ENABLED'] = True
         with self.client.session_transaction() as sess:
             sess['_csrf_token'] = 'valid-csrf-token-1234567890abcdef'
+            sess['user_id'] = 1
+            sess['user_session_version'] = 1
 
-        with patch('app.execute_query', return_value=10):
-            response = self.client.post('/trips/create', data={
-                'csrf_token': 'valid-csrf-token-1234567890abcdef',
-                'trip_name': 'Goa Monsoon Tour',
-                'starting_city': 'Bengaluru',
-                'planned_duration_days': '5'
-            }, follow_redirects=False)
-            self.assertEqual(response.status_code, 302)
+        with patch('app.fetch_one', return_value=self._mock_user()):
+            with patch('app.execute_query', return_value=10):
+                response = self.client.post('/trips/create', data={
+                    'csrf_token': 'valid-csrf-token-1234567890abcdef',
+                    'trip_name': 'Goa Monsoon Tour',
+                    'starting_city': 'Bengaluru',
+                    'planned_duration_days': '5'
+                }, follow_redirects=False)
+                self.assertEqual(response.status_code, 302)
 
     def test_trip_duration_range_validation(self):
         """Verifies server-side validation for trip duration (1-90 days)."""
         app.config['WTF_CSRF_ENABLED'] = False
-        # Too long: 100 days
-        res_high = self.client.post('/trips/create', data={
-            'trip_name': 'World Tour',
-            'starting_city': 'New Delhi',
-            'planned_duration_days': '100'
-        }, follow_redirects=True)
-        self.assertIn(b"Planned trip duration must be between 1 and 90 days", res_high.data)
+        self._sign_in_owner()
+        with patch('app.fetch_one', return_value=self._mock_user()):
+            with patch('app.fetch_all', return_value=[]):
+                # Too long: 100 days
+                res_high = self.client.post('/trips/create', data={
+                    'trip_name': 'World Tour',
+                    'starting_city': 'New Delhi',
+                    'planned_duration_days': '100'
+                }, follow_redirects=True)
+                self.assertIn(b"Planned trip duration must be between 1 and 90 days", res_high.data)
 
-        # Invalid non-numeric
-        res_alpha = self.client.post('/trips/create', data={
-            'trip_name': 'World Tour',
-            'starting_city': 'New Delhi',
-            'planned_duration_days': 'invalid'
-        }, follow_redirects=True)
-        self.assertIn(b"Planned duration must be a valid number of days", res_alpha.data)
+                # Invalid non-numeric
+                res_alpha = self.client.post('/trips/create', data={
+                    'trip_name': 'World Tour',
+                    'starting_city': 'New Delhi',
+                    'planned_duration_days': 'invalid'
+                }, follow_redirects=True)
+                self.assertIn(b"Planned duration must be a valid number of days", res_alpha.data)
 
     def test_trip_move_direction_validation(self):
         """Verifies invalid direction value in trip_move_stop is rejected."""
         app.config['WTF_CSRF_ENABLED'] = False
-        response = self.client.post('/trips/1/stops/1/move/sideways', follow_redirects=True)
-        self.assertIn(b"Invalid stop movement direction", response.data)
+        self._sign_in_owner()
+        with patch('app.fetch_one', side_effect=lambda q, p=None: self._mock_user() if 'FROM users' in q else {'trip_id': 1, 'user_id': 1}):
+            with patch('app.fetch_all', return_value=[]):
+                response = self.client.post('/trips/1/stops/1/move/sideways', follow_redirects=True)
+                self.assertIn(b"Invalid stop movement direction", response.data)
 
     def test_stop_duration_range_validation(self):
         """Verifies stop duration (1-30 days) is validated on server."""
         app.config['WTF_CSRF_ENABLED'] = False
-        with patch('app.fetch_one', side_effect=lambda q, p=None: {'trip_id': 1} if 'trip_plans' in q else {'destination_id': 1}):
-            response = self.client.post('/trips/1/stops/add', data={
-                'destination_id': '1',
-                'planned_days': '45'
-            }, follow_redirects=True)
-            self.assertIn(b"Stop duration must be between 1 and 30 days", response.data)
+        self._sign_in_owner()
+        def _fo(q, p=None):
+            if 'FROM users' in q:
+                return self._mock_user()
+            if 'trip_plans' in q:
+                return {'trip_id': 1, 'user_id': 1, 'trip_name': 'Test', 'starting_city': 'New Delhi', 'planned_duration_days': 5, 'notes': '', 'created_at': None}
+            return {'destination_id': 1}
+        with patch('app.fetch_one', side_effect=_fo):
+            with patch('app.fetch_all', return_value=[]):
+                response = self.client.post('/trips/1/stops/add', data={
+                    'destination_id': '1',
+                    'planned_days': '45'
+                }, follow_redirects=True)
+                self.assertIn(b"Stop duration must be between 1 and 30 days", response.data)
 
     def test_destination_create_required_fields_validation(self):
         """Verifies missing required fields in destination_create returns error with entered fields for authenticated admin."""

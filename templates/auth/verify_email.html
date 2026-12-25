@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Verify Your Email — YatraSetu{% endblock %}
+
+{% block content %}
+<section class="auth-shell" aria-labelledby="verifyHeading">
+    <div class="auth-card">
+        <div class="auth-brand-panel">
+            <span class="eyebrow-pill eyebrow-pill--light">Account Activation</span>
+            <h1 id="verifyHeading" class="auth-title font-display">Verify Your Email Address</h1>
+            <p class="auth-subtitle">
+                Confirm ownership of your email address using the single-use verification link sent during registration.
+            </p>
+        </div>
+
+        {% if not email_configured %}
+            <div class="alert alert-warning auth-alert-inset" role="alert">
+                <div>
+                    <strong>Email delivery not configured:</strong> <code>SMTP_HOST</code> and <code>SMTP_FROM_EMAIL</code> are not set in the server environment, so no verification emails can be dispatched yet.
+                </div>
+            </div>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('auth.resend_verification') }}" class="auth-form stack needs-validation" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-group">
+                <label class="form-label" for="resend_email">Resend Verification Email</label>
+                <input type="email"
+                       id="resend_email"
+                       name="email"
+                       class="form-control"
+                       required
+                       autocomplete="email"
+                       value="{{ prefill_email or '' }}"
+                       placeholder="name@example.com">
+                <span class="form-hint">For privacy, we display the same confirmation regardless of whether the address exists.</span>
+            </div>
+            <button type="submit" class="btn btn-primary btn-pill w-full">Send New Verification Link</button>
+        </form>
+
+        <div class="auth-footer">
+            <a href="{{ url_for('auth.login') }}" class="auth-back-link">&larr; Return to Sign In</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

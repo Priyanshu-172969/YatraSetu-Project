@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}My Dashboard — YatraSetu{% endblock %}
+
+{% block content %}
+<div class="account-shell">
+    {% include "account/_nav.html" %}
+
+    <div class="stack">
+        <section class="admin-header-banner">
+            <div>
+                <span class="eyebrow-pill eyebrow-pill--light">Personal Travel Dashboard</span>
+                <h1 class="auth-title font-display">Welcome, {{ account_user.display_name }}</h1>
+                <p class="auth-subtitle">
+                    Your private itineraries, saved destinations, and connected sign-in methods — derived live from your account.
+                </p>
+            </div>
+            <div class="cluster">
+                <a href="{{ url_for('trip_list') }}#createTripSection" class="btn btn-primary btn-pill">+ Create Itinerary</a>
+                <a href="{{ url_for('destination_list') }}" class="btn btn-outline-light btn-pill">Explore Places</a>
+            </div>
+        </section>
+
+        <section class="stats-grid" aria-label="Your travel statistics">
+            <div class="stat-card stat-card--accent">
+                <span class="stat-label">My Itineraries</span>
+                <span class="stat-value tabular-nums">{{ stats.total_trips }}</span>
+                <span class="stat-desc">Private trips saved in your account</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Scheduled Stops</span>
+                <span class="stat-value tabular-nums">{{ stats.total_stops }}</span>
+                <span class="stat-desc">Destinations sequenced across your plans</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Saved Places</span>
+                <span class="stat-value tabular-nums">{{ stats.saved_count }}</span>
+                <span class="stat-desc">Bookmarked for future planning</span>
+            </div>
+            <div class="stat-card stat-card--accent">
+                <span class="stat-label">Planned Days</span>
+                <span class="stat-value tabular-nums">{{ stats.planned_days_total }}</span>
+                <span class="stat-desc">Combined target duration of saved plans</span>
+            </div>
+        </section>
+
+        <section class="detail-section" aria-labelledby="recentTripsHeading">
+            <div class="card-header-bar mb-3">
+                <h2 id="recentTripsHeading" class="section-heading mb-1">Recently Updated Itineraries</h2>
+                <a href="{{ url_for('account.my_trips') }}" class="btn btn-secondary btn-pill btn-sm">View All Trips &rarr;</a>
+            </div>
+
+            {% if recent_trips %}
+                <div class="card-grid">
+                    {% for trip in recent_trips %}
+                        <article class="card">
+                            <div class="card-header-bar">
+                                <span class="badge badge-beach">Origin: {{ trip.starting_city }}</span>
+                                <span class="badge badge-default tabular-nums">{{ trip.total_stops }} stop{% if trip.total_stops != 1 %}s{% endif %}</span>
+                            </div>
+                            <h3 class="mb-1"><a href="{{ url_for('trip_detail', trip_id=trip.trip_id) }}" class="card-title">{{ trip.trip_name }}</a></h3>
+                            <p class="form-hint tabular-nums">
+                                Target: {{ trip.planned_duration_days }} days &bull; Allocated: {{ trip.total_allocated_days }} days
+                                {% if trip.updated_at %}&bull; Updated {{ trip.updated_at.strftime('%d %b %Y') }}{% endif %}
+                            </p>
+                            <div class="card-footer-actions">
+                                <a href="{{ url_for('trip_detail', trip_id=trip.trip_id) }}" class="btn btn-primary btn-pill btn-sm">Open Plan</a>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <h3 class="empty-state-title">No Itineraries Yet</h3>
+                    <p class="empty-state-copy">Start your first private Indian itinerary or explore destinations to shortlist favourites.</p>
+                    <div class="cluster cluster-center">
+                        <a href="{{ url_for('trip_list') }}#createTripSection" class="btn btn-primary btn-pill">Create First Itinerary</a>
+                        <a href="{{ url_for('budget_compare') }}" class="btn btn-secondary btn-pill">Compare Budgets</a>
+                    </div>
+                </div>
+            {% endif %}
+        </section>
+
+        <section class="detail-section" aria-labelledby="savedPreviewHeading">
+            <div class="card-header-bar mb-3">
+                <h2 id="savedPreviewHeading" class="section-heading mb-1">Saved Destinations</h2>
+                <a href="{{ url_for('account.saved_places') }}" class="btn btn-secondary btn-pill btn-sm">View All Saved &rarr;</a>
+            </div>
+            {% if saved_preview %}
+                <div class="card-grid">
+                    {% for item in saved_preview %}
+                        <article class="card">
+                            <div class="card-header-bar">
+                                <span class="badge {{ item.category | category_badge }}">{{ item.category }}</span>
+                                <span class="card-state-label">{{ item.state_ut }}</span>
+                            </div>
+                            <h3><a href="{{ url_for('destination_detail', destination_id=item.destination_id) }}" class="card-title">{{ item.place_name }}</a></h3>
+                            <p class="form-hint">{{ item.locality_city }}, {{ item.state_ut }}</p>
+                            <div class="card-footer-actions">
+                                <a href="{{ url_for('destination_detail', destination_id=item.destination_id) }}" class="btn btn-secondary btn-pill btn-sm">View Guide</a>
+                                <a href="{{ url_for('budget_compare', destination_id=item.destination_id) }}" class="btn btn-primary btn-pill btn-sm">Budgets</a>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="page-subtitle">You have not saved any destinations yet. Tap the heart icon on any destination card to bookmark it here.</p>
+            {% endif %}
+        </section>
+
+        <section class="detail-section">
+            <h2 class="section-heading">Connected Sign-In &amp; Quick Actions</h2>
+            <div class="cluster">
+                {% if account_user.has_password %}<span class="status-chip status-chip--ok">&#10003; Email &amp; Password</span>{% endif %}
+                {% if 'google' in linked_providers %}<span class="status-chip status-chip--ok">&#10003; Google Connected</span>{% endif %}
+                {% if 'github' in linked_providers %}<span class="status-chip status-chip--ok">&#10003; GitHub Connected</span>{% endif %}
+                <a href="{{ url_for('account.profile') }}" class="btn btn-secondary btn-pill btn-sm">Manage Providers</a>
+                <a href="{{ url_for('budget_compare') }}" class="btn btn-secondary btn-pill btn-sm">Compare Budgets</a>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

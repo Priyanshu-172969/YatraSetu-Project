@@ -70,7 +70,7 @@
                 <div class="budget-bar-row">
                     <strong>{{ est.starting_city }}</strong>
                     <div class="budget-bar-track" aria-hidden="true">
-                        <div class="budget-bar-fill" style="width: {{ pct }}%;"></div>
+                        <div class="budget-bar-fill" data-bar-width="{{ pct }}"></div>
                     </div>
                     <strong class="tabular-nums">
                         &#8377;{{ "{:,.2f}".format(est.estimated_total_budget_inr) }}

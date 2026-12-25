@@ -3,13 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}YatraSetu: Indian Destination Explorer & Trip Planner{% endblock %}</title>
+    <title>{% block title %}YatraSetu: Indian Destination Explorer &amp; Trip Planner{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}Explore 50 curated Indian destinations across 28 States and UTs, compare 8-component indicative budgets from New Delhi, Kolkata, and Bengaluru, and build private multi-stop itineraries.{% endblock %}">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="canonical" href="{% block canonical %}{{ canonical_url }}{% endblock %}">
+    <!-- Open Graph & Social Card Metadata (SSR rendered for crawlers) -->
+    <meta property="og:site_name" content="YatraSetu">
+    <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+    <meta property="og:title" content="{% block og_title %}YatraSetu — Explore India. Plan Better. Travel Further.{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}Discover 50 verified Indian destinations with official references, 3-city indicative budget comparisons, and private multi-stop trip planning.{% endblock %}">
+    <meta property="og:url" content="{{ canonical_url }}">
+    <meta property="og:image" content="{% block og_image %}{{ og_image_url }}{% endblock %}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{% block twitter_title %}{{ self.og_title() }}{% endblock %}">
+    <meta name="twitter:description" content="{% block twitter_description %}{{ self.og_description() }}{% endblock %}">
+    <meta name="twitter:image" content="{% block twitter_image %}{{ self.og_image() }}{% endblock %}">
+    {% block structured_data %}{% endblock %}
     <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='images/favicon.ico') }}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='images/favicon.png') }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='images/apple-touch-icon.png') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/v3.css') }}">
 </head>
-<body>
+<body{% block body_attrs %}{% endblock %}>
     <a href="#main-content" class="skip-link">Skip to main content</a>
 
     <header class="navbar">
@@ -42,7 +58,7 @@
                     </li>
                     <li>
                         <a href="{{ url_for('destination_list') }}"
-                           class="{% if request.endpoint in ('destination_list', 'destination_detail') %}active{% endif %}"
+                           class="{% if request.endpoint in ('destination_list', 'destination_detail', 'public.collections_index', 'public.collection_detail') %}active{% endif %}"
                            {% if request.endpoint in ('destination_list', 'destination_detail') %}aria-current="page"{% endif %}>Explore</a>
                     </li>
                     <li>
@@ -50,36 +66,83 @@
                            class="{% if request.endpoint == 'budget_compare' %}active{% endif %}"
                            {% if request.endpoint == 'budget_compare' %}aria-current="page"{% endif %}>Budgets</a>
                     </li>
-                    <li>
-                        <a href="{{ url_for('trip_list') }}"
-                           class="{% if request.endpoint and request.endpoint.startswith('trip_') %}active{% endif %}"
-                           {% if request.endpoint and request.endpoint.startswith('trip_') %}aria-current="page"{% endif %}>Trip Planner</a>
-                    </li>
+
+                    {% if is_authenticated %}
+                        <li>
+                            <a href="{{ url_for('account.my_trips') }}"
+                               class="{% if request.endpoint in ('account.my_trips', 'trip_detail', 'trip_edit') %}active{% endif %}"
+                               {% if request.endpoint == 'account.my_trips' %}aria-current="page"{% endif %}>My Trips</a>
+                        </li>
+                        <li>
+                            <a href="{{ url_for('trip_list') }}#createTripSection"
+                               class="{% if request.endpoint == 'trip_list' %}active{% endif %}">Create Trip</a>
+                        </li>
+                        <li class="nav-auth-divider" aria-hidden="true"></li>
+                        <li class="account-menu">
+                            <button type="button"
+                                    id="accountMenuBtn"
+                                    class="account-menu-trigger"
+                                    aria-expanded="false"
+                                    aria-haspopup="true"
+                                    aria-controls="accountDropdownPanel">
+                                <span class="avatar-circle" aria-hidden="true">
+                                    {% if current_user.avatar_url %}
+                                        <img src="{{ current_user.avatar_url }}" alt="">
+                                    {% else %}
+                                        {{ (current_user.display_name or 'T')[0] | upper }}
+                                    {% endif %}
+                                </span>
+                                <span>{{ (current_user.display_name or 'Account').split()[0] }}</span>
+                                <span aria-hidden="true">&#9662;</span>
+                            </button>
+                            <div id="accountDropdownPanel" class="account-dropdown" hidden>
+                                <div class="account-dropdown-header">
+                                    <span class="account-dropdown-name">{{ current_user.display_name }}</span>
+                                    <span class="account-dropdown-email">{{ current_user.email }}</span>
+                                </div>
+                                <a href="{{ url_for('account.dashboard') }}">Dashboard</a>
+                                <a href="{{ url_for('account.my_trips') }}">My Trips</a>
+                                <a href="{{ url_for('account.saved_places') }}">Saved Places</a>
+                                <a href="{{ url_for('account.profile') }}">Profile Settings</a>
+                                <a href="{{ url_for('account.security') }}">Security</a>
+                                <form method="POST" action="{{ url_for('auth.logout') }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="dropdown-item-btn dropdown-item-danger">Logout</button>
+                                </form>
+                            </div>
+                        </li>
+                    {% else %}
+                        <li>
+                            <a href="{{ url_for('trip_list') }}"
+                               class="{% if request.endpoint and request.endpoint.startswith('trip_') %}active{% endif %}"
+                               {% if request.endpoint == 'trip_list' %}aria-current="page"{% endif %}>Trip Planner</a>
+                        </li>
+                        <li class="nav-auth-divider" aria-hidden="true"></li>
+                        <li>
+                            <a href="{{ url_for('auth.login') }}"
+                               class="nav-login-link {% if request.endpoint == 'auth.login' %}active{% endif %}"
+                               {% if request.endpoint == 'auth.login' %}aria-current="page"{% endif %}>Login</a>
+                        </li>
+                        <li>
+                            <a href="{{ url_for('auth.register') }}"
+                               class="nav-signup-btn {% if request.endpoint == 'auth.register' %}active{% endif %}"
+                               {% if request.endpoint == 'auth.register' %}aria-current="page"{% endif %}>Sign Up</a>
+                        </li>
+                    {% endif %}
 
                     {% if is_admin %}
                         <li>
                             <a href="{{ url_for('manage_destinations') }}"
-                               class="nav-cta {% if request.endpoint in ('manage_destinations', 'destination_create', 'destination_edit') %}active{% endif %}"
-                               {% if request.endpoint in ('manage_destinations', 'destination_create', 'destination_edit') %}aria-current="page"{% endif %}>
-                                Manage
+                               class="nav-admin-badge-link {% if request.endpoint in ('manage_destinations', 'destination_create', 'destination_edit', 'manage_legacy_trips') %}active{% endif %}"
+                               {% if request.endpoint == 'manage_destinations' %}aria-current="page"{% endif %}>
+                                Admin Workspace
                             </a>
                         </li>
-                        <li class="nav-admin-group">
-                            <span class="nav-admin-pill" title="Signed in administrator">
-                                Admin{% if admin_username %}: {{ admin_username }}{% endif %}
-                            </span>
+                        <li>
                             <form method="POST" action="{{ url_for('admin_logout') }}" class="inline-form">
                                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                <button type="submit" class="nav-logout-btn">Logout</button>
+                                <button type="submit" class="nav-logout-btn">Admin Logout</button>
                             </form>
-                        </li>
-                    {% else %}
-                        <li>
-                            <a href="{{ url_for('admin_login') }}"
-                               class="nav-manage-link {% if request.endpoint == 'admin_login' %}active{% endif %}"
-                               {% if request.endpoint == 'admin_login' %}aria-current="page"{% endif %}>
-                                Manage
-                            </a>
                         </li>
                     {% endif %}
                 </ul>
@@ -92,7 +155,7 @@
             {% if messages %}
                 <div class="flash-container" role="status" aria-live="polite">
                     {% for category, message in messages %}
-                        <div class="alert alert-{{ category if category != 'error' else 'danger' }}">
+                        <div class="alert alert-{{ 'danger' if category == 'error' else category }}">
                             <span>{{ message }}</span>
                             <button type="button" class="alert-close" aria-label="Dismiss notification">&times;</button>
                         </div>
@@ -133,18 +196,21 @@
                 <div class="footer-copy">
                     <strong class="footer-title"><span class="brand-yatra">Yatra</span><span class="brand-setu">Setu</span>: An Indian Destination Explorer and Trip Planner</strong>
                     <span class="footer-tagline">Explore • Plan • Experience</span>
-                    <span class="footer-subtext">Indian Heritage Travel Atlas &bull; College DBMS Academic Project (MySQL &amp; Python Flask)</span>
+                    <span class="footer-subtext">Explore India. Plan Better. Travel Further. &bull; Official references &amp; indicative budgets</span>
                 </div>
             </div>
             <ul class="footer-links">
                 <li><a href="{{ url_for('destination_list') }}">Explore</a></li>
+                <li><a href="{{ url_for('public.collections_index') }}">Collections</a></li>
                 <li><a href="{{ url_for('budget_compare') }}">Budgets</a></li>
                 <li><a href="{{ url_for('trip_list') }}">Trip Planner</a></li>
-                <li><a href="{% if is_admin %}{{ url_for('manage_destinations') }}{% else %}{{ url_for('admin_login') }}{% endif %}">Manage</a></li>
+                <li><a href="{{ url_for('public.privacy_policy') }}">Privacy</a></li>
+                <li><a href="{{ url_for('public.terms_of_service') }}">Terms</a></li>
             </ul>
         </div>
     </footer>
 
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/v3.js') }}"></script>
 </body>
 </html>

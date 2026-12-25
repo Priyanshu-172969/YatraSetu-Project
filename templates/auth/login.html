@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In — YatraSetu{% endblock %}
+{% block meta_description %}Sign in to YatraSetu with Google, GitHub, or Email & Password to manage your private Indian travel itineraries and saved destinations.{% endblock %}
+
+{% block content %}
+<section class="auth-split-shell" aria-labelledby="loginHeading">
+    <aside class="auth-split-aside">
+        <div>
+            <img src="{{ url_for('static', filename='images/logo-emblem-badge.png') }}"
+                 alt="YatraSetu Heritage Emblem"
+                 width="62" height="62" decoding="async" class="auth-emblem-block">
+            <span class="eyebrow-pill eyebrow-pill--light">Personal Travel Workspace</span>
+            <h2 class="font-display mt-2 auth-aside-title">
+                Explore India. Plan Better. Travel Further.
+            </h2>
+            <ul class="auth-aside-list">
+                <li><span class="auth-aside-check" aria-hidden="true">&#10003;</span><span>Build private multi-stop itineraries tied exclusively to your account.</span></li>
+                <li><span class="auth-aside-check" aria-hidden="true">&#10003;</span><span>Save favourite destinations across 28 States &amp; Union Territories.</span></li>
+                <li><span class="auth-aside-check" aria-hidden="true">&#10003;</span><span>Compare 8-component indicative budgets from New Delhi, Kolkata &amp; Bengaluru.</span></li>
+                <li><span class="auth-aside-check" aria-hidden="true">&#10003;</span><span>Connect Google or GitHub securely from your account settings.</span></li>
+            </ul>
+        </div>
+        <p class="auth-aside-note">
+            Protected by Werkzeug password hashing, CSRF tokens, and server-side ownership checks.
+        </p>
+    </aside>
+
+    <div class="auth-split-main">
+        <div>
+            <span class="micro-label">Welcome Back</span>
+            <h1 id="loginHeading" class="page-title mt-1">Sign in to YatraSetu</h1>
+            <p class="page-subtitle">Continue with an official provider or use your email and password.</p>
+        </div>
+
+        <div class="oauth-btn-stack" aria-label="Single sign-on options">
+            {% if google_configured %}
+                <a href="{{ url_for('auth.google_login', next=next_url) if next_url else url_for('auth.google_login') }}" class="btn-oauth">
+                    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
+                    Continue with Google
+                </a>
+            {% else %}
+                <span class="btn-oauth is-disabled" aria-disabled="true" title="Google OAuth credentials are not configured on this server">
+                    Continue with Google (Setup Required)
+                </span>
+            {% endif %}
+
+            {% if github_configured %}
+                <a href="{{ url_for('auth.github_login', next=next_url) if next_url else url_for('auth.github_login') }}" class="btn-oauth">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.35.78 1.05.78 2.12 0 1.53-.01 2.77-.01 3.15 0 .31.21.66.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+                    Continue with GitHub
+                </a>
+            {% else %}
+                <span class="btn-oauth is-disabled" aria-disabled="true" title="GitHub OAuth credentials are not configured on this server">
+                    Continue with GitHub (Setup Required)
+                </span>
+            {% endif %}
+        </div>
+
+        {% if not google_configured or not github_configured %}
+            <p class="form-hint">
+                OAuth buttons activate automatically once server credentials are configured in <code>.env</code>. See README setup instructions.
+            </p>
+        {% endif %}
+
+        <div class="oauth-divider">or sign in with email</div>
+
+        <form method="POST" action="{{ url_for('auth.login') }}" class="stack needs-validation" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {% if next_url %}
+                <input type="hidden" name="next" value="{{ next_url }}">
+            {% endif %}
+
+            <div class="form-group">
+                <label class="form-label" for="login_email">Email Address</label>
+                <input type="email"
+                       id="login_email"
+                       name="email"
+                       class="form-control"
+                       value="{{ submitted_email or '' }}"
+                       required
+                       autocomplete="email"
+                       placeholder="name@example.com">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="login_password">Password</label>
+                <div class="password-input-wrap">
+                    <input type="password"
+                           id="login_password"
+                           name="password"
+                           class="form-control password-field"
+                           required
+                           autocomplete="current-password"
+                           placeholder="Enter your password">
+                    <button type="button"
+                            class="password-toggle-btn"
+                            data-pw-toggle="true"
+                            aria-label="Show password"
+                            aria-pressed="false"
+                            aria-controls="login_password">
+                        <svg class="icon-eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        <svg class="icon-eye-closed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" hidden><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="auth-helper-links">
+                <a href="{{ url_for('auth.forgot_password') }}">Forgot your password?</a>
+                <a href="{{ url_for('auth.verify_email_notice') }}">Need a verification link?</a>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-pill w-full">Sign In</button>
+        </form>
+
+        <p class="form-hint">
+            New to YatraSetu? <a href="{{ url_for('auth.register', next=next_url) if next_url else url_for('auth.register') }}"><strong>Create a free account</strong></a>
+        </p>
+    </div>
+</section>
+{% endblock %}

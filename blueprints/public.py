@@ -1,0 +1,420 @@
+"""
+blueprints/public.py - Public Discovery, Destinations, Collections, Budgets, Legal & SEO
+Registers core public endpoints without prefix so existing url_for() contracts remain intact.
+"""
+
+import math
+from datetime import datetime, timezone
+from flask import Blueprint, Response, abort, current_app, render_template, request, url_for
+from db import DatabaseConnectionError
+from services.auth_helpers import get_current_user
+from services.catalog_service import CURATED_COLLECTIONS, FAQS, REGION_MAP, get_collection_by_slug
+from services.db_proxy import check_db_connection, fetch_all, fetch_one
+
+
+public_bp = Blueprint('public', __name__)
+
+
+def _get_saved_destination_ids(user):
+    if not user:
+        return set()
+    try:
+        rows = fetch_all(
+            "SELECT destination_id FROM saved_destinations WHERE user_id = %s",
+            (user['user_id'],)
+        )
+        return {int(r['destination_id']) for r in rows if isinstance(r, dict) and 'destination_id' in r}
+    except Exception:
+        return set()
+
+
+def _compute_region_counts(states_counts):
+    counts_by_state = {r['state_ut']: int(r['c']) for r in states_counts if isinstance(r, dict) and 'state_ut' in r and 'c' in r}
+    regions = []
+    for name, meta in REGION_MAP.items():
+        total = sum(counts_by_state.get(st, 0) for st in meta['states'])
+        regions.append({
+            'name': name,
+            'slug': meta['slug'],
+            'summary': meta['summary'],
+            'state_count': len([st for st in meta['states'] if counts_by_state.get(st, 0) > 0]),
+            'dest_count': total,
+        })
+    return regions
+
+
+def _safe_db_msg(err):
+    if current_app.config.get('DEBUG') or current_app.config.get('TESTING'):
+        return str(err)
+    return "Unable to reach the database service right now. Please try again in a moment."
+
+
+def home():
+    try:
+        connected, msg = check_db_connection()
+        if not connected:
+            raise DatabaseConnectionError(msg)
+
+        stats = {
+            'total_destinations': fetch_one("SELECT COUNT(*) AS c FROM destination_core")['c'],
+            'total_states': fetch_one("SELECT COUNT(DISTINCT state_ut) AS c FROM destination_core")['c'],
+            'total_categories': fetch_one("SELECT COUNT(DISTINCT category) AS c FROM destination_core")['c'],
+            'total_budgets': fetch_one("SELECT COUNT(*) AS c FROM budget_estimates")['c'],
+        }
+
+        highlights = fetch_all("""
+            SELECT c.destination_id, c.place_name, c.locality_city, c.state_ut, c.category,
+                   d.description
+            FROM destination_core c
+            LEFT JOIN destination_details d ON c.destination_id = d.destination_id
+            ORDER BY c.destination_id ASC
+            LIMIT 6
+        """)
+
+        discoveries = fetch_all("""
+            SELECT c.destination_id, c.place_name, c.locality_city, c.state_ut, c.category,
+                   d.best_time_to_visit, d.description
+            FROM destination_core c
+            LEFT JOIN destination_details d ON c.destination_id = d.destination_id
+            ORDER BY c.destination_id DESC
+            LIMIT 3
+        """)
+
+        state_counts = fetch_all("""
+            SELECT state_ut, COUNT(*) AS c
+            FROM destination_core
+            GROUP BY state_ut
+            ORDER BY state_ut ASC
+        """)
+        regions = _compute_region_counts(state_counts)
+
+        # Build collection previews with real DB destinations where available
+        preview_rows = fetch_all("""
+            SELECT destination_id, place_name, state_ut, category
+            FROM destination_core
+            ORDER BY destination_id ASC
+        """)
+        by_id = {int(r['destination_id']): r for r in preview_rows if isinstance(r, dict) and 'destination_id' in r}
+        collections = []
+        for col in CURATED_COLLECTIONS:
+            matched = [by_id[did] for did in col['destination_ids'] if did in by_id]
+            lead_id = matched[0]['destination_id'] if matched else (col['destination_ids'][0] if col['destination_ids'] else None)
+            collections.append({
+                **col,
+                'count': len(matched) if matched else len(col['destination_ids']),
+                'lead_destination_id': lead_id,
+                'sample_names': [m['place_name'] for m in matched[:3]],
+            })
+
+        user = get_current_user()
+        saved_ids = _get_saved_destination_ids(user)
+
+        return render_template(
+            'index.html',
+            stats=stats,
+            highlights=highlights,
+            discoveries=discoveries,
+            regions=regions,
+            collections=collections,
+            faqs=FAQS,
+            saved_ids=saved_ids,
+        )
+    except DatabaseConnectionError as e:
+        return render_template('errors/db_unavailable.html', db_message=_safe_db_msg(e)), 503
+
+
+def destination_list():
+    try:
+        search_query = request.args.get('q', '').strip()[:120]
+        selected_state = request.args.get('state', '').strip()[:100]
+        selected_category = request.args.get('category', '').strip()[:100]
+        selected_region = request.args.get('region', '').strip().lower()[:40]
+
+        region_states = None
+        selected_region_name = ''
+        if selected_region:
+            for r_name, meta in REGION_MAP.items():
+                if meta['slug'] == selected_region:
+                    region_states = list(meta['states'])
+                    selected_region_name = r_name
+                    break
+            if not region_states:
+                selected_region = ''
+
+        try:
+            page = int(request.args.get('page', 1))
+            if page < 1:
+                page = 1
+        except (ValueError, TypeError):
+            page = 1
+        per_page = 9
+
+        states = [row['state_ut'] for row in fetch_all(
+            "SELECT DISTINCT state_ut FROM destination_core ORDER BY state_ut ASC"
+        ) if isinstance(row, dict) and 'state_ut' in row]
+        categories = [row['category'] for row in fetch_all(
+            "SELECT DISTINCT category FROM destination_core ORDER BY category ASC"
+        ) if isinstance(row, dict) and 'category' in row]
+
+        where_clauses = []
+        params = []
+
+        if search_query:
+            where_clauses.append("(c.place_name LIKE %s OR c.locality_city LIKE %s OR c.state_ut LIKE %s)")
+            params.extend([f"%{search_query}%", f"%{search_query}%", f"%{search_query}%"])
+
+        if selected_state:
+            where_clauses.append("c.state_ut = %s")
+            params.append(selected_state)
+
+        if selected_category:
+            where_clauses.append("c.category = %s")
+            params.append(selected_category)
+
+        if region_states:
+            placeholders = ', '.join(['%s'] * len(region_states))
+            where_clauses.append(f"c.state_ut IN ({placeholders})")
+            params.extend(region_states)
+
+        where_sql = ("WHERE " + " AND ".join(where_clauses)) if where_clauses else ""
+
+        count_query = f"SELECT COUNT(*) AS total FROM destination_core c {where_sql}"
+        total_matches = fetch_one(count_query, params)['total']
+        total_pages = max(1, math.ceil(total_matches / per_page))
+
+        if page > total_pages:
+            page = total_pages
+        offset = (page - 1) * per_page
+
+        dest_query = f"""
+            SELECT c.destination_id, c.place_name, c.locality_city, c.district, c.state_ut, c.category,
+                   d.description
+            FROM destination_core c
+            LEFT JOIN destination_details d ON c.destination_id = d.destination_id
+            {where_sql}
+            ORDER BY c.place_name ASC
+            LIMIT %s OFFSET %s
+        """
+        destinations = fetch_all(dest_query, params + [per_page, offset])
+
+        names_rows = fetch_all("SELECT DISTINCT place_name FROM destination_core ORDER BY place_name ASC")
+        place_names = [row['place_name'] for row in names_rows if isinstance(row, dict) and 'place_name' in row]
+
+        user = get_current_user()
+        saved_ids = _get_saved_destination_ids(user)
+
+        return render_template(
+            'destinations/list.html',
+            destinations=destinations,
+            states=states,
+            categories=categories,
+            region_options=[{'slug': m['slug'], 'name': n} for n, m in REGION_MAP.items()],
+            search_query=search_query,
+            selected_state=selected_state,
+            selected_category=selected_category,
+            selected_region=selected_region,
+            selected_region_name=selected_region_name,
+            current_page=page,
+            total_pages=total_pages,
+            total_matches=total_matches,
+            place_names=place_names,
+            saved_ids=saved_ids,
+        )
+    except DatabaseConnectionError as e:
+        return render_template('errors/db_unavailable.html', db_message=_safe_db_msg(e)), 503
+
+
+def destination_detail(destination_id):
+    try:
+        destination = fetch_one("""
+            SELECT c.destination_id, c.place_name, c.locality_city, c.district, c.state_ut, c.category,
+                   d.description, d.best_time_to_visit, d.how_to_reach, d.major_attractions,
+                   d.entry_fee_text, d.opening_hours_text, d.primary_official_source_url,
+                   d.supporting_source_urls, d.local_languages
+            FROM destination_core c
+            LEFT JOIN destination_details d ON c.destination_id = d.destination_id
+            WHERE c.destination_id = %s
+        """, (destination_id,))
+
+        if not destination:
+            abort(404)
+
+        user = get_current_user()
+        trips = []
+        is_saved = False
+        if user:
+            trips = fetch_all(
+                "SELECT trip_id, trip_name, starting_city FROM trip_plans WHERE user_id = %s ORDER BY trip_name ASC",
+                (user['user_id'],)
+            )
+            saved_row = fetch_one(
+                "SELECT saved_id FROM saved_destinations WHERE user_id = %s AND destination_id = %s",
+                (user['user_id'], destination_id)
+            )
+            is_saved = bool(saved_row)
+
+        # Related destinations in same category (excluding self, limit 3)
+        related = fetch_all("""
+            SELECT destination_id, place_name, locality_city, state_ut, category
+            FROM destination_core
+            WHERE category = %s AND destination_id <> %s
+            ORDER BY destination_id ASC
+            LIMIT 3
+        """, (destination['category'], destination_id))
+
+        return render_template(
+            'destinations/detail.html',
+            destination=destination,
+            trips=trips,
+            is_saved=is_saved,
+            related_destinations=related,
+        )
+    except DatabaseConnectionError as e:
+        return render_template('errors/db_unavailable.html', db_message=_safe_db_msg(e)), 503
+
+
+def budget_compare():
+    try:
+        dest_id = request.args.get('destination_id')
+        destinations = fetch_all(
+            "SELECT destination_id, place_name, locality_city, state_ut, category "
+            "FROM destination_core ORDER BY place_name ASC"
+        )
+
+        selected_dest = None
+        estimates = []
+
+        if dest_id and dest_id.isdigit():
+            dest_id_int = int(dest_id)
+            selected_dest = fetch_one("SELECT * FROM destination_core WHERE destination_id = %s", (dest_id_int,))
+            if selected_dest:
+                estimates = fetch_all("""
+                    SELECT * FROM budget_estimates
+                    WHERE destination_id = %s
+                    ORDER BY estimated_total_budget_inr ASC
+                """, (dest_id_int,))
+
+        max_budget = max((float(e['estimated_total_budget_inr']) for e in estimates), default=0.0)
+
+        return render_template(
+            'budgets/compare.html',
+            destinations=destinations,
+            selected_dest=selected_dest,
+            estimates=estimates,
+            max_budget=max_budget,
+        )
+    except DatabaseConnectionError as e:
+        return render_template('errors/db_unavailable.html', db_message=_safe_db_msg(e)), 503
+
+
+@public_bp.route('/collections')
+def collections_index():
+    try:
+        rows = fetch_all("SELECT destination_id, place_name, locality_city, state_ut, category FROM destination_core ORDER BY destination_id ASC")
+        by_id = {int(r['destination_id']): r for r in rows if isinstance(r, dict) and 'destination_id' in r}
+        enriched = []
+        for col in CURATED_COLLECTIONS:
+            items = [by_id[i] for i in col['destination_ids'] if i in by_id]
+            enriched.append({
+                **col,
+                'destinations': items,
+                'count': len(items),
+                'lead_destination_id': items[0]['destination_id'] if items else None,
+            })
+        return render_template('public/collections.html', collections=enriched)
+    except DatabaseConnectionError as e:
+        return render_template('errors/db_unavailable.html', db_message=_safe_db_msg(e)), 503
+
+
+@public_bp.route('/collections/<slug>')
+def collection_detail(slug):
+    col = get_collection_by_slug(slug)
+    if not col:
+        abort(404)
+    try:
+        ids = col['destination_ids']
+        destinations = []
+        if ids:
+            placeholders = ', '.join(['%s'] * len(ids))
+            destinations = fetch_all(f"""
+                SELECT c.destination_id, c.place_name, c.locality_city, c.district, c.state_ut, c.category,
+                       d.description, d.best_time_to_visit
+                FROM destination_core c
+                LEFT JOIN destination_details d ON c.destination_id = d.destination_id
+                WHERE c.destination_id IN ({placeholders})
+                ORDER BY c.destination_id ASC
+            """, tuple(ids))
+        user = get_current_user()
+        saved_ids = _get_saved_destination_ids(user)
+        return render_template(
+            'public/collection_detail.html',
+            collection=col,
+            destinations=destinations,
+            saved_ids=saved_ids,
+            other_collections=[c for c in CURATED_COLLECTIONS if c['slug'] != slug],
+        )
+    except DatabaseConnectionError as e:
+        return render_template('errors/db_unavailable.html', db_message=_safe_db_msg(e)), 503
+
+
+@public_bp.route('/privacy')
+def privacy_policy():
+    return render_template('public/privacy.html')
+
+
+@public_bp.route('/terms')
+def terms_of_service():
+    return render_template('public/terms.html')
+
+
+@public_bp.route('/robots.txt')
+def robots_txt():
+    base = (current_app.config.get('APP_BASE_URL') or request.url_root).rstrip('/')
+    lines = [
+        "User-agent: *",
+        "Allow: /",
+        "Disallow: /account",
+        "Disallow: /trips",
+        "Disallow: /admin",
+        "Disallow: /manage",
+        "Disallow: /auth/",
+        "Disallow: /verify-email",
+        "Disallow: /reset-password",
+        f"Sitemap: {base}/sitemap.xml",
+    ]
+    return Response("\n".join(lines) + "\n", mimetype='text/plain')
+
+
+@public_bp.route('/sitemap.xml')
+def sitemap_xml():
+    base = (current_app.config.get('APP_BASE_URL') or request.url_root).rstrip('/')
+    today = datetime.now(timezone.utc).strftime('%Y-%m-%d')
+    urls = [
+        f"{base}/",
+        f"{base}/destinations",
+        f"{base}/collections",
+        f"{base}/budgets",
+        f"{base}/privacy",
+        f"{base}/terms",
+    ]
+    for col in CURATED_COLLECTIONS:
+        urls.append(f"{base}/collections/{col['slug']}")
+    try:
+        rows = fetch_all("SELECT destination_id FROM destination_core ORDER BY destination_id ASC")
+        for r in rows:
+            if isinstance(r, dict) and 'destination_id' in r:
+                urls.append(f"{base}/destinations/{r['destination_id']}")
+    except Exception:
+        pass
+
+    from xml.sax.saxutils import escape as xml_escape
+    xml_items = [
+        f"  <url><loc>{xml_escape(u)}</loc><lastmod>{today}</lastmod></url>" for u in urls
+    ]
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "\n".join(xml_items)
+        + "\n</urlset>\n"
+    )
+    return Response(xml, mimetype='application/xml')

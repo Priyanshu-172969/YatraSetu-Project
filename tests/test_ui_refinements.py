@@ -154,20 +154,25 @@ class TestUIRefinements(unittest.TestCase):
                 'total_stops': 0
             }
         ]
-        with patch('app.fetch_all', side_effect=lambda q, p=None: mock_trips if 'trip_plans' in q else [{'starting_city': 'Bengaluru'}]):
-            res = self.client.get('/trips')
-            self.assertEqual(res.status_code, 200)
-            html = res.data.decode('utf-8')
+        mock_user = {'user_id': 1, 'display_name': 'Owner', 'email': 'owner@example.com', 'email_verified': 1, 'is_active': 1, 'session_version': 1, 'has_password': 1, 'avatar_url': None}
+        with self.client.session_transaction() as sess:
+            sess['user_id'] = 1
+            sess['user_session_version'] = 1
+        with patch('app.fetch_one', return_value=mock_user):
+            with patch('app.fetch_all', side_effect=lambda q, p=None: mock_trips if 'trip_plans' in q else [{'starting_city': 'Bengaluru'}]):
+                res = self.client.get('/trips')
+                self.assertEqual(res.status_code, 200)
+                html = res.data.decode('utf-8')
 
-            # Ensure technical SQL constraint jargon is NOT in HTML
-            self.assertNotIn('ON DELETE CASCADE', html)
-            self.assertNotIn('ON DELETE RESTRICT', html)
-            self.assertNotIn('trip_plan_destinations', html)
-            self.assertNotIn('trip_plans', html)
+                # Ensure technical SQL constraint jargon is NOT in HTML
+                self.assertNotIn('ON DELETE CASCADE', html)
+                self.assertNotIn('ON DELETE RESTRICT', html)
+                self.assertNotIn('trip_plan_destinations', html)
+                self.assertNotIn('trip_plans', html)
 
-            # Ensure friendly stop-dependent messages appear
-            self.assertIn('This trip contains 3 scheduled destinations. Deleting the plan will also remove these stops.', html)
-            self.assertIn('This trip has no scheduled destinations. Deleting the trip plan cannot be undone.', html)
+                # Ensure friendly stop-dependent messages appear
+                self.assertIn('This trip contains 3 scheduled destinations. Deleting the plan will also remove these stops.', html)
+                self.assertIn('This trip has no scheduled destinations. Deleting the trip plan cannot be undone.', html)
 
     def test_empty_trip_card_has_actionable_links(self):
         """Verifies trips with zero stops show 'Add first destination' and 'Explore Destinations'."""
@@ -182,12 +187,17 @@ class TestUIRefinements(unittest.TestCase):
                 'total_stops': 0
             }
         ]
-        with patch('app.fetch_all', side_effect=lambda q, p=None: mock_trips if 'trip_plans' in q else [{'starting_city': 'Kolkata'}]):
-            res = self.client.get('/trips')
-            html = res.data.decode('utf-8')
-            self.assertIn('Add first destination', html)
-            self.assertIn('Explore Destinations', html)
-            self.assertIn('/trips/5#addStopSection', html)
+        mock_user = {'user_id': 1, 'display_name': 'Owner', 'email': 'owner@example.com', 'email_verified': 1, 'is_active': 1, 'session_version': 1, 'has_password': 1, 'avatar_url': None}
+        with self.client.session_transaction() as sess:
+            sess['user_id'] = 1
+            sess['user_session_version'] = 1
+        with patch('app.fetch_one', return_value=mock_user):
+            with patch('app.fetch_all', side_effect=lambda q, p=None: mock_trips if 'trip_plans' in q else [{'starting_city': 'Kolkata'}]):
+                res = self.client.get('/trips')
+                html = res.data.decode('utf-8')
+                self.assertIn('Add first destination', html)
+                self.assertIn('Explore Destinations', html)
+                self.assertIn('/trips/5#addStopSection', html)
 
     def test_budget_empty_state_rendered(self):
         """Verifies destination without budget estimates renders designated polite academic prototype empty state."""

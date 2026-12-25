@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}My Trips &amp; History — YatraSetu{% endblock %}
+
+{% block content %}
+<div class="account-shell">
+    {% include "account/_nav.html" %}
+
+    <div class="stack">
+        <div class="page-header">
+            <div>
+                <span class="micro-label">Private Itineraries</span>
+                <h1 class="page-title mt-1">My Trips &amp; Planning History</h1>
+                <p class="page-subtitle">Search and manage all itineraries owned by your account. Timestamps reflect saved plans, not completed travel dates.</p>
+            </div>
+            <a href="{{ url_for('trip_list') }}#createTripSection" class="btn btn-primary btn-pill">+ New Itinerary</a>
+        </div>
+
+        <div class="filter-panel">
+            <form method="GET" action="{{ url_for('account.my_trips') }}" class="filter-form">
+                <div class="form-group">
+                    <label class="form-label" for="myTripSearch">Search Trip Name</label>
+                    <input type="text" id="myTripSearch" name="q" class="form-control" value="{{ search_query }}" placeholder="Search your itineraries...">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="myTripOrigin">Starting Hub</label>
+                    <select id="myTripOrigin" name="origin" class="form-control">
+                        <option value="">All Hubs</option>
+                        {% for city in origins %}
+                            <option value="{{ city }}" {% if selected_origin == city %}selected{% endif %}>{{ city }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary btn-pill">Filter</button>
+                <a href="{{ url_for('account.my_trips') }}" class="btn btn-secondary btn-pill">Reset</a>
+            </form>
+        </div>
+
+        {% if trips %}
+            <div class="trips-card-stack">
+                {% for trip in trips %}
+                    {% set allocated = trip.total_allocated_days or 0 %}
+                    {% set planned = trip.planned_duration_days or 1 %}
+                    {% set raw_pct = ((allocated / planned) * 100) | round | int %}
+                    {% set fill_pct = 100 if raw_pct > 100 else (0 if raw_pct < 0 else raw_pct) %}
+                    {% set is_over = allocated > trip.planned_duration_days %}
+                    <article class="card">
+                        <div class="card-header-bar">
+                            <span class="badge badge-beach">Origin: {{ trip.starting_city }}</span>
+                            <span class="badge tabular-nums {% if trip.total_stops > 0 %}badge-heritage{% else %}badge-default{% endif %}">
+                                {{ trip.total_stops }} stop{% if trip.total_stops != 1 %}s{% endif %}
+                            </span>
+                        </div>
+                        <h2 class="mb-1"><a href="{{ url_for('trip_detail', trip_id=trip.trip_id) }}" class="card-title">{{ trip.trip_name }}</a></h2>
+                        <p class="form-hint tabular-nums mb-2">
+                            Planned: <strong>{{ trip.planned_duration_days }} days</strong> &bull; Allocated: <strong>{{ allocated }} days</strong>
+                            {% if trip.created_at %}&bull; Created {{ trip.created_at.strftime('%d %b %Y') }}{% endif %}
+                            {% if trip.updated_at %}&bull; Updated {{ trip.updated_at.strftime('%d %b %Y') }}{% endif %}
+                        </p>
+                        {% if is_over %}
+                            <span class="status-chip status-chip--warn mb-2">! Over-allocated by {{ allocated - trip.planned_duration_days }} day{% if (allocated - trip.planned_duration_days) != 1 %}s{% endif %}</span>
+                        {% endif %}
+                        <div class="allocation-meter">
+                            <div class="allocation-meter__track" role="progressbar" aria-label="Allocated days for {{ trip.trip_name }}" aria-valuenow="{{ allocated }}" aria-valuemin="0" aria-valuemax="{{ trip.planned_duration_days }}">
+                                <div class="allocation-meter__fill{% if is_over %} allocation-meter__fill--over{% endif %}" data-bar-width="{{ fill_pct }}"></div>
+                            </div>
+                        </div>
+                        <div class="card-footer-actions form-actions-bar">
+                            <div class="cluster">
+                                <a href="{{ url_for('trip_detail', trip_id=trip.trip_id) }}" class="btn btn-primary btn-pill btn-sm">Open Itinerary</a>
+                                <a href="{{ url_for('trip_edit', trip_id=trip.trip_id) }}" class="btn btn-secondary btn-pill btn-sm">Edit</a>
+                            </div>
+                            <button type="button"
+                                    class="btn btn-danger btn-pill btn-sm btn-delete-trigger"
+                                    data-action="{{ url_for('trip_delete', trip_id=trip.trip_id) }}"
+                                    data-name="{{ trip.trip_name }}"
+                                    data-title="Delete this trip plan?"
+                                    data-warning="This permanently deletes this itinerary and its scheduled stops. This action cannot be undone.">
+                                Delete
+                            </button>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h2 class="empty-state-title">No Matching Itineraries</h2>
+                <p class="empty-state-copy">{% if search_query or selected_origin %}Try clearing your filters to view all of your saved itineraries.{% else %}You haven't created any itineraries yet.{% endif %}</p>
+                <a href="{{ url_for('trip_list') }}#createTripSection" class="btn btn-primary btn-pill">Create New Itinerary</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,6 +1,28 @@
 {% extends "base.html" %}
 
-{% block title %}{{ destination.place_name }} - YatraSetu{% endblock %}
+{% block title %}{{ destination.place_name }} — YatraSetu{% endblock %}
+{% block meta_description %}{{ (destination.description or (destination.place_name + ' travel guide with logistics, official sources, and indicative city budgets.')) | truncate(155, False, '...') }}{% endblock %}
+{% block og_title %}{{ destination.place_name }} ({{ destination.state_ut }}) — YatraSetu{% endblock %}
+{% block og_description %}{{ (destination.description or destination.place_name) | truncate(155, False, '...') }}{% endblock %}
+{% set dest_image = destination.destination_id | destination_image %}
+{% block og_image %}{% if dest_image %}{{ app_base_url }}{{ url_for('static', filename=dest_image.path) }}{% else %}{{ og_image_url }}{% endif %}{% endblock %}
+
+{% block structured_data %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TouristAttraction",
+  "name": {{ destination.place_name | tojson }},
+  "description": {{ (destination.description or '') | truncate(300, False, '...') | tojson }},
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": {{ (destination.locality_city or '') | tojson }},
+    "addressRegion": {{ (destination.state_ut or '') | tojson }},
+    "addressCountry": "IN"
+  }
+}
+</script>
+{% endblock %}
 
 {% block content %}
 <nav class="breadcrumb" aria-label="Breadcrumb">
@@ -21,18 +43,31 @@
         <p class="page-subtitle">{{ destination | format_location(append_district=True) }}</p>
     </div>
     <div class="cluster">
-        <a href="{{ url_for('budget_compare', destination_id=destination.destination_id) }}" class="btn btn-primary btn-pill">
-            Compare City Budgets
-        </a>
-        {% if is_admin %}
-            <a href="{{ url_for('destination_edit', destination_id=destination.destination_id) }}" class="btn btn-secondary btn-pill">
-                Edit Record
+        {% if is_authenticated %}
+            <form method="POST" action="{{ url_for('account.toggle_saved', destination_id=destination.destination_id) }}" class="js-save-dest-form inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit"
+                        class="btn-save-dest{% if is_saved %} is-saved{% endif %}"
+                        aria-pressed="{{ 'true' if is_saved else 'false' }}"
+                        aria-label="{{ 'Remove ' + destination.place_name + ' from saved places' if is_saved else 'Save ' + destination.place_name + ' to saved places' }}"
+                        data-place-name="{{ destination.place_name }}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                    <span class="js-save-label">{{ 'Saved' if is_saved else 'Save' }}</span>
+                </button>
+            </form>
+        {% else %}
+            <a href="{{ url_for('auth.login', next=url_for('destination_detail', destination_id=destination.destination_id)) }}" class="btn-save-dest">
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                <span>Save Place</span>
             </a>
+        {% endif %}
+        <a href="{{ url_for('budget_compare', destination_id=destination.destination_id) }}" class="btn btn-primary btn-pill">Compare City Budgets</a>
+        {% if is_admin %}
+            <a href="{{ url_for('destination_edit', destination_id=destination.destination_id) }}" class="btn btn-secondary btn-pill">Edit Record</a>
         {% endif %}
     </div>
 </div>
 
-{% set dest_image = destination.destination_id | destination_image %}
 {% if dest_image %}
     <div class="detail-hero-media">
         <img src="{{ url_for('static', filename=dest_image.path) }}"
@@ -62,40 +97,45 @@
 {% endif %}
 
 <div class="detail-grid">
-    <!-- Main Column -->
     <div>
         <section class="detail-section" aria-labelledby="overviewHeading">
             <h2 id="overviewHeading" class="section-heading">Overview &amp; Significance</h2>
 
             {% if destination.description %}
-                <p class="mb-4">{{ destination.description }}</p>
+                <p class="mb-4 prose-limit">{{ destination.description }}</p>
             {% endif %}
 
             {% if destination.major_attractions %}
                 <div class="mb-4">
                     <h3 class="micro-label mb-1">Major Attractions &amp; Highlights</h3>
-                    <p>{{ destination.major_attractions }}</p>
+                    <p class="prose-limit">{{ destination.major_attractions }}</p>
                 </div>
             {% endif %}
 
             {% if destination.how_to_reach %}
                 <div>
                     <h3 class="micro-label mb-1">How to Reach</h3>
-                    <p>{{ destination.how_to_reach }}</p>
+                    <p class="prose-limit">{{ destination.how_to_reach }}</p>
                 </div>
             {% endif %}
         </section>
 
         <section class="detail-section" aria-labelledby="addTripHeading">
-            <h2 id="addTripHeading" class="section-heading">Add to a Trip Plan</h2>
-            {% if trips %}
+            <h2 id="addTripHeading" class="section-heading">Add to a Private Trip Plan</h2>
+            {% if not is_authenticated %}
+                <p class="page-subtitle mb-3">Sign in or create a free account to add <strong>{{ destination.place_name }}</strong> to your private itinerary.</p>
+                <div class="cluster">
+                    <a href="{{ url_for('auth.login', next=url_for('destination_detail', destination_id=destination.destination_id)) }}" class="btn btn-primary btn-pill btn-sm">Sign In to Add</a>
+                    <a href="{{ url_for('auth.register', next=url_for('destination_detail', destination_id=destination.destination_id)) }}" class="btn btn-secondary btn-pill btn-sm">Create Account</a>
+                </div>
+            {% elif trips %}
                 <form method="POST"
                       action="{{ url_for('trip_add_stop_from_dest', destination_id=destination.destination_id) }}"
                       class="form-grid-2-1 needs-validation"
                       novalidate>
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <div class="form-group">
-                        <label class="form-label" for="tripSelect">Select Saved Itinerary</label>
+                        <label class="form-label" for="tripSelect">Select Your Itinerary</label>
                         <select id="tripSelect" name="trip_id" class="form-control" required>
                             {% for trip in trips %}
                                 <option value="{{ trip.trip_id }}">{{ trip.trip_name }} ({{ trip.starting_city }})</option>
@@ -104,27 +144,19 @@
                     </div>
                     <div class="form-group">
                         <label class="form-label" for="plannedDays">Stay Days</label>
-                        <input type="number"
-                               id="plannedDays"
-                               name="planned_days"
-                               class="form-control tabular-nums"
-                               value="1"
-                               min="1"
-                               max="30"
-                               required>
+                        <input type="number" id="plannedDays" name="planned_days" class="form-control tabular-nums" value="1" min="1" max="30" required>
                     </div>
                     <div class="form-span-2">
                         <button type="submit" class="btn btn-primary btn-pill">+ Add Stop to Itinerary</button>
                     </div>
                 </form>
             {% else %}
-                <p class="page-subtitle mb-3">No itineraries exist yet. Create one in the Trip Planner first.</p>
-                <a href="{{ url_for('trip_list') }}" class="btn btn-secondary btn-pill btn-sm">Open Trip Planner</a>
+                <p class="page-subtitle mb-3">You don't have any itineraries yet. Create one first to start adding stops.</p>
+                <a href="{{ url_for('trip_list') }}#createTripSection" class="btn btn-primary btn-pill btn-sm">Create Your First Trip</a>
             {% endif %}
         </section>
     </div>
 
-    <!-- Logistics Sidebar -->
     <aside>
         <section class="detail-section" aria-labelledby="logisticsHeading">
             <h2 id="logisticsHeading" class="section-heading">Visiting Logistics</h2>
@@ -169,10 +201,7 @@
                 <div>
                     <span class="micro-label mb-1">Primary Official Portal</span>
                     {% if destination.primary_official_source_url %}
-                        <a href="{{ destination.primary_official_source_url }}"
-                           target="_blank"
-                           rel="noopener noreferrer"
-                           class="source-link-card">
+                        <a href="{{ destination.primary_official_source_url }}" target="_blank" rel="noopener noreferrer" class="source-link-card">
                             <span>{{ destination.primary_official_source_url }}</span>
                             <span aria-hidden="true">&nearr;</span>
                         </a>
@@ -185,15 +214,10 @@
                     {% set support_urls = destination.supporting_source_urls | split_urls %}
                     {% if support_urls %}
                         <div>
-                            <span class="micro-label mb-1">
-                                Supporting Reference{% if support_urls|length > 1 %}s{% endif %}
-                            </span>
+                            <span class="micro-label mb-1">Supporting Reference{% if support_urls|length > 1 %}s{% endif %}</span>
                             <div class="stack">
                                 {% for u in support_urls %}
-                                    <a href="{{ u }}"
-                                       target="_blank"
-                                       rel="noopener noreferrer"
-                                       class="source-link-card">
+                                    <a href="{{ u }}" target="_blank" rel="noopener noreferrer" class="source-link-card">
                                         <span>{{ u }}</span>
                                         <span aria-hidden="true">&nearr;</span>
                                     </a>
@@ -206,4 +230,22 @@
         </section>
     </aside>
 </div>
+
+{% if related_destinations %}
+<section class="section-v3" aria-labelledby="relatedHeading">
+    <h2 id="relatedHeading" class="section-heading mb-3">More {{ destination.category }} Destinations</h2>
+    <div class="card-grid">
+        {% for rel in related_destinations %}
+            <article class="card">
+                <span class="badge {{ rel.category | category_badge }} mb-1">{{ rel.category }}</span>
+                <h3><a href="{{ url_for('destination_detail', destination_id=rel.destination_id) }}" class="card-title">{{ rel.place_name }}</a></h3>
+                <p class="form-hint">{{ rel.locality_city }}, {{ rel.state_ut }}</p>
+                <div class="card-footer-actions">
+                    <a href="{{ url_for('destination_detail', destination_id=rel.destination_id) }}" class="btn btn-secondary btn-pill btn-sm">View Guide &rarr;</a>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
 {% endblock %}

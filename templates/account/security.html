@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Security Settings — YatraSetu{% endblock %}
+
+{% block content %}
+<div class="account-shell">
+    {% include "account/_nav.html" %}
+
+    <div class="stack">
+        <div class="page-header">
+            <div>
+                <span class="micro-label">Account Protection</span>
+                <h1 class="page-title mt-1">Security &amp; Password</h1>
+                <p class="page-subtitle">Update your password or revoke active sessions on other devices.</p>
+            </div>
+        </div>
+
+        <section class="detail-section">
+            <h2 class="section-heading">{% if account_user.has_password %}Change Password{% else %}Set a Local Password{% endif %}</h2>
+            {% if not account_user.has_password %}
+                <p class="form-hint mb-3">Your account currently signs in via {% if linked_providers %}{{ linked_providers | map('title') | join(', ') }}{% else %}OAuth{% endif %}. Adding a local password lets you unlink external providers safely if desired.</p>
+            {% endif %}
+            <form method="POST" action="{{ url_for('account.security') }}" class="stack needs-validation" novalidate>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="change_password">
+
+                {% if account_user.has_password %}
+                    <div class="form-group">
+                        <label class="form-label" for="sec_current_password">Current Password</label>
+                        <input type="password" id="sec_current_password" name="current_password" class="form-control" required autocomplete="current-password" {% if errors.get('current_password') %}aria-invalid="true" aria-describedby="err_sec_cur"{% endif %}>
+                        {% if errors.get('current_password') %}<span id="err_sec_cur" class="field-error-text">{{ errors.current_password }}</span>{% endif %}
+                    </div>
+                {% endif %}
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="sec_new_password">New Password</label>
+                        <input type="password" id="sec_new_password" name="new_password" class="form-control" required minlength="8" maxlength="128" autocomplete="new-password" data-pw-meter="secPwChecklist" aria-describedby="secPwChecklist{% if errors.get('new_password') %} err_sec_new{% endif %}" {% if errors.get('new_password') %}aria-invalid="true"{% endif %}>
+                        <ul id="secPwChecklist" class="pw-checklist">
+                            <li data-rule="length">8+ characters</li>
+                            <li data-rule="letter">One letter</li>
+                            <li data-rule="number">One number</li>
+                        </ul>
+                        {% if errors.get('new_password') %}<span id="err_sec_new" class="field-error-text">{{ errors.new_password }}</span>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="sec_confirm_password">Confirm New Password</label>
+                        <input type="password" id="sec_confirm_password" name="confirm_password" class="form-control" required minlength="8" maxlength="128" autocomplete="new-password" {% if errors.get('confirm_password') %}aria-invalid="true" aria-describedby="err_sec_cfm"{% endif %}>
+                        {% if errors.get('confirm_password') %}<span id="err_sec_cfm" class="field-error-text">{{ errors.confirm_password }}</span>{% endif %}
+                    </div>
+                </div>
+
+                <div>
+                    <button type="submit" class="btn btn-primary btn-pill">{% if account_user.has_password %}Update Password{% else %}Set Password{% endif %}</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="detail-section">
+            <h2 class="section-heading">Active Sessions</h2>
+            <p class="form-hint mb-3">If you used a shared or public device, revoke all other sessions immediately. Your current session stays signed in.</p>
+            <form method="POST" action="{{ url_for('account.security') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="sign_out_others">
+                <button type="submit" class="btn btn-secondary btn-pill">Sign Out All Other Devices</button>
+            </form>
+        </section>
+    </div>
+</div>
+{% endblock %}

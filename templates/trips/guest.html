@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Private Trip Planner — YatraSetu{% endblock %}
+{% block meta_description %}Plan private multi-stop Indian itineraries, allocate stay durations, reorder stops, and compare hub budgets with a free YatraSetu account.{% endblock %}
+
+{% block content %}
+<section class="hero-card hero-v3" aria-labelledby="guestPlannerHeading">
+    {% set planner_photo = 3 | destination_image %}
+    {% if planner_photo %}
+        <img src="{{ url_for('static', filename=planner_photo.path) }}" alt="" class="hero-v3-bg" fetchpriority="high" decoding="async">
+    {% endif %}
+    <div class="hero-v3-scrim" aria-hidden="true"></div>
+    <div class="hero-content">
+        <span class="eyebrow-pill eyebrow-pill--light hero-tag">Private Itinerary Workspace</span>
+        <h1 id="guestPlannerHeading" class="hero-title">Build Private Multi-Stop Indian Itineraries</h1>
+        <p class="hero-lead">
+            Sign in to create itineraries linked exclusively to your account. Sequence stops across 50 curated destinations, allocate stay days, and receive automatic over-allocation warnings.
+        </p>
+        <div class="hero-actions">
+            <a href="{{ url_for('auth.register', next=url_for('trip_list')) }}" class="btn btn-primary btn-pill">Create Free Account</a>
+            <a href="{{ url_for('auth.login', next=url_for('trip_list')) }}" class="btn btn-outline-light btn-pill">Sign In</a>
+        </div>
+    </div>
+    <div class="hero-emblem-showcase hero-emblem-panel">
+        <img src="{{ url_for('static', filename='images/hero-emblem.png') }}" alt="YatraSetu Heritage Emblem" class="hero-emblem-img" width="132" height="110" decoding="async">
+        <span class="hero-emblem-caption">Private by Default</span>
+        <p class="hero-emblem-sub">No traveller can view, edit, or delete another user's saved trips.</p>
+    </div>
+</section>
+
+<section class="section-v3" aria-labelledby="plannerFeaturesHeading">
+    <h2 id="plannerFeaturesHeading" class="page-title mb-2">What You Can Do Inside Your Trip Planner</h2>
+    <div class="trip-benefits-grid">
+        <div class="detail-section">
+            <span class="micro-label">Step 1</span>
+            <h3 class="section-heading mt-1">Choose Origin &amp; Duration</h3>
+            <p class="form-hint">Start from {% if starting_cities %}{{ starting_cities | join(', ') }}{% else %}New Delhi, Kolkata, or Bengaluru{% endif %} and set a target trip window from 1 to 90 days.</p>
+        </div>
+        <div class="detail-section">
+            <span class="micro-label">Step 2</span>
+            <h3 class="section-heading mt-1">Sequence &amp; Edit Stops</h3>
+            <p class="form-hint">Add any destination straight from its guide page, adjust individual stop durations and notes, and reorder stops seamlessly.</p>
+        </div>
+        <div class="detail-section">
+            <span class="micro-label">Step 3</span>
+            <h3 class="section-heading mt-1">Track Day Allocation</h3>
+            <p class="form-hint">Live progress meters warn you whenever your combined stop stays exceed your overall planned trip duration.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

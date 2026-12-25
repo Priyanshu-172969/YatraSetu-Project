@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Saved Destinations — YatraSetu{% endblock %}
+
+{% block content %}
+<div class="account-shell">
+    {% include "account/_nav.html" %}
+
+    <div class="stack">
+        <div class="page-header">
+            <div>
+                <span class="micro-label">Personal Shortlist</span>
+                <h1 class="page-title mt-1">Saved Destinations</h1>
+                <p class="page-subtitle">Destinations you bookmarked while exploring India — ready to compare budgets or add to an itinerary.</p>
+            </div>
+            <a href="{{ url_for('destination_list') }}" class="btn btn-secondary btn-pill">Explore More</a>
+        </div>
+
+        {% if saved %}
+            <div class="card-grid">
+                {% for dest in saved %}
+                    {% set img_meta = dest.destination_id | destination_image %}
+                    <article class="card">
+                        <div class="card-media">
+                            {% if img_meta %}
+                                <a href="{{ url_for('destination_detail', destination_id=dest.destination_id) }}">
+                                    <img src="{{ url_for('static', filename=img_meta.path) }}" alt="{{ dest.place_name }}" loading="lazy" decoding="async">
+                                </a>
+                            {% else %}
+                                <a href="{{ url_for('destination_detail', destination_id=dest.destination_id) }}" class="card-media-fallback">
+                                    <span class="fallback-place">{{ dest.place_name }}</span>
+                                </a>
+                            {% endif %}
+                            <form method="POST" action="{{ url_for('account.toggle_saved', destination_id=dest.destination_id) }}" class="js-save-dest-form" data-remove-card-on-unsave="true">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit"
+                                        class="btn-save-dest btn-save-dest--overlay is-saved"
+                                        aria-pressed="true"
+                                        aria-label="Remove {{ dest.place_name }} from saved places"
+                                        data-place-name="{{ dest.place_name }}">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                                </button>
+                            </form>
+                        </div>
+                        <div class="card-header-bar">
+                            <span class="badge {{ dest.category | category_badge }}">{{ dest.category }}</span>
+                            <span class="card-state-label">{{ dest.state_ut }}</span>
+                        </div>
+                        <h2 class="mb-1"><a href="{{ url_for('destination_detail', destination_id=dest.destination_id) }}" class="card-title">{{ dest.place_name }}</a></h2>
+                        <div class="card-location">{{ dest | format_location }}</div>
+                        <p class="card-desc">{% if dest.description %}{{ dest.description | truncate(120, False, '...') }}{% endif %}</p>
+                        <div class="card-footer-actions">
+                            <a href="{{ url_for('destination_detail', destination_id=dest.destination_id) }}" class="btn btn-secondary btn-pill btn-sm">Add to Trip</a>
+                            <a href="{{ url_for('budget_compare', destination_id=dest.destination_id) }}" class="btn btn-primary btn-pill btn-sm">Budgets</a>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h2 class="empty-state-title">Your Shortlist Is Empty</h2>
+                <p class="empty-state-copy">Browse YatraSetu's 50 curated Indian destinations and tap the heart button to save places here.</p>
+                <a href="{{ url_for('destination_list') }}" class="btn btn-primary btn-pill">Browse Destinations</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

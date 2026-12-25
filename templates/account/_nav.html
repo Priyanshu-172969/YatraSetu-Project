@@ -1,0 +1,30 @@
+<aside class="account-sidebar" aria-label="Account navigation">
+    <div class="account-sidebar-user">
+        <span class="avatar-circle avatar-circle--lg" aria-hidden="true">
+            {% if account_user.avatar_url %}
+                <img src="{{ account_user.avatar_url }}" alt="">
+            {% else %}
+                {{ (account_user.display_name or 'T')[0] | upper }}
+            {% endif %}
+        </span>
+        <div>
+            <strong class="account-dropdown-name">{{ account_user.display_name }}</strong>
+            <span class="account-dropdown-email">{{ account_user.email }}</span>
+            {% if account_user.email_verified %}
+                <span class="status-chip status-chip--ok mt-1">&#10003; Verified</span>
+            {% else %}
+                <span class="status-chip status-chip--warn mt-1">! Unverified</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <nav aria-label="Account sections">
+        <ul class="account-nav-list">
+            <li><a href="{{ url_for('account.dashboard') }}" class="{% if request.endpoint == 'account.dashboard' %}active{% endif %}" {% if request.endpoint == 'account.dashboard' %}aria-current="page"{% endif %}>Dashboard</a></li>
+            <li><a href="{{ url_for('account.my_trips') }}" class="{% if request.endpoint == 'account.my_trips' %}active{% endif %}" {% if request.endpoint == 'account.my_trips' %}aria-current="page"{% endif %}>My Trips</a></li>
+            <li><a href="{{ url_for('account.saved_places') }}" class="{% if request.endpoint == 'account.saved_places' %}active{% endif %}" {% if request.endpoint == 'account.saved_places' %}aria-current="page"{% endif %}>Saved Places</a></li>
+            <li><a href="{{ url_for('account.profile') }}" class="{% if request.endpoint == 'account.profile' %}active{% endif %}" {% if request.endpoint == 'account.profile' %}aria-current="page"{% endif %}>Profile Settings</a></li>
+            <li><a href="{{ url_for('account.security') }}" class="{% if request.endpoint == 'account.security' %}active{% endif %}" {% if request.endpoint == 'account.security' %}aria-current="page"{% endif %}>Security</a></li>
+        </ul>
+    </nav>
+</aside>

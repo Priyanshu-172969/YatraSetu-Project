@@ -1,10 +1,11 @@
 -- ============================================================================
--- YatraSetu: Canonical 5-Table Relational Schema (MySQL 8.0+ / InnoDB)
+-- YatraSetu V3: Canonical Multi-User Relational Schema (MySQL 8.0+ / InnoDB)
 -- Database selection is handled dynamically by init_db.py via Config.MYSQL_DATABASE
 -- (In MySQL Workbench, run: CREATE DATABASE IF NOT EXISTS yatrasetu_db; USE yatrasetu_db;)
+-- Non-destructive additive DDL (preserves existing databases, tables, and rows).
 -- ============================================================================
 
--- Table 1: destination_core
+-- Table 1: destination_core (Public Catalog)
 CREATE TABLE IF NOT EXISTS destination_core (
     destination_id INT AUTO_INCREMENT,
     place_name VARCHAR(150) NOT NULL,
@@ -100,9 +101,103 @@ CREATE TABLE IF NOT EXISTS budget_estimates (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
--- Table 4: trip_plans
+-- Table 4: users (Registered Traveller Accounts; Admin remains environment-configured & separate)
+CREATE TABLE IF NOT EXISTS users (
+    user_id INT AUTO_INCREMENT,
+    display_name VARCHAR(120) NOT NULL,
+    email VARCHAR(255) NOT NULL,
+    pending_email VARCHAR(255) NULL,
+    password_hash VARCHAR(255) NULL,
+    email_verified TINYINT(1) NOT NULL DEFAULT 0,
+    is_active TINYINT(1) NOT NULL DEFAULT 1,
+    terms_accepted_at TIMESTAMP NULL,
+    avatar_url VARCHAR(500) NULL,
+    session_version INT NOT NULL DEFAULT 1,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    last_login_at TIMESTAMP NULL,
+    PRIMARY KEY (user_id),
+    CONSTRAINT uq_users_email
+        UNIQUE (email),
+    INDEX idx_users_active_verified (is_active, email_verified),
+    CONSTRAINT chk_users_session_version
+        CHECK (session_version >= 1)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- Table 5: oauth_accounts (External Identity Provider Links; Zero Permanent Access Tokens)
+CREATE TABLE IF NOT EXISTS oauth_accounts (
+    oauth_id INT AUTO_INCREMENT,
+    user_id INT NOT NULL,
+    provider ENUM('google', 'github') NOT NULL,
+    provider_user_id VARCHAR(255) NOT NULL,
+    provider_email VARCHAR(255) NULL,
+    provider_email_verified TINYINT(1) NOT NULL DEFAULT 0,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (oauth_id),
+    CONSTRAINT uq_oauth_provider_uid
+        UNIQUE (provider, provider_user_id),
+    CONSTRAINT uq_oauth_user_provider
+        UNIQUE (user_id, provider),
+    CONSTRAINT fk_oauth_user
+        FOREIGN KEY (user_id)
+        REFERENCES users (user_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- Table 6: auth_tokens (Single-Use Hashed Tokens for Verification, Email Change & Password Reset)
+CREATE TABLE IF NOT EXISTS auth_tokens (
+    token_id INT AUTO_INCREMENT,
+    user_id INT NOT NULL,
+    token_hash CHAR(64) NOT NULL,
+    purpose ENUM('email_verify', 'password_reset', 'email_change') NOT NULL,
+    target_email VARCHAR(255) NULL,
+    expires_at DATETIME NOT NULL,
+    used_at DATETIME NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (token_id),
+    CONSTRAINT uq_auth_token_hash
+        UNIQUE (token_hash),
+    INDEX idx_auth_tokens_user_purpose (user_id, purpose),
+    INDEX idx_auth_tokens_expires (expires_at),
+    CONSTRAINT fk_auth_tokens_user
+        FOREIGN KEY (user_id)
+        REFERENCES users (user_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- Table 7: saved_destinations (User Bookmarks / Favourites)
+CREATE TABLE IF NOT EXISTS saved_destinations (
+    saved_id INT AUTO_INCREMENT,
+    user_id INT NOT NULL,
+    destination_id INT NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (saved_id),
+    CONSTRAINT uq_saved_user_dest
+        UNIQUE (user_id, destination_id),
+    INDEX idx_saved_dest (destination_id),
+    CONSTRAINT fk_saved_user
+        FOREIGN KEY (user_id)
+        REFERENCES users (user_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+    CONSTRAINT fk_saved_destination
+        FOREIGN KEY (destination_id)
+        REFERENCES destination_core (destination_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- Table 8: trip_plans (Owner-Scoped Itineraries; user_id NULL strictly reserved for legacy pre-V3 trips)
 CREATE TABLE IF NOT EXISTS trip_plans (
     trip_id INT AUTO_INCREMENT,
+    user_id INT NULL,
     trip_name VARCHAR(150) NOT NULL,
     starting_city VARCHAR(100) NOT NULL,
     planned_duration_days INT NOT NULL,
@@ -110,12 +205,18 @@ CREATE TABLE IF NOT EXISTS trip_plans (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (trip_id),
+    INDEX idx_trip_plans_user_updated (user_id, updated_at),
+    CONSTRAINT fk_trip_owner
+        FOREIGN KEY (user_id)
+        REFERENCES users (user_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
     CONSTRAINT chk_trip_duration_range
         CHECK (planned_duration_days >= 1 AND planned_duration_days <= 90)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
--- Table 5: trip_plan_destinations (M:N junction table)
+-- Table 9: trip_plan_destinations (Ordered M:N junction table)
 CREATE TABLE IF NOT EXISTS trip_plan_destinations (
     stop_id INT AUTO_INCREMENT,
     trip_id INT NOT NULL,
@@ -138,4 +239,15 @@ CREATE TABLE IF NOT EXISTS trip_plan_destinations (
         ON UPDATE CASCADE,
     CONSTRAINT chk_stop_days_range
         CHECK (planned_days >= 1 AND planned_days <= 30)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- Table 10: rate_limits (Shared Persistent Rate-Limit Buckets; Hashed Keys Only, Zero Raw PII)
+CREATE TABLE IF NOT EXISTS rate_limits (
+    bucket_key CHAR(64) NOT NULL,
+    hit_count INT NOT NULL DEFAULT 1,
+    window_started_at DATETIME NOT NULL,
+    expires_at DATETIME NOT NULL,
+    PRIMARY KEY (bucket_key),
+    INDEX idx_rate_limits_expires (expires_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

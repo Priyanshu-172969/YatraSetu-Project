@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Curated Travel Collections — YatraSetu{% endblock %}
+{% block meta_description %}Browse curated Indian heritage, spiritual, wildlife, highland lake, and coastal destination circuits compiled from verified YatraSetu records.{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <span class="micro-label">Themed Circuits</span>
+        <h1 class="page-title mt-1">Curated Indian Travel Collections</h1>
+        <p class="page-subtitle">Structured itineraries and thematic destination groups grounded in YatraSetu's 50 verified locations</p>
+    </div>
+</div>
+
+<div class="collection-grid">
+    {% for col in collections %}
+        {% set col_img = col.lead_destination_id | destination_image if col.lead_destination_id else None %}
+        <a href="{{ url_for('public.collection_detail', slug=col.slug) }}" class="collection-card">
+            {% if col_img %}
+                <img src="{{ url_for('static', filename=col_img.path) }}" alt="" class="collection-card__img" loading="lazy" decoding="async">
+            {% endif %}
+            <div class="collection-card__scrim" aria-hidden="true"></div>
+            <div class="collection-card__body">
+                <span class="collection-card__eyebrow">{{ col.eyebrow }}</span>
+                <h2 class="collection-card__title">{{ col.title }}</h2>
+                <p class="collection-card__meta mb-1">{{ col.summary }}</p>
+                <span class="status-chip status-chip--info tabular-nums">{{ col.count }} Destinations</span>
+            </div>
+        </a>
+    {% endfor %}
+</div>
+{% endblock %}

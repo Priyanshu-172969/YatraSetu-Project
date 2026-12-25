@@ -28,8 +28,8 @@ class TestSQLSchema(unittest.TestCase):
         self.assertNotIn("DROP DATABASE", content, "schema.sql must never contain DROP DATABASE")
         self.assertNotIn("DROP TABLE", content, "schema.sql must never contain DROP TABLE")
 
-    def test_exactly_five_tables_defined(self):
-        """Verifies that CREATE TABLE IF NOT EXISTS defines exactly the 5 required tables."""
+    def test_exactly_v3_tables_defined(self):
+        """Verifies that CREATE TABLE IF NOT EXISTS defines all 10 canonical V3 tables."""
         with open(self.schema_file, 'r', encoding='utf-8') as f:
             content = f.read()
 
@@ -39,8 +39,13 @@ class TestSQLSchema(unittest.TestCase):
             'destination_core',
             'destination_details',
             'budget_estimates',
+            'users',
+            'oauth_accounts',
+            'auth_tokens',
+            'saved_destinations',
             'trip_plans',
-            'trip_plan_destinations'
+            'trip_plan_destinations',
+            'rate_limits',
         }
         self.assertEqual(table_names, expected_tables, f"Defined tables differ: {table_names}")
 

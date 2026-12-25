@@ -1,0 +1,430 @@
+"""
+blueprints/trips.py - Owner-Scoped Private Trip Planner Routes
+Guests visiting /trips see an informative public overview with Sign In / Sign Up CTAs.
+Every create/view/edit/delete/stop route requires authentication AND enforces strict user_id ownership.
+"""
+
+from flask import abort, current_app, flash, redirect, render_template, request, url_for
+from werkzeug.exceptions import HTTPException
+from db import DatabaseConnectionError
+from services.auth_helpers import get_current_user, user_login_required
+from services.db_proxy import execute_query, fetch_all, fetch_one, get_db_cursor
+
+
+def trip_list():
+    try:
+        user = get_current_user()
+        city_rows = fetch_all("SELECT DISTINCT starting_city FROM budget_estimates ORDER BY starting_city ASC")
+        starting_cities = [r['starting_city'] for r in city_rows if isinstance(r, dict) and 'starting_city' in r]
+
+        if not user:
+            return render_template('trips/guest.html', starting_cities=starting_cities)
+
+        trips = fetch_all("""
+            SELECT t.trip_id, t.trip_name, t.starting_city, t.planned_duration_days, t.notes,
+                   t.created_at, t.updated_at, COUNT(s.stop_id) AS total_stops,
+                   COALESCE(SUM(s.planned_days), 0) AS total_allocated_days
+            FROM trip_plans t
+            LEFT JOIN trip_plan_destinations s ON t.trip_id = s.trip_id
+            WHERE t.user_id = %s
+            GROUP BY t.trip_id, t.trip_name, t.starting_city, t.planned_duration_days, t.notes, t.created_at, t.updated_at
+            ORDER BY t.updated_at DESC, t.trip_id DESC
+        """, (user['user_id'],))
+
+        return render_template('trips/list.html', trips=trips, starting_cities=starting_cities)
+    except DatabaseConnectionError as e:
+        return render_template('errors/db_unavailable.html', db_message=str(e)), 503
+
+
+@user_login_required
+def trip_create():
+    user = get_current_user()
+    try:
+        trip_name = request.form.get('trip_name', '').strip()
+        starting_city = request.form.get('starting_city', '').strip()
+        planned_duration_raw = request.form.get('planned_duration_days', '1').strip()
+        notes = request.form.get('notes', '').strip()
+
+        if not trip_name or not starting_city:
+            flash("Trip name and starting city are required.", "error")
+            return redirect(url_for('trip_list'))
+
+        if len(trip_name) > 150 or len(starting_city) > 100:
+            flash("Trip name or starting city exceeds the maximum allowed length.", "error")
+            return redirect(url_for('trip_list'))
+
+        try:
+            days = int(planned_duration_raw)
+            if days < 1 or days > 90:
+                flash("Planned trip duration must be between 1 and 90 days.", "error")
+                return redirect(url_for('trip_list'))
+        except (ValueError, TypeError):
+            flash("Planned duration must be a valid number of days (1-90).", "error")
+            return redirect(url_for('trip_list'))
+
+        trip_id = execute_query("""
+            INSERT INTO trip_plans (user_id, trip_name, starting_city, planned_duration_days, notes)
+            VALUES (%s, %s, %s, %s, %s)
+        """, (user['user_id'], trip_name, starting_city, days, notes if notes else None))
+
+        flash(f"Trip plan '{trip_name}' created successfully!", "success")
+        return redirect(url_for('trip_detail', trip_id=trip_id))
+    except Exception as e:
+        current_app.logger.error("Error creating trip plan for user_id=%s: %s", user['user_id'], type(e).__name__)
+        flash("An unexpected error occurred while creating the trip plan. Please try again.", "error")
+        return redirect(url_for('trip_list'))
+
+
+@user_login_required
+def trip_detail(trip_id):
+    user = get_current_user()
+    try:
+        trip = fetch_one(
+            "SELECT * FROM trip_plans WHERE trip_id = %s AND user_id = %s",
+            (trip_id, user['user_id'])
+        )
+        if not trip:
+            abort(404)
+
+        stops = fetch_all("""
+            SELECT s.stop_id, s.trip_id, s.destination_id, s.visit_order, s.planned_days, s.stop_notes,
+                   c.place_name, c.locality_city, c.state_ut, c.category
+            FROM trip_plan_destinations s
+            INNER JOIN destination_core c ON s.destination_id = c.destination_id
+            INNER JOIN trip_plans t ON s.trip_id = t.trip_id
+            WHERE s.trip_id = %s AND t.user_id = %s
+            ORDER BY s.visit_order ASC
+        """, (trip_id, user['user_id']))
+
+        all_destinations = fetch_all("SELECT destination_id, place_name, state_ut FROM destination_core ORDER BY place_name ASC")
+        return render_template('trips/detail.html', trip=trip, stops=stops, all_destinations=all_destinations)
+    except DatabaseConnectionError as e:
+        return render_template('errors/db_unavailable.html', db_message=str(e)), 503
+
+
+@user_login_required
+def trip_edit(trip_id):
+    user = get_current_user()
+    try:
+        trip = fetch_one(
+            "SELECT * FROM trip_plans WHERE trip_id = %s AND user_id = %s",
+            (trip_id, user['user_id'])
+        )
+        if not trip:
+            abort(404)
+
+        if request.method == 'POST':
+            trip_name = request.form.get('trip_name', '').strip()
+            starting_city = request.form.get('starting_city', '').strip()
+            planned_duration_raw = request.form.get('planned_duration_days', '1').strip()
+            notes = request.form.get('notes', '').strip()
+
+            if not trip_name or not starting_city:
+                flash("Trip name and starting city are required.", "error")
+                return redirect(url_for('trip_edit', trip_id=trip_id))
+
+            if len(trip_name) > 150 or len(starting_city) > 100:
+                flash("Trip name or starting city exceeds the maximum allowed length.", "error")
+                return redirect(url_for('trip_edit', trip_id=trip_id))
+
+            try:
+                days = int(planned_duration_raw)
+                if days < 1 or days > 90:
+                    flash("Planned trip duration must be between 1 and 90 days.", "error")
+                    return redirect(url_for('trip_edit', trip_id=trip_id))
+            except (ValueError, TypeError):
+                flash("Planned duration must be a valid number of days (1-90).", "error")
+                return redirect(url_for('trip_edit', trip_id=trip_id))
+
+            execute_query("""
+                UPDATE trip_plans
+                SET trip_name = %s, starting_city = %s, planned_duration_days = %s, notes = %s
+                WHERE trip_id = %s AND user_id = %s
+            """, (trip_name, starting_city, days, notes if notes else None, trip_id, user['user_id']))
+
+            flash("Trip plan details updated.", "success")
+            return redirect(url_for('trip_detail', trip_id=trip_id))
+
+        city_rows = fetch_all("SELECT DISTINCT starting_city FROM budget_estimates ORDER BY starting_city ASC")
+        starting_cities = [r['starting_city'] for r in city_rows if isinstance(r, dict) and 'starting_city' in r]
+        return render_template('trips/edit.html', trip=trip, starting_cities=starting_cities)
+    except DatabaseConnectionError as e:
+        return render_template('errors/db_unavailable.html', db_message=str(e)), 503
+    except HTTPException:
+        raise
+    except Exception as e:
+        current_app.logger.error("Error updating trip %s for user_id=%s: %s", trip_id, user['user_id'], type(e).__name__)
+        flash("An unexpected error occurred while updating the trip plan.", "error")
+        return redirect(url_for('trip_edit', trip_id=trip_id))
+
+
+@user_login_required
+def trip_delete(trip_id):
+    user = get_current_user()
+    try:
+        trip = fetch_one(
+            "SELECT trip_name FROM trip_plans WHERE trip_id = %s AND user_id = %s",
+            (trip_id, user['user_id'])
+        )
+        if not trip:
+            abort(404)
+        execute_query("DELETE FROM trip_plans WHERE trip_id = %s AND user_id = %s", (trip_id, user['user_id']))
+        flash(f"Trip plan '{trip['trip_name']}' was successfully deleted.", "success")
+        return redirect(url_for('trip_list'))
+    except DatabaseConnectionError as e:
+        return render_template('errors/db_unavailable.html', db_message=str(e)), 503
+    except HTTPException:
+        raise
+    except Exception as e:
+        current_app.logger.error("Error deleting trip %s for user_id=%s: %s", trip_id, user['user_id'], type(e).__name__)
+        flash("An error occurred while deleting the trip plan.", "error")
+        return redirect(url_for('trip_list'))
+
+
+@user_login_required
+def trip_add_stop(trip_id):
+    user = get_current_user()
+    try:
+        trip = fetch_one(
+            "SELECT trip_id FROM trip_plans WHERE trip_id = %s AND user_id = %s",
+            (trip_id, user['user_id'])
+        )
+        if not trip:
+            abort(404)
+
+        dest_id_raw = request.form.get('destination_id', '').strip()
+        planned_days_raw = request.form.get('planned_days', '1').strip()
+        stop_notes = request.form.get('stop_notes', '').strip()
+
+        try:
+            dest_id = int(dest_id_raw)
+            dest = fetch_one("SELECT destination_id FROM destination_core WHERE destination_id = %s", (dest_id,))
+            if not dest:
+                flash("Selected destination does not exist.", "error")
+                return redirect(url_for('trip_detail', trip_id=trip_id))
+        except (ValueError, TypeError):
+            flash("Invalid destination selected.", "error")
+            return redirect(url_for('trip_detail', trip_id=trip_id))
+
+        try:
+            planned_days = int(planned_days_raw)
+            if planned_days < 1 or planned_days > 30:
+                flash("Stop duration must be between 1 and 30 days.", "error")
+                return redirect(url_for('trip_detail', trip_id=trip_id))
+        except (ValueError, TypeError):
+            flash("Planned stop duration must be a valid number between 1 and 30 days.", "error")
+            return redirect(url_for('trip_detail', trip_id=trip_id))
+
+        with get_db_cursor(commit=True) as cursor:
+            cursor.execute(
+                "SELECT trip_id FROM trip_plans WHERE trip_id = %s AND user_id = %s FOR UPDATE",
+                (trip_id, user['user_id'])
+            )
+            if not cursor.fetchone():
+                abort(404)
+            cursor.execute(
+                "SELECT COALESCE(MAX(visit_order), 0) + 1 AS next_order "
+                "FROM trip_plan_destinations WHERE trip_id = %s",
+                (trip_id,)
+            )
+            next_order = cursor.fetchone()['next_order']
+            cursor.execute("""
+                INSERT INTO trip_plan_destinations (trip_id, destination_id, visit_order, planned_days, stop_notes)
+                VALUES (%s, %s, %s, %s, %s)
+            """, (trip_id, dest_id, next_order, planned_days, stop_notes if stop_notes else None))
+
+        flash("Destination stop added to itinerary.", "success")
+        return redirect(url_for('trip_detail', trip_id=trip_id))
+    except HTTPException:
+        raise
+    except Exception as e:
+        current_app.logger.error("Error adding stop to trip %s: %s", trip_id, type(e).__name__)
+        flash("An error occurred while adding the destination stop.", "error")
+        return redirect(url_for('trip_detail', trip_id=trip_id))
+
+
+@user_login_required
+def trip_update_stop(trip_id, stop_id):
+    user = get_current_user()
+    try:
+        trip = fetch_one(
+            "SELECT trip_id FROM trip_plans WHERE trip_id = %s AND user_id = %s",
+            (trip_id, user['user_id'])
+        )
+        if not trip:
+            abort(404)
+
+        stop = fetch_one(
+            "SELECT stop_id, visit_order FROM trip_plan_destinations WHERE stop_id = %s AND trip_id = %s",
+            (stop_id, trip_id)
+        )
+        if not stop:
+            flash("Stop record not found.", "error")
+            return redirect(url_for('trip_detail', trip_id=trip_id))
+
+        planned_days_raw = request.form.get('planned_days', '1').strip()
+        stop_notes = request.form.get('stop_notes', '').strip()
+
+        try:
+            planned_days = int(planned_days_raw)
+            if planned_days < 1 or planned_days > 30:
+                flash("Stop duration must be between 1 and 30 days.", "error")
+                return redirect(url_for('trip_detail', trip_id=trip_id))
+        except (ValueError, TypeError):
+            flash("Planned stop duration must be a valid number between 1 and 30 days.", "error")
+            return redirect(url_for('trip_detail', trip_id=trip_id))
+
+        execute_query("""
+            UPDATE trip_plan_destinations
+            SET planned_days = %s, stop_notes = %s
+            WHERE stop_id = %s AND trip_id = %s
+        """, (planned_days, stop_notes if stop_notes else None, stop_id, trip_id))
+
+        flash(f"Stop #{stop['visit_order']} details updated successfully.", "success")
+        return redirect(url_for('trip_detail', trip_id=trip_id))
+    except HTTPException:
+        raise
+    except Exception as e:
+        current_app.logger.error("Error updating stop %s in trip %s: %s", stop_id, trip_id, type(e).__name__)
+        flash("An error occurred while updating the stop details.", "error")
+        return redirect(url_for('trip_detail', trip_id=trip_id))
+
+
+@user_login_required
+def trip_add_stop_from_dest(destination_id):
+    user = get_current_user()
+    try:
+        dest = fetch_one("SELECT destination_id FROM destination_core WHERE destination_id = %s", (destination_id,))
+        if not dest:
+            abort(404)
+
+        trip_id_raw = request.form.get('trip_id', '').strip()
+        planned_days_raw = request.form.get('planned_days', '1').strip()
+
+        try:
+            trip_id = int(trip_id_raw)
+            trip = fetch_one(
+                "SELECT trip_id FROM trip_plans WHERE trip_id = %s AND user_id = %s",
+                (trip_id, user['user_id'])
+            )
+            if not trip:
+                flash("Selected trip plan was not found in your account.", "error")
+                return redirect(url_for('destination_detail', destination_id=destination_id))
+        except (ValueError, TypeError):
+            flash("Invalid trip plan selected.", "error")
+            return redirect(url_for('destination_detail', destination_id=destination_id))
+
+        try:
+            planned_days = int(planned_days_raw)
+            if planned_days < 1 or planned_days > 30:
+                flash("Stop duration must be between 1 and 30 days.", "error")
+                return redirect(url_for('destination_detail', destination_id=destination_id))
+        except (ValueError, TypeError):
+            flash("Stop duration must be a valid number between 1 and 30 days.", "error")
+            return redirect(url_for('destination_detail', destination_id=destination_id))
+
+        with get_db_cursor(commit=True) as cursor:
+            cursor.execute(
+                "SELECT trip_id FROM trip_plans WHERE trip_id = %s AND user_id = %s FOR UPDATE",
+                (trip_id, user['user_id'])
+            )
+            if not cursor.fetchone():
+                abort(404)
+            cursor.execute(
+                "SELECT COALESCE(MAX(visit_order), 0) + 1 AS next_order "
+                "FROM trip_plan_destinations WHERE trip_id = %s",
+                (trip_id,)
+            )
+            next_order = cursor.fetchone()['next_order']
+            cursor.execute("""
+                INSERT INTO trip_plan_destinations (trip_id, destination_id, visit_order, planned_days, stop_notes)
+                VALUES (%s, %s, %s, %s, %s)
+            """, (trip_id, destination_id, next_order, planned_days, None))
+
+        flash("Destination added to your selected itinerary!", "success")
+        return redirect(url_for('trip_detail', trip_id=trip_id))
+    except HTTPException:
+        raise
+    except Exception as e:
+        current_app.logger.error("Error adding stop from destination %s: %s", destination_id, type(e).__name__)
+        flash("An error occurred while adding destination to the trip plan.", "error")
+        return redirect(url_for('destination_detail', destination_id=destination_id))
+
+
+@user_login_required
+def trip_delete_stop(trip_id, stop_id):
+    user = get_current_user()
+    try:
+        with get_db_cursor(commit=True) as cursor:
+            cursor.execute(
+                "SELECT trip_id FROM trip_plans WHERE trip_id = %s AND user_id = %s FOR UPDATE",
+                (trip_id, user['user_id'])
+            )
+            if not cursor.fetchone():
+                abort(404)
+            cursor.execute("DELETE FROM trip_plan_destinations WHERE stop_id = %s AND trip_id = %s", (stop_id, trip_id))
+            cursor.execute(
+                "SELECT stop_id FROM trip_plan_destinations WHERE trip_id = %s ORDER BY visit_order ASC",
+                (trip_id,)
+            )
+            remaining = cursor.fetchall()
+            for idx, r in enumerate(remaining, start=1):
+                cursor.execute("UPDATE trip_plan_destinations SET visit_order = %s WHERE stop_id = %s", (-idx, r['stop_id']))
+            for idx, r in enumerate(remaining, start=1):
+                cursor.execute("UPDATE trip_plan_destinations SET visit_order = %s WHERE stop_id = %s", (idx, r['stop_id']))
+
+        flash("Stop removed and sequence re-numbered.", "success")
+        return redirect(url_for('trip_detail', trip_id=trip_id))
+    except HTTPException:
+        raise
+    except Exception as e:
+        current_app.logger.error("Error removing stop %s from trip %s: %s", stop_id, trip_id, type(e).__name__)
+        flash("An error occurred while removing the stop.", "error")
+        return redirect(url_for('trip_detail', trip_id=trip_id))
+
+
+@user_login_required
+def trip_move_stop(trip_id, stop_id, direction):
+    user = get_current_user()
+    try:
+        if direction not in ('up', 'down'):
+            flash("Invalid stop movement direction.", "error")
+            return redirect(url_for('trip_detail', trip_id=trip_id))
+
+        with get_db_cursor(commit=True) as cursor:
+            cursor.execute(
+                "SELECT trip_id FROM trip_plans WHERE trip_id = %s AND user_id = %s FOR UPDATE",
+                (trip_id, user['user_id'])
+            )
+            if not cursor.fetchone():
+                abort(404)
+            cursor.execute(
+                "SELECT visit_order FROM trip_plan_destinations WHERE stop_id = %s AND trip_id = %s",
+                (stop_id, trip_id)
+            )
+            current = cursor.fetchone()
+            if not current:
+                flash("Stop record not found.", "error")
+                return redirect(url_for('trip_detail', trip_id=trip_id))
+
+            curr_order = current['visit_order']
+            target_order = curr_order - 1 if direction == 'up' else curr_order + 1
+            cursor.execute(
+                "SELECT stop_id FROM trip_plan_destinations WHERE trip_id = %s AND visit_order = %s",
+                (trip_id, target_order)
+            )
+            adjacent = cursor.fetchone()
+            if adjacent:
+                adj_id = adjacent['stop_id']
+                cursor.execute("UPDATE trip_plan_destinations SET visit_order = 0 WHERE stop_id = %s", (stop_id,))
+                cursor.execute("UPDATE trip_plan_destinations SET visit_order = %s WHERE stop_id = %s", (curr_order, adj_id))
+                cursor.execute("UPDATE trip_plan_destinations SET visit_order = %s WHERE stop_id = %s", (target_order, stop_id))
+
+        flash("Stop order updated.", "success")
+        return redirect(url_for('trip_detail', trip_id=trip_id))
+    except HTTPException:
+        raise
+    except Exception as e:
+        current_app.logger.error("Error moving stop %s in trip %s: %s", stop_id, trip_id, type(e).__name__)
+        flash("An error occurred while updating stop order.", "error")
+        return redirect(url_for('trip_detail', trip_id=trip_id))

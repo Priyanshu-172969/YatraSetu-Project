@@ -36,7 +36,7 @@
         </div>
     </div>
     <p class="form-hint">
-        <strong>Note on Scope:</strong> Saved itineraries live in the shared public trip-planning workspace persisted in MySQL (the 5-table schema does not include user accounts or private trip ownership).
+        <strong>Private Account Workspace:</strong> Every itinerary created here belongs exclusively to your signed-in account and is persisted securely in MySQL.
     </p>
 </section>
 
@@ -89,8 +89,7 @@
                                  aria-valuemin="0"
                                  aria-valuemax="{{ trip.planned_duration_days }}">
                                 <div class="allocation-meter__fill{% if is_over %} allocation-meter__fill--over{% endif %}"
-                                     data-progress-width="{{ fill_pct }}"
-                                     style="width: {{ fill_pct }}%;"></div>
+                                     data-bar-width="{{ fill_pct }}"></div>
                             </div>
                         </div>
 

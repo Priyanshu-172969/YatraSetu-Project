@@ -14,6 +14,7 @@
     </div>
     <div class="cluster">
         <a href="{{ url_for('destination_create') }}" class="btn btn-primary btn-pill">+ Add New Destination</a>
+        <a href="{{ url_for('manage_legacy_trips') }}" class="btn btn-outline-light btn-pill">Legacy Trips{% if admin_stats and admin_stats.legacy_trip_count %} ({{ admin_stats.legacy_trip_count }}){% endif %}</a>
         <form method="POST" action="{{ url_for('admin_logout') }}" class="inline-form">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button type="submit" class="btn btn-outline-light btn-pill">Logout</button>

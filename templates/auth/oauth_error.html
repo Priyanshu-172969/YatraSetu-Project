@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Authentication Notice — YatraSetu{% endblock %}
+
+{% block content %}
+<div class="error-card">
+    <div class="error-icon-badge" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+    </div>
+    <span class="eyebrow-pill mb-2">{{ provider | title if provider else 'Single Sign-On' }}</span>
+    <h1 class="error-heading">Could Not Complete Sign-In</h1>
+    <p class="error-copy">{{ reason }}</p>
+    <div class="error-actions">
+        <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-pill">Return to Sign In</a>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-secondary btn-pill">Create Account with Email</a>
+        <a href="{{ url_for('home') }}" class="btn btn-secondary btn-pill">Home</a>
+    </div>
+</div>
+{% endblock %}

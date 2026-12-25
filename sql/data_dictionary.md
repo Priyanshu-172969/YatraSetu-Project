@@ -1,108 +1,73 @@
-# YatraSetu: Database Data Dictionary
+# YatraSetu V3 — Data Dictionary (10-Table MySQL 8.0+ / InnoDB Schema)
 
-Database: `yatrasetu_db` (or configured `MYSQL_DATABASE`)  
-DBMS: MySQL Community Server (8.0+)  
-Engine: InnoDB  
-Default Character Set: `utf8mb4`  
-Collation: `utf8mb4_unicode_ci`  
+All tables use `ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`.  
+No destructive statements exist in `sql/schema.sql` or `sql/migrations/v3_001_multi_user_auth.sql`.
 
 ---
 
-## 1. Table: `destination_core`
-Stores primary geographical, municipal, and categorical classifications for all 50 destinations across India.
+## 1. `destination_core` (Public Catalog — 50 rows preserved)
+| Column | Type | Null | Key / Constraint | Description |
+|---|---|---|---|---|
+| `destination_id` | `INT` | NO | PK, AUTO_INCREMENT | Unique destination identifier |
+| `place_name` | `VARCHAR(150)` | NO | — | Official destination name |
+| `locality_city` | `VARCHAR(150)` | NO | — | City or locality |
+| `district` | `VARCHAR(100)` | NO | — | Administrative district |
+| `state_ut` | `VARCHAR(100)` | NO | — | State or Union Territory (28 covered) |
+| `category` | `VARCHAR(100)` | NO | — | Controlled theme category (10 used) |
 
-| Column Name | Data Type | Nullable | Key | Default | Description / Purpose |
-|---|---|---|---|---|---|
-| `destination_id` | `INT` | NO | Primary Key | `AUTO_INCREMENT` | Unique identifier for each destination. Supports explicit IDs during CSV import. |
-| `place_name` | `VARCHAR(150)` | NO | None | None | Official name of the heritage monument, natural site, or pilgrimage location. |
-| `locality_city` | `VARCHAR(150)` | NO | None | None | Immediate town, city, or municipal locality housing the destination. |
-| `district` | `VARCHAR(100)` | NO | None | None | Administrative district of the destination. |
-| `state_ut` | `VARCHAR(100)` | NO | None | None | State or Union Territory of the destination. |
-| `category` | `VARCHAR(100)` | NO | None | None | Controlled tourism category (e.g., `Heritage`, `Religious/Pilgrimage`, `Wildlife`, `Beach/Coastal`). |
+## 2. `destination_details` (1:1 Companion — 50 rows preserved)
+- `destination_id` (`INT`, PK & FK → `destination_core.destination_id`, `ON DELETE CASCADE`)
+- `description`, `best_time_to_visit`, `how_to_reach`, `major_attractions`, `entry_fee_text`, `opening_hours_text`, `primary_official_source_url`, `supporting_source_urls`, `local_languages`
 
----
+## 3. `budget_estimates` (1:N — 150 rows preserved)
+- Surrogate PK: `budget_id`; Natural candidate key: `UNIQUE (destination_id, starting_city)` (`uq_dest_start_city`)
+- FK: `destination_id` → `destination_core.destination_id` (`ON DELETE CASCADE`)
+- 8 cost components (`DECIMAL(10,2)`): `long_distance_round_trip_cost_inr`, `onward_transport_cost_inr`, `local_transport_cost_inr`, `accommodation_cost_inr`, `food_and_water_cost_inr`, `entry_and_mandatory_fees_inr`, `other_essential_cost_inr`, `contingency_cost_inr`
+- Controlled derived column: `estimated_total_budget_inr` enforced to equal the exact 8-component sum via `CHECK (chk_budget_total_exact_sum)`
+- Non-negativity and duration range checks (`chk_budget_non_negative`, `chk_budget_durations`)
 
-## 2. Table: `destination_details`
-Stores descriptive travel logistics, visiting hours, official references, and operational guidelines in a strict 1:1 relationship with `destination_core`.
+## 4. `users` (New in V3 — Registered Traveller Accounts)
+| Column | Type | Null | Key / Constraint | Description |
+|---|---|---|---|---|
+| `user_id` | `INT` | NO | PK, AUTO_INCREMENT | Traveller account identifier |
+| `display_name` | `VARCHAR(120)` | NO | — | User's display name |
+| `email` | `VARCHAR(255)` | NO | UNIQUE (`uq_users_email`) | Lowercased normalized email |
+| `pending_email` | `VARCHAR(255)` | YES | — | Unverified email awaiting confirmation |
+| `password_hash` | `VARCHAR(255)` | YES | — | Werkzeug scrypt/PBKDF2 hash (`NULL` for OAuth-only) |
+| `email_verified` | `TINYINT(1)` | NO | Default `0`, indexed | Email verification flag |
+| `is_active` | `TINYINT(1)` | NO | Default `1`, indexed | Account active flag |
+| `terms_accepted_at` | `TIMESTAMP` | YES | — | Timestamp of Terms & Privacy acceptance |
+| `avatar_url` | `VARCHAR(500)` | YES | — | Allowlisted HTTPS Google/GitHub avatar URL |
+| `session_version` | `INT` | NO | Default `1`, CHECK ≥ 1 | Incremented on password reset/change/revoke-all |
+| `created_at` / `updated_at` / `last_login_at` | `TIMESTAMP` | NO/NO/YES | — | Audit timestamps |
 
-| Column Name | Data Type | Nullable | Key | Default | Description / Purpose |
-|---|---|---|---|---|---|
-| `destination_id` | `INT` | NO | Primary Key, Foreign Key | None | References `destination_core(destination_id)`. Enforces a strict 1:1 relationship (`ON DELETE CASCADE`, `ON UPDATE CASCADE`). |
-| `description` | `TEXT` | NO | None | None | Historical, cultural, ecological, or geographical overview of the location. |
-| `best_time_to_visit` | `VARCHAR(500)` | NO | None | None | Recommended seasonal window, weather advisory, or seasonal closure period. |
-| `how_to_reach` | `TEXT` | NO | None | None | Transit gateways: nearest railway stations, airports, road routes, treks, or harbour ferries. |
-| `major_attractions` | `TEXT` | NO | None | None | Key highlights, viewpoints, monuments, or trails at the site. |
-| `entry_fee_text` | `VARCHAR(500)` | NO | None | None | Admission rules, ticketed vs free entry, safari/permit fees, and verification notices. |
-| `opening_hours_text` | `VARCHAR(500)` | NO | None | None | Operational hours, weekly closures, seasonal openings, or authority confirmation advisories. |
-| `primary_official_source_url` | `VARCHAR(500)` | NO | None | None | Authoritative government, tourism board, ASI, forest department, or UNESCO web address. |
-| `supporting_source_urls` | `TEXT` | YES | None | `NULL` | Pipe-separated (`|`) secondary verified reference URLs. |
-| `local_languages` | `VARCHAR(255)` | NO | None | None | Commonly spoken regional languages in the locality. |
+*Note:* Administrator access remains strictly separate and environment-configured (`ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH`); registering in `users` never grants admin privileges.
 
----
+## 5. `oauth_accounts` (New in V3 — External Provider Links)
+- `oauth_id` (PK), `user_id` (FK → `users.user_id`, `ON DELETE CASCADE`)
+- `provider` (`ENUM('google','github')`), `provider_user_id` (`VARCHAR(255)`), `provider_email` (`VARCHAR(255)`), `provider_email_verified` (`TINYINT(1)`)
+- `UNIQUE (provider, provider_user_id)` (`uq_oauth_provider_uid`): prevents one provider identity mapping to two accounts
+- `UNIQUE (user_id, provider)` (`uq_oauth_user_provider`): one link per provider per user
+- Zero permanently stored OAuth access or refresh tokens
 
-## 3. Table: `budget_estimates`
-Stores itemized indicative planning estimates across 3 departure hubs (`New Delhi`, `Kolkata`, `Bengaluru`) for all 50 destinations (150 records total).
+## 6. `auth_tokens` (New in V3 — Single-Use Hashed Tokens)
+- `token_id` (PK), `user_id` (FK → `users.user_id`, `ON DELETE CASCADE`)
+- `token_hash` (`CHAR(64)`, UNIQUE `uq_auth_token_hash`): SHA-256 hex digest only (never plaintext)
+- `purpose` (`ENUM('email_verify','password_reset','email_change')`), `target_email` (`VARCHAR(255) NULL`)
+- `expires_at` (`DATETIME`, indexed), `used_at` (`DATETIME NULL`)
 
-| Column Name | Data Type | Nullable | Key / Constraint | Default | Description / Purpose |
-|---|---|---|---|---|---|
-| `budget_id` | `INT` | NO | Primary Key (Surrogate) | `AUTO_INCREMENT` | Surrogate unique identifier for each budget route estimate. |
-| `destination_id` | `INT` | NO | Foreign Key, Candidate Key (`uq_dest_start_city`) | None | References `destination_core(destination_id)` (`ON DELETE CASCADE`, `ON UPDATE CASCADE`). |
-| `starting_city` | `VARCHAR(100)` | NO | Candidate Key (`uq_dest_start_city`) | None | Departure hub (`Bengaluru`, `Kolkata`, `New Delhi`). Composite UNIQUE with `destination_id`. |
-| `trip_duration_days` | `INT` | NO | `chk_budget_durations` (`>= 1`) | None | Planned total journey duration in days (including transit). |
-| `accommodation_nights` | `INT` | NO | `chk_budget_durations` (`0 <= nights <= days`) | None | Number of destination lodging nights. |
-| `transport_mode` | `VARCHAR(255)` | NO | None | None | Modeled transit mechanism (e.g., Economy rail/bus, economy air). |
-| `transport_class` | `VARCHAR(255)` | NO | None | None | Indicative seat or berth class assumption (not a live quotation). |
-| `target_travel_period` | `VARCHAR(255)` | NO | None | None | Seasonal pricing assumption window. |
-| `long_distance_round_trip_cost_inr` | `DECIMAL(10,2)` | NO | `>= 0` | None | Modeled round-trip intercity transit allowance in INR. |
-| `onward_transport_cost_inr` | `DECIMAL(10,2)` | NO | `>= 0` | None | Transfer allowance from terminus/airport to destination town in INR. |
-| `local_transport_cost_inr` | `DECIMAL(10,2)` | NO | `>= 0` | None | Local commuting allowance (auto, taxi, bus, boat/ferry) in INR. |
-| `accommodation_cost_inr` | `DECIMAL(10,2)` | NO | `>= 0` | None | Modeled lodging allowance across `accommodation_nights` in INR. |
-| `food_and_water_cost_inr` | `DECIMAL(10,2)` | NO | `>= 0` | None | Modeled daily meals and hydration allowance in INR. |
-| `entry_and_mandatory_fees_inr` | `DECIMAL(10,2)` | NO | `>= 0` | None | Monument tickets, park entry, ILP/PAP, or mandatory fees in INR. |
-| `other_essential_cost_inr` | `DECIMAL(10,2)` | NO | `>= 0` | None | Essential incidentals allowance in INR. |
-| `contingency_cost_inr` | `DECIMAL(10,2)` | NO | `>= 0` | None | Safety contingency buffer (~10% rounded) in INR. |
-| `estimated_total_budget_inr` | `DECIMAL(10,2)` | NO | `chk_budget_total_exact_sum` | None | Controlled derived sum of all 8 cost components in INR, enforced at DB level via `CHECK`. |
-| `calculation_methodology` | `TEXT` | NO | None | None | Transparent breakdown of allowances and assumptions. |
-| `confidence_level` | `VARCHAR(100)` | NO | None | None | Explicit reliability rating (e.g., `Low (indicative planning estimate; live fares not verified)`). |
-| `date_checked` | `DATE` | NO | None | None | ISO verification date (`YYYY-MM-DD`). |
-| `data_status` | `VARCHAR(100)` | NO | None | None | Explicit prototype / indicative planning status. |
-| `limitations` | `TEXT` | YES | None | `NULL` | Clear disclaimers on fare volatility, seasonal access, and non-quotation status. |
-| `source_urls` | `TEXT` | YES | None | `NULL` | Reference links supporting tariff and official portal guidance. |
+## 7. `saved_destinations` (New in V3 — Bookmarks)
+- `saved_id` (PK), `user_id` (FK → `users.user_id`, `ON DELETE CASCADE`), `destination_id` (FK → `destination_core.destination_id`, `ON DELETE CASCADE`), `created_at`
+- `UNIQUE (user_id, destination_id)` (`uq_saved_user_dest`)
 
----
+## 8. `trip_plans` (Updated Non-Destructively in V3)
+- Adds nullable `user_id INT NULL` with index `idx_trip_plans_user_updated (user_id, updated_at)` and FK `fk_trip_owner` → `users.user_id` (`ON DELETE CASCADE`)
+- `user_id IS NULL` is strictly reserved for pre-V3 unassigned legacy itineraries, visible exclusively inside the admin-only `/manage/legacy-trips` workspace
+- `trip_name`, `starting_city`, `planned_duration_days` (`CHECK 1..90`), `notes`, `created_at`, `updated_at`
 
-## 4. Table: `trip_plans`
-Stores itineraries created in the public trip-planning workspace. *(Note: The 5-table schema intentionally omits a user-accounts table; itineraries are shared workspace plans rather than private user-owned records.)*
+## 9. `trip_plan_destinations` (Ordered M:N Junction — preserved)
+- `stop_id` (PK), `trip_id` (FK → `trip_plans`, `ON DELETE CASCADE`), `destination_id` (FK → `destination_core`, `ON DELETE RESTRICT`), `visit_order` (`UNIQUE (trip_id, visit_order)`), `planned_days` (`CHECK 1..30`), `stop_notes`
 
-| Column Name | Data Type | Nullable | Key / Constraint | Default | Description / Purpose |
-|---|---|---|---|---|---|
-| `trip_id` | `INT` | NO | Primary Key | `AUTO_INCREMENT` | Unique identifier for the trip plan. |
-| `trip_name` | `VARCHAR(150)` | NO | None | None | Itinerary title. |
-| `starting_city` | `VARCHAR(100)` | NO | None | None | Departure hub. |
-| `planned_duration_days` | `INT` | NO | `chk_trip_duration_range` (`1..90`) | None | Overall target trip duration in days. |
-| `notes` | `TEXT` | YES | None | `NULL` | Itinerary objectives or reminders. |
-| `created_at` | `TIMESTAMP` | NO | None | `CURRENT_TIMESTAMP` | Creation timestamp. |
-| `updated_at` | `TIMESTAMP` | NO | None | `CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP` | Last update timestamp. |
-
----
-
-## 5. Table: `trip_plan_destinations`
-Associative junction table mapping destinations to trip plans in an ordered sequence (M:N relationship).
-
-| Column Name | Data Type | Nullable | Key / Constraint | Default | Description / Purpose |
-|---|---|---|---|---|---|
-| `stop_id` | `INT` | NO | Primary Key (Surrogate) | `AUTO_INCREMENT` | Surrogate unique identifier for each itinerary stop. |
-| `trip_id` | `INT` | NO | Foreign Key, Candidate Key (`uq_trip_visit_order`) | None | References `trip_plans(trip_id)` (`ON DELETE CASCADE`, `ON UPDATE CASCADE`). |
-| `destination_id` | `INT` | NO | Foreign Key | None | References `destination_core(destination_id)` (`ON DELETE RESTRICT`, `ON UPDATE CASCADE`). |
-| `visit_order` | `INT` | NO | Candidate Key (`uq_trip_visit_order`) | None | Ordered sequence position within a trip (`1, 2, 3...`). Unique with `trip_id`. |
-| `planned_days` | `INT` | NO | `chk_stop_days_range` (`1..30`) | `1` | Days allocated specifically to this stop. |
-| `stop_notes` | `TEXT` | YES | None | `NULL` | Stop-specific notes. |
-
----
-
-## Referential Integrity & Constraint Summary
-1. `destination_details.destination_id` &rarr; `destination_core.destination_id` (`ON DELETE CASCADE`)
-2. `budget_estimates.destination_id` &rarr; `destination_core.destination_id` (`ON DELETE CASCADE`)
-3. `trip_plan_destinations.trip_id` &rarr; `trip_plans.trip_id` (`ON DELETE CASCADE`)
-4. `trip_plan_destinations.destination_id` &rarr; `destination_core.destination_id` (`ON DELETE RESTRICT`)
-5. `budget_estimates` CHECK constraints (`chk_budget_durations`, `chk_budget_non_negative`, `chk_budget_total_exact_sum`) prevent negative values, lodging nights exceeding duration, or out-of-sync derived totals.
+## 10. `rate_limits` (New in V3 — Shared Persistent Throttling)
+- `bucket_key` (`CHAR(64)`, PK): SHA-256 digest of `action:scope` (zero raw emails or IP addresses persisted)
+- `hit_count` (`INT`), `window_started_at` (`DATETIME`), `expires_at` (`DATETIME`, indexed)

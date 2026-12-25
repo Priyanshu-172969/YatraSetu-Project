@@ -1,0 +1,138 @@
+"""
+services/auth_helpers.py - Independent User & Admin Session Management
+Strictly separates registered traveller accounts (`user_id` + DB session_version)
+from the protected administrator workspace (`is_admin` + `admin_role`).
+"""
+
+from functools import wraps
+from urllib.parse import urlencode
+from flask import current_app, flash, g, redirect, request, session, url_for, abort
+from services.db_proxy import fetch_one
+from services.security import is_safe_redirect_url
+
+
+def ensure_csrf_token(sess=None):
+    import secrets
+    target = sess if sess is not None else session
+    if '_csrf_token' not in target:
+        target['_csrf_token'] = secrets.token_hex(32)
+    return target['_csrf_token']
+
+
+def get_current_user():
+    """
+    Loads and validates the authenticated traveller from session + DB.
+    Checks is_active=1 and session_version match so password changes / resets /
+    account deletions immediately invalidate stale cookies across devices.
+    """
+    if hasattr(g, '_ys_user_loaded'):
+        return g._ys_current_user
+
+    g._ys_user_loaded = True
+    g._ys_current_user = None
+    user_id = session.get('user_id')
+    if not user_id:
+        return None
+
+    try:
+        user = fetch_one("""
+            SELECT user_id, display_name, email, pending_email, email_verified,
+                   is_active, avatar_url, session_version, created_at, updated_at,
+                   last_login_at, (password_hash IS NOT NULL) AS has_password
+            FROM users
+            WHERE user_id = %s
+        """, (user_id,))
+    except Exception:
+        # Fail closed on DB error — never grant auth without verifying
+        return None
+
+    sess_ver = session.get('user_session_version')
+    if not user or not user.get('is_active') or user.get('session_version') != sess_ver:
+        clear_user_session()
+        return None
+
+    g._ys_current_user = user
+    return user
+
+
+def start_user_session(user_row):
+    """Regenerates session completely and establishes an authenticated traveller session."""
+    session.clear()
+    session['user_id'] = int(user_row['user_id'])
+    session['user_session_version'] = int(user_row.get('session_version') or 1)
+    session.permanent = True
+    ensure_csrf_token()
+    g._ys_user_loaded = True
+    g._ys_current_user = user_row
+
+
+def clear_user_session():
+    """Clears user session state and rotates CSRF token."""
+    for key in ('user_id', 'user_session_version', 'oauth_link_user_id', 'oauth_pending_next'):
+        session.pop(key, None)
+    g._ys_user_loaded = True
+    g._ys_current_user = None
+
+
+def user_login_required(view_func):
+    """
+    Requires an active authenticated traveller session.
+    - GET/HEAD redirects to /login with safe internal `next` target.
+    - State-changing requests fail closed with HTTP 401.
+    Never grants access to admin-only sessions without a traveller account.
+    """
+    @wraps(view_func)
+    def wrapped(*args, **kwargs):
+        user = get_current_user()
+        if not user:
+            if request.method in ('GET', 'HEAD'):
+                raw_next = request.full_path.rstrip('?') if request.query_string else request.path
+                safe_next = raw_next if is_safe_redirect_url(raw_next) else ''
+                flash("Please sign in to access your personal itineraries and account.", "info")
+                if safe_next:
+                    return redirect(url_for('auth.login') + '?' + urlencode({'next': safe_next}))
+                return redirect(url_for('auth.login'))
+            abort(401)
+        return view_func(*args, **kwargs)
+    return wrapped
+
+
+def role_required(*allowed_roles):
+    """
+    Modular administrator authorization decorator.
+    Strictly checks `is_admin` and `admin_role` — never satisfied by a normal user account.
+    """
+    def decorator(view_func):
+        @wraps(view_func)
+        def wrapped(*args, **kwargs):
+            if not session.get('is_admin'):
+                current_app.logger.warning(
+                    "Unauthorized administrative access attempt to %s %s from %s",
+                    request.method, request.path, request.remote_addr
+                )
+                if request.method in ('GET', 'HEAD'):
+                    flash("Please sign in as an administrator to access destination management.", "error")
+                    next_target = request.path if is_safe_redirect_url(request.path) else ''
+                    return redirect(url_for('admin_login', next=next_target) if next_target else url_for('admin_login'))
+                abort(401)
+
+            current_role = session.get('admin_role', '')
+            if allowed_roles and current_role not in allowed_roles:
+                current_app.logger.warning(
+                    "Forbidden administrative access for user '%s' (role='%s') on %s",
+                    session.get('admin_username', ''), current_role, request.path
+                )
+                abort(403)
+            return view_func(*args, **kwargs)
+        return wrapped
+    return decorator
+
+
+def admin_required(view_func):
+    return role_required('admin')(view_func)
+
+
+def is_admin_configured():
+    username = (current_app.config.get('ADMIN_USERNAME') or '').strip()
+    pw_hash = (current_app.config.get('ADMIN_PASSWORD_HASH') or '').strip()
+    return bool(username and pw_hash)

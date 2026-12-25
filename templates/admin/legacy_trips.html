@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Legacy Unassigned Trips — Admin Workspace — YatraSetu{% endblock %}
+
+{% block content %}
+<nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="{{ url_for('manage_destinations') }}">&larr; Back to Destination Management</a>
+    <span aria-hidden="true">/</span>
+    <span>Legacy Unassigned Trips</span>
+</nav>
+
+<section class="admin-header-banner">
+    <div>
+        <span class="eyebrow-pill eyebrow-pill--light">Protected Migration Governance</span>
+        <h1 class="auth-title font-display">Legacy Pre-V3 Itineraries</h1>
+        <p class="auth-subtitle">
+            Itineraries created before user accounts existed carry <code>user_id IS NULL</code> and are completely hidden from regular users. Assign them only to verified owners or delete unused test plans.
+        </p>
+    </div>
+</section>
+
+{% if legacy_trips %}
+    <div class="table-responsive">
+        <table class="data-table data-table--responsive">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Trip Name &amp; Origin</th>
+                    <th>Duration &amp; Stops</th>
+                    <th>Assign to Registered User</th>
+                    <th>Delete</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for trip in legacy_trips %}
+                    <tr>
+                        <td data-label="ID" class="tabular-nums">#{{ trip.trip_id }}</td>
+                        <td data-label="Trip">
+                            <strong>{{ trip.trip_name }}</strong>
+                            <div class="form-hint">Origin: {{ trip.starting_city }}{% if trip.created_at %} &bull; {{ trip.created_at.strftime('%d %b %Y') }}{% endif %}</div>
+                        </td>
+                        <td data-label="Stats" class="tabular-nums">
+                            {{ trip.planned_duration_days }} days &bull; {{ trip.total_stops }} stop{% if trip.total_stops != 1 %}s{% endif %}
+                        </td>
+                        <td data-label="Assign Owner">
+                            <form method="POST" action="{{ url_for('assign_legacy_trip', trip_id=trip.trip_id) }}" class="cluster">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <label class="sr-only" for="owner_email_{{ trip.trip_id }}">User email</label>
+                                <input type="email" id="owner_email_{{ trip.trip_id }}" name="owner_email" class="form-control" required placeholder="owner@example.com">
+                                <button type="submit" class="btn btn-primary btn-pill btn-sm">Assign</button>
+                            </form>
+                        </td>
+                        <td data-label="Delete">
+                            <button type="button"
+                                    class="btn btn-danger btn-pill btn-sm btn-delete-trigger"
+                                    data-action="{{ url_for('delete_legacy_trip', trip_id=trip.trip_id) }}"
+                                    data-name="{{ trip.trip_name }} (Legacy #{{ trip.trip_id }})"
+                                    data-title="Delete legacy itinerary?"
+                                    data-warning="This permanently deletes this unassigned pre-V3 itinerary and its stops.">
+                                Delete
+                            </button>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="empty-state">
+        <h2 class="empty-state-title">No Unassigned Legacy Itineraries</h2>
+        <p class="empty-state-copy">All itineraries in the database are either assigned to registered accounts or no pre-V3 itineraries remain.</p>
+        <a href="{{ url_for('manage_destinations') }}" class="btn btn-primary btn-pill">Return to Catalog Management</a>
+    </div>
+{% endif %}
+{% endblock %}

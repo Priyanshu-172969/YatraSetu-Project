@@ -164,13 +164,19 @@ class TestFlaskRoutes(unittest.TestCase):
                 self.assertIn(b"1,600.00", response.data)
 
     def test_trip_create_validation(self):
-        """Verifies server-side validation rejects empty trip names."""
-        response = self.client.post('/trips/create', data={
-            'trip_name': '',
-            'starting_city': 'New Delhi',
-            'planned_duration_days': '5'
-        }, follow_redirects=True)
-        self.assertIn(b"Trip name and starting city are required", response.data)
+        """Verifies server-side validation rejects empty trip names for authenticated user."""
+        mock_user = {'user_id': 1, 'display_name': 'Owner', 'email': 'owner@example.com', 'email_verified': 1, 'is_active': 1, 'session_version': 1, 'has_password': 1, 'avatar_url': None}
+        with self.client.session_transaction() as sess:
+            sess['user_id'] = 1
+            sess['user_session_version'] = 1
+        with patch('app.fetch_one', return_value=mock_user):
+            with patch('app.fetch_all', return_value=[]):
+                response = self.client.post('/trips/create', data={
+                    'trip_name': '',
+                    'starting_city': 'New Delhi',
+                    'planned_duration_days': '5'
+                }, follow_redirects=True)
+                self.assertIn(b"Trip name and starting city are required", response.data)
 
     def test_reports_route_completely_removed(self):
         """Verifies the removed /reports route returns 404 and Reports template does not exist."""

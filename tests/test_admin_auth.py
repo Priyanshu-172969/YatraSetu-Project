@@ -246,8 +246,13 @@ class TestAdminAuthAndV2Features(unittest.TestCase):
 
     # Extra V2 UI & Feature verification
     def test_trip_over_allocation_warning_displayed(self):
+        mock_user = {
+            'user_id': 1, 'display_name': 'Owner', 'email': 'owner@example.com',
+            'email_verified': 1, 'is_active': 1, 'session_version': 1, 'has_password': 1, 'avatar_url': None
+        }
         mock_trip = {
             'trip_id': 77,
+            'user_id': 1,
             'trip_name': 'Short Blitz',
             'starting_city': 'New Delhi',
             'planned_duration_days': 3,
@@ -261,7 +266,10 @@ class TestAdminAuthAndV2Features(unittest.TestCase):
                 'locality_city': 'Agra', 'state_ut': 'Uttar Pradesh', 'category': 'Heritage'
             }
         ]
-        with patch('app.fetch_one', return_value=mock_trip):
+        with self.client.session_transaction() as sess:
+            sess['user_id'] = 1
+            sess['user_session_version'] = 1
+        with patch('app.fetch_one', side_effect=lambda q, p=None: mock_user if 'FROM users' in q else mock_trip):
             with patch('app.fetch_all', side_effect=[mock_stops, []]):
                 res = self.client.get('/trips/77')
                 self.assertEqual(res.status_code, 200)

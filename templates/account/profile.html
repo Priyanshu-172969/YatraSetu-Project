@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}Profile &amp; Connected Accounts — YatraSetu{% endblock %}
+
+{% block content %}
+<div class="account-shell">
+    {% include "account/_nav.html" %}
+
+    <div class="stack">
+        <div class="page-header">
+            <div>
+                <span class="micro-label">Account Identity</span>
+                <h1 class="page-title mt-1">Profile Settings</h1>
+                <p class="page-subtitle">Manage your display name, email address, connected OAuth providers, and account deletion.</p>
+            </div>
+        </div>
+
+        <!-- Display Name -->
+        <section class="detail-section">
+            <h2 class="section-heading">Basic Profile</h2>
+            <form method="POST" action="{{ url_for('account.profile') }}" class="stack needs-validation" novalidate>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="update_name">
+                <div class="form-group">
+                    <label class="form-label" for="profile_display_name">Display Name</label>
+                    <input type="text" id="profile_display_name" name="display_name" class="form-control" required minlength="2" maxlength="120" value="{{ account_user.display_name }}" {% if errors.get('display_name') %}aria-invalid="true" aria-describedby="err_profile_name"{% endif %}>
+                    {% if errors.get('display_name') %}<span id="err_profile_name" class="field-error-text">{{ errors.display_name }}</span>{% endif %}
+                </div>
+                <p class="form-hint tabular-nums">
+                    Member since: {{ account_user.created_at.strftime('%d %b %Y') if account_user.created_at else 'N/A' }}
+                    {% if account_user.last_login_at %}&bull; Last sign-in: {{ account_user.last_login_at.strftime('%d %b %Y %H:%M UTC') }}{% endif %}
+                </p>
+                <div>
+                    <button type="submit" class="btn btn-primary btn-pill">Save Display Name</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Email Address Change (Verification Required) -->
+        <section class="detail-section">
+            <h2 class="section-heading">Email Address</h2>
+            <p class="mb-3">Current email: <strong>{{ account_user.email }}</strong>
+                {% if account_user.email_verified %}
+                    <span class="status-chip status-chip--ok">&#10003; Verified</span>
+                {% else %}
+                    <span class="status-chip status-chip--warn">! Unverified</span>
+                {% endif %}
+            </p>
+            {% if account_user.pending_email %}
+                <div class="alert alert-info mb-3">Pending verification for: <strong>{{ account_user.pending_email }}</strong></div>
+            {% endif %}
+            <form method="POST" action="{{ url_for('account.profile') }}" class="stack needs-validation" novalidate>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="change_email">
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="new_email">New Email Address</label>
+                        <input type="email" id="new_email" name="new_email" class="form-control" required placeholder="new@example.com" {% if errors.get('new_email') %}aria-invalid="true" aria-describedby="err_new_email"{% endif %}>
+                        {% if errors.get('new_email') %}<span id="err_new_email" class="field-error-text">{{ errors.new_email }}</span>{% endif %}
+                    </div>
+                    {% if account_user.has_password %}
+                        <div class="form-group">
+                            <label class="form-label" for="email_current_pw">Current Password</label>
+                            <input type="password" id="email_current_pw" name="current_password" class="form-control" required autocomplete="current-password" {% if errors.get('current_password') %}aria-invalid="true" aria-describedby="err_email_pw"{% endif %}>
+                            {% if errors.get('current_password') %}<span id="err_email_pw" class="field-error-text">{{ errors.current_password }}</span>{% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+                <p class="form-hint">Changing your email sends a verification link to the new address. Your current email stays active until confirmed.</p>
+                <div>
+                    <button type="submit" class="btn btn-secondary btn-pill" {% if not email_configured %}disabled aria-describedby="emailSmtpWarn"{% endif %}>Request Email Change</button>
+                    {% if not email_configured %}<p id="emailSmtpWarn" class="form-hint mt-1">Email changes are disabled because SMTP delivery is not configured on this server.</p>{% endif %}
+                </div>
+            </form>
+        </section>
+
+        <!-- Connected OAuth Providers -->
+        <section class="detail-section">
+            <h2 class="section-heading">Connected Sign-In Providers</h2>
+            <p class="form-hint mb-3">Connecting providers only happens while signed in here. Accounts are never auto-merged based on unverified email addresses.</p>
+            <div class="stack">
+                <div class="provider-card">
+                    <div>
+                        <strong>Google</strong>
+                        <p class="form-hint">
+                            {% if 'google' in linked_map %}
+                                Connected ({{ linked_map['google'].provider_email or 'verified ID' }})
+                            {% else %}
+                                Not connected
+                            {% endif %}
+                        </p>
+                    </div>
+                    {% if 'google' in linked_map %}
+                        <form method="POST" action="{{ url_for('auth.unlink_provider', provider='google') }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-danger btn-pill btn-sm">Disconnect</button>
+                        </form>
+                    {% elif google_configured %}
+                        <form method="POST" action="{{ url_for('auth.link_provider', provider='google') }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-primary btn-pill btn-sm">Connect Google</button>
+                        </form>
+                    {% else %}
+                        <span class="status-chip status-chip--info">OAuth Not Configured</span>
+                    {% endif %}
+                </div>
+
+                <div class="provider-card">
+                    <div>
+                        <strong>GitHub</strong>
+                        <p class="form-hint">
+                            {% if 'github' in linked_map %}
+                                Connected ({{ linked_map['github'].provider_email or 'verified ID' }})
+                            {% else %}
+                                Not connected
+                            {% endif %}
+                        </p>
+                    </div>
+                    {% if 'github' in linked_map %}
+                        <form method="POST" action="{{ url_for('auth.unlink_provider', provider='github') }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-danger btn-pill btn-sm">Disconnect</button>
+                        </form>
+                    {% elif github_configured %}
+                        <form method="POST" action="{{ url_for('auth.link_provider', provider='github') }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-primary btn-pill btn-sm">Connect GitHub</button>
+                        </form>
+                    {% else %}
+                        <span class="status-chip status-chip--info">OAuth Not Configured</span>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+
+        <!-- Danger Zone: Separated Account Deletion (MFM #17 & #19) -->
+        <section class="danger-zone-card" aria-labelledby="dangerHeading">
+            <h2 id="dangerHeading" class="section-heading">Delete Account &amp; Personal Data</h2>
+            <p class="form-hint mb-3">
+                Permanently removes your YatraSetu account, saved destinations, OAuth connections, auth tokens, and all itineraries owned by your account. This cannot be undone.
+            </p>
+            <form method="POST" action="{{ url_for('account.delete_account') }}" class="stack">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label" for="confirm_delete_text">Type DELETE to confirm</label>
+                        <input type="text" id="confirm_delete_text" name="confirm_delete" class="form-control" required autocomplete="off" placeholder="DELETE">
+                    </div>
+                    {% if account_user.has_password %}
+                        <div class="form-group">
+                            <label class="form-label" for="delete_current_password">Current Password</label>
+                            <input type="password" id="delete_current_password" name="current_password" class="form-control" required autocomplete="current-password">
+                        </div>
+                    {% endif %}
+                </div>
+                <div>
+                    <button type="submit" id="deleteAccountSubmitBtn" class="btn btn-danger btn-pill" aria-describedby="deleteAccountHelp">
+                        Permanently Delete Account
+                    </button>
+                    <p id="deleteAccountHelp" class="form-hint mt-1">Type DELETE in uppercase above to enable permanent account deletion.</p>
+                </div>
+            </form>
+        </section>
+    </div>
+</div>
+{% endblock %}

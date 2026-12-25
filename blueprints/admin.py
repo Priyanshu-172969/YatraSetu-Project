@@ -1,0 +1,411 @@
+"""
+blueprints/admin.py - Protected Administrator Workspace & Legacy-Trip Governance
+Strictly isolated from registered traveller accounts (`user_id` never grants admin rights).
+"""
+
+import hmac
+from flask import abort, current_app, flash, redirect, render_template, request, session, url_for
+from werkzeug.exceptions import HTTPException
+from db import DatabaseConnectionError
+from services.auth_helpers import admin_required, ensure_csrf_token, is_admin_configured
+from services.db_proxy import execute_query, fetch_all, fetch_one, get_db_cursor
+from services.rate_limit import get_client_ip, is_allowed, record_hit, reset_limit
+from services.security import is_safe_redirect_url, is_valid_http_url, normalize_email, verify_password
+
+
+def _split_urls(raw):
+    if not raw:
+        return []
+    return [u.strip() for u in str(raw).replace(';', '|').split('|') if u.strip()]
+
+
+def admin_login():
+    if session.get('is_admin'):
+        return redirect(url_for('manage_destinations'))
+
+    next_param = request.form.get('next', '') if request.method == 'POST' else request.args.get('next', '')
+    safe_next = next_param if is_safe_redirect_url(next_param) else ''
+
+    if request.method == 'POST':
+        client_ip = get_client_ip(request, int(current_app.config.get('TRUSTED_PROXY_COUNT', 0)))
+        username = request.form.get('username', '').strip()
+        password = request.form.get('password', '')
+
+        if not is_admin_configured():
+            current_app.logger.error("Admin login rejected: ADMIN_USERNAME or ADMIN_PASSWORD_HASH is not configured.")
+            flash(
+                "Administrator authentication is not configured on this server. "
+                "Set ADMIN_USERNAME and ADMIN_PASSWORD_HASH in your environment.",
+                "error"
+            )
+            return render_template('admin/login.html', next_url=safe_next, submitted_username=username), 503
+
+        if not is_allowed('admin_login_ip', client_ip, limit=5, window_seconds=300):
+            current_app.logger.warning("Admin login rate limit triggered from IP %s", client_ip)
+            flash("Too many failed login attempts. Please wait a few minutes before trying again.", "error")
+            return render_template('admin/login.html', next_url=safe_next, submitted_username=username), 429
+
+        if not username or not password:
+            flash("Both username and password are required.", "error")
+            return render_template('admin/login.html', next_url=safe_next, submitted_username=username), 400
+
+        expected_user = (current_app.config.get('ADMIN_USERNAME') or '').strip()
+        expected_hash = (current_app.config.get('ADMIN_PASSWORD_HASH') or '').strip()
+
+        user_matches = hmac.compare_digest(username, expected_user)
+        pass_matches = verify_password(expected_hash, password)
+
+        if user_matches and pass_matches:
+            reset_limit('admin_login_ip', client_ip)
+            session.clear()
+            session['is_admin'] = True
+            session['admin_role'] = 'admin'
+            session['admin_username'] = expected_user
+            session.permanent = True
+            ensure_csrf_token()
+
+            current_app.logger.info("Admin login succeeded for user '%s' from IP %s", expected_user, client_ip)
+            flash(f"Welcome back, {expected_user}. Administrative access granted.", "success")
+            return redirect(safe_next if safe_next else url_for('manage_destinations'))
+
+        record_hit('admin_login_ip', client_ip, 300)
+        current_app.logger.warning("Failed admin login attempt for username '%s' from IP %s", username, client_ip)
+        flash("Invalid administrator username or password.", "error")
+        return render_template('admin/login.html', next_url=safe_next, submitted_username=username), 401
+
+    return render_template('admin/login.html', next_url=safe_next, submitted_username='')
+
+
+def admin_logout():
+    username = session.get('admin_username', 'admin')
+    was_admin = bool(session.get('is_admin'))
+    session.clear()
+    ensure_csrf_token()
+    if was_admin:
+        current_app.logger.info("Admin logout succeeded for user '%s'", username)
+        flash("You have been signed out of the administrative workspace.", "success")
+    return redirect(url_for('home'))
+
+
+@admin_required
+def manage_destinations():
+    try:
+        search_query = request.args.get('q', '').strip()[:120]
+        selected_state = request.args.get('state', '').strip()[:100]
+        selected_category = request.args.get('category', '').strip()[:100]
+
+        where_clauses = []
+        params = []
+        if search_query:
+            where_clauses.append("(c.place_name LIKE %s OR c.locality_city LIKE %s OR c.state_ut LIKE %s)")
+            params.extend([f"%{search_query}%", f"%{search_query}%", f"%{search_query}%"])
+        if selected_state:
+            where_clauses.append("c.state_ut = %s")
+            params.append(selected_state)
+        if selected_category:
+            where_clauses.append("c.category = %s")
+            params.append(selected_category)
+
+        where_sql = ("WHERE " + " AND ".join(where_clauses)) if where_clauses else ""
+
+        destinations = fetch_all(f"""
+            SELECT c.destination_id, c.place_name, c.locality_city, c.district, c.state_ut, c.category,
+                   COUNT(DISTINCT s.trip_id) AS active_trip_count,
+                   COUNT(s.stop_id) AS active_trip_stops,
+                   MAX(CASE WHEN d.destination_id IS NOT NULL THEN 1 ELSE 0 END) AS has_details,
+                   COUNT(DISTINCT b.budget_id) AS budget_count
+            FROM destination_core c
+            LEFT JOIN destination_details d ON c.destination_id = d.destination_id
+            LEFT JOIN budget_estimates b ON c.destination_id = b.destination_id
+            LEFT JOIN trip_plan_destinations s ON c.destination_id = s.destination_id
+            {where_sql}
+            GROUP BY c.destination_id, c.place_name, c.locality_city, c.district, c.state_ut, c.category
+            ORDER BY c.destination_id ASC
+        """, params)
+
+        states = [row['state_ut'] for row in fetch_all("SELECT DISTINCT state_ut FROM destination_core ORDER BY state_ut ASC") if isinstance(row, dict) and 'state_ut' in row]
+        categories = [row['category'] for row in fetch_all("SELECT DISTINCT category FROM destination_core ORDER BY category ASC") if isinstance(row, dict) and 'category' in row]
+        category_distribution = fetch_all("""
+            SELECT category, COUNT(*) AS dest_count
+            FROM destination_core
+            GROUP BY category
+            ORDER BY dest_count DESC, category ASC
+        """)
+
+        total_destinations = fetch_one("SELECT COUNT(*) AS c FROM destination_core")['c']
+        total_states = fetch_one("SELECT COUNT(DISTINCT state_ut) AS c FROM destination_core")['c']
+        total_details = fetch_one("SELECT COUNT(*) AS c FROM destination_details")['c']
+        total_budget_dests = fetch_one("SELECT COUNT(DISTINCT destination_id) AS c FROM budget_estimates")['c']
+        legacy_trip_count = fetch_one("SELECT COUNT(*) AS c FROM trip_plans WHERE user_id IS NULL")['c']
+
+        get_img = current_app.jinja_env.globals.get('get_destination_image')
+        all_ids_rows = fetch_all("SELECT destination_id FROM destination_core")
+        images_present = sum(1 for r in all_ids_rows if isinstance(r, dict) and 'destination_id' in r and get_img and get_img(r['destination_id']) is not None)
+
+        admin_stats = {
+            'total_destinations': total_destinations,
+            'total_states': total_states,
+            'total_categories': len(category_distribution),
+            'total_details': total_details,
+            'total_budget_dests': total_budget_dests,
+            'images_present': images_present,
+            'legacy_trip_count': legacy_trip_count,
+        }
+
+        return render_template(
+            'destinations/manage.html',
+            destinations=destinations,
+            search_query=search_query,
+            selected_state=selected_state,
+            selected_category=selected_category,
+            states=states,
+            categories=categories,
+            category_distribution=category_distribution,
+            admin_stats=admin_stats,
+        )
+    except DatabaseConnectionError as e:
+        return render_template('errors/db_unavailable.html', db_message=str(e)), 503
+
+
+def _extract_destination_form():
+    fields = [
+        'place_name', 'locality_city', 'district', 'state_ut', 'category',
+        'description', 'best_time_to_visit', 'how_to_reach', 'major_attractions',
+        'entry_fee_text', 'opening_hours_text', 'primary_official_source_url',
+        'supporting_source_urls', 'local_languages',
+    ]
+    return {f: request.form.get(f, '').strip() for f in fields}
+
+
+@admin_required
+def destination_create():
+    try:
+        if request.method == 'POST':
+            data = _extract_destination_form()
+            required_keys = [k for k in data if k != 'supporting_source_urls']
+            if any(not data[k] for k in required_keys):
+                flash("All required fields marked with an asterisk (*) must be filled.", "error")
+                return render_template('destinations/form.html', destination=request.form, is_edit=False)
+
+            if not is_valid_http_url(data['primary_official_source_url']):
+                flash("Primary official portal URL must be a valid web address starting with http:// or https://", "error")
+                return render_template('destinations/form.html', destination=request.form, is_edit=False)
+
+            if data['supporting_source_urls']:
+                for u in _split_urls(data['supporting_source_urls']):
+                    if not is_valid_http_url(u):
+                        flash("Supporting source URLs must be valid web addresses starting with http:// or https:// (separated by | if multiple).", "error")
+                        return render_template('destinations/form.html', destination=request.form, is_edit=False)
+
+            with get_db_cursor(commit=True) as cursor:
+                cursor.execute("""
+                    INSERT INTO destination_core (place_name, locality_city, district, state_ut, category)
+                    VALUES (%s, %s, %s, %s, %s)
+                """, (data['place_name'], data['locality_city'], data['district'], data['state_ut'], data['category']))
+                dest_id = cursor.lastrowid
+                cursor.execute("""
+                    INSERT INTO destination_details (
+                        destination_id, description, best_time_to_visit, how_to_reach,
+                        major_attractions, entry_fee_text, opening_hours_text,
+                        primary_official_source_url, supporting_source_urls, local_languages
+                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                """, (
+                    dest_id, data['description'], data['best_time_to_visit'], data['how_to_reach'],
+                    data['major_attractions'], data['entry_fee_text'], data['opening_hours_text'],
+                    data['primary_official_source_url'], data['supporting_source_urls'] or None, data['local_languages']
+                ))
+
+            current_app.logger.info("Admin created destination_id=%s", dest_id)
+            flash(f"Destination '{data['place_name']}' successfully created in database!", "success")
+            return redirect(url_for('destination_detail', destination_id=dest_id))
+
+        return render_template('destinations/form.html', destination=None, is_edit=False)
+    except DatabaseConnectionError as e:
+        return render_template('errors/db_unavailable.html', db_message=str(e)), 503
+    except HTTPException:
+        raise
+    except Exception as e:
+        current_app.logger.error("Error creating destination: %s", type(e).__name__)
+        flash("An error occurred while creating the destination. Please check your inputs.", "error")
+        return render_template('destinations/form.html', destination=request.form, is_edit=False)
+
+
+@admin_required
+def destination_edit(destination_id):
+    try:
+        destination = fetch_one("""
+            SELECT c.*, d.description, d.best_time_to_visit, d.how_to_reach, d.major_attractions,
+                   d.entry_fee_text, d.opening_hours_text, d.primary_official_source_url,
+                   d.supporting_source_urls, d.local_languages
+            FROM destination_core c
+            LEFT JOIN destination_details d ON c.destination_id = d.destination_id
+            WHERE c.destination_id = %s
+        """, (destination_id,))
+        if not destination:
+            abort(404)
+
+        if request.method == 'POST':
+            data = _extract_destination_form()
+            form_data = dict(request.form)
+            form_data['destination_id'] = destination_id
+            required_keys = [k for k in data if k != 'supporting_source_urls']
+            if any(not data[k] for k in required_keys):
+                flash("All required fields marked with an asterisk (*) must be filled.", "error")
+                return render_template('destinations/form.html', destination=form_data, is_edit=True)
+
+            if not is_valid_http_url(data['primary_official_source_url']):
+                flash("Primary official portal URL must be a valid web address starting with http:// or https://", "error")
+                return render_template('destinations/form.html', destination=form_data, is_edit=True)
+
+            if data['supporting_source_urls']:
+                for u in _split_urls(data['supporting_source_urls']):
+                    if not is_valid_http_url(u):
+                        flash("Supporting source URLs must be valid web addresses starting with http:// or https:// (separated by | if multiple).", "error")
+                        return render_template('destinations/form.html', destination=form_data, is_edit=True)
+
+            with get_db_cursor(commit=True) as cursor:
+                cursor.execute("""
+                    UPDATE destination_core
+                    SET place_name = %s, locality_city = %s, district = %s, state_ut = %s, category = %s
+                    WHERE destination_id = %s
+                """, (data['place_name'], data['locality_city'], data['district'], data['state_ut'], data['category'], destination_id))
+                cursor.execute("SELECT destination_id FROM destination_details WHERE destination_id = %s", (destination_id,))
+                if cursor.fetchone():
+                    cursor.execute("""
+                        UPDATE destination_details
+                        SET description = %s, best_time_to_visit = %s, how_to_reach = %s,
+                            major_attractions = %s, entry_fee_text = %s, opening_hours_text = %s,
+                            primary_official_source_url = %s, supporting_source_urls = %s, local_languages = %s
+                        WHERE destination_id = %s
+                    """, (
+                        data['description'], data['best_time_to_visit'], data['how_to_reach'],
+                        data['major_attractions'], data['entry_fee_text'], data['opening_hours_text'],
+                        data['primary_official_source_url'], data['supporting_source_urls'] or None,
+                        data['local_languages'], destination_id
+                    ))
+                else:
+                    cursor.execute("""
+                        INSERT INTO destination_details (
+                            destination_id, description, best_time_to_visit, how_to_reach,
+                            major_attractions, entry_fee_text, opening_hours_text,
+                            primary_official_source_url, supporting_source_urls, local_languages
+                        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                    """, (
+                        destination_id, data['description'], data['best_time_to_visit'], data['how_to_reach'],
+                        data['major_attractions'], data['entry_fee_text'], data['opening_hours_text'],
+                        data['primary_official_source_url'], data['supporting_source_urls'] or None,
+                        data['local_languages']
+                    ))
+
+            current_app.logger.info("Admin updated destination_id=%s", destination_id)
+            flash(f"Destination '{data['place_name']}' successfully updated!", "success")
+            return redirect(url_for('destination_detail', destination_id=destination_id))
+
+        return render_template('destinations/form.html', destination=destination, is_edit=True)
+    except DatabaseConnectionError as e:
+        return render_template('errors/db_unavailable.html', db_message=str(e)), 503
+    except HTTPException:
+        raise
+    except Exception as e:
+        current_app.logger.error("Error updating destination %s: %s", destination_id, type(e).__name__)
+        flash("An error occurred while updating the destination.", "error")
+        form_data = dict(request.form)
+        form_data['destination_id'] = destination_id
+        return render_template('destinations/form.html', destination=form_data, is_edit=True)
+
+
+@admin_required
+def destination_delete(destination_id):
+    try:
+        trip_references = fetch_all("""
+            SELECT DISTINCT t.trip_name
+            FROM trip_plan_destinations s
+            JOIN trip_plans t ON s.trip_id = t.trip_id
+            WHERE s.destination_id = %s
+        """, (destination_id,))
+        if trip_references:
+            trips_str = ", ".join([f"'{r['trip_name']}'" for r in trip_references[:3]])
+            flash(
+                f"Cannot delete destination: It is currently part of active trip plan(s) ({trips_str}). "
+                f"Please remove it from those itineraries before deleting it.",
+                "error"
+            )
+            return redirect(url_for('manage_destinations'))
+
+        dest = fetch_one("SELECT place_name FROM destination_core WHERE destination_id = %s", (destination_id,))
+        if dest:
+            execute_query("DELETE FROM destination_core WHERE destination_id = %s", (destination_id,))
+            current_app.logger.info("Admin deleted destination_id=%s", destination_id)
+            flash(f"Destination '{dest['place_name']}' was successfully deleted from the database.", "success")
+        return redirect(url_for('manage_destinations'))
+    except Exception as e:
+        current_app.logger.error("Error deleting destination %s: %s", destination_id, type(e).__name__)
+        flash("An unexpected error occurred while deleting the destination.", "error")
+        return redirect(url_for('manage_destinations'))
+
+
+@admin_required
+def manage_legacy_trips():
+    """Admin-only view of pre-V3 unassigned trip_plans (user_id IS NULL)."""
+    try:
+        legacy_trips = fetch_all("""
+            SELECT t.trip_id, t.trip_name, t.starting_city, t.planned_duration_days, t.notes,
+                   t.created_at, COUNT(s.stop_id) AS total_stops
+            FROM trip_plans t
+            LEFT JOIN trip_plan_destinations s ON t.trip_id = s.trip_id
+            WHERE t.user_id IS NULL
+            GROUP BY t.trip_id, t.trip_name, t.starting_city, t.planned_duration_days, t.notes, t.created_at
+            ORDER BY t.created_at DESC
+        """)
+        return render_template('admin/legacy_trips.html', legacy_trips=legacy_trips)
+    except DatabaseConnectionError as e:
+        return render_template('errors/db_unavailable.html', db_message=str(e)), 503
+
+
+@admin_required
+def assign_legacy_trip(trip_id):
+    """Assigns a pre-V3 unassigned trip (user_id IS NULL) to an existing verified user by email."""
+    target_email = normalize_email(request.form.get('owner_email'))
+    if not target_email:
+        flash("Enter the target registered user's email address.", "error")
+        return redirect(url_for('manage_legacy_trips'))
+
+    try:
+        trip = fetch_one("SELECT trip_id, trip_name FROM trip_plans WHERE trip_id = %s AND user_id IS NULL", (trip_id,))
+        if not trip:
+            flash("Legacy unassigned itinerary not found.", "error")
+            return redirect(url_for('manage_legacy_trips'))
+
+        user = fetch_one("SELECT user_id, display_name, email FROM users WHERE email = %s AND is_active = 1", (target_email,))
+        if not user:
+            flash("No active registered user account matches that email.", "error")
+            return redirect(url_for('manage_legacy_trips'))
+
+        execute_query(
+            "UPDATE trip_plans SET user_id = %s WHERE trip_id = %s AND user_id IS NULL",
+            (user['user_id'], trip_id)
+        )
+        current_app.logger.info("Admin assigned legacy trip_id=%s to user_id=%s", trip_id, user['user_id'])
+        flash(f"Assigned legacy itinerary '{trip['trip_name']}' to {user['display_name']}.", "success")
+        return redirect(url_for('manage_legacy_trips'))
+    except Exception as e:
+        current_app.logger.error("Error assigning legacy trip %s: %s", trip_id, type(e).__name__)
+        flash("Could not assign legacy itinerary. Please try again.", "error")
+        return redirect(url_for('manage_legacy_trips'))
+
+
+@admin_required
+def delete_legacy_trip(trip_id):
+    try:
+        trip = fetch_one("SELECT trip_name FROM trip_plans WHERE trip_id = %s AND user_id IS NULL", (trip_id,))
+        if not trip:
+            flash("Legacy unassigned itinerary not found.", "error")
+            return redirect(url_for('manage_legacy_trips'))
+        execute_query("DELETE FROM trip_plans WHERE trip_id = %s AND user_id IS NULL", (trip_id,))
+        current_app.logger.info("Admin deleted legacy trip_id=%s", trip_id)
+        flash(f"Deleted legacy itinerary '{trip['trip_name']}'.", "success")
+        return redirect(url_for('manage_legacy_trips'))
+    except Exception as e:
+        current_app.logger.error("Error deleting legacy trip %s: %s", trip_id, type(e).__name__)
+        flash("Could not delete legacy itinerary.", "error")
+        return redirect(url_for('manage_legacy_trips'))
