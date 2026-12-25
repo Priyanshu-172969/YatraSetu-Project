@@ -109,6 +109,13 @@ def get_db_cursor(commit=False, dictionary=True):
             except Exception:
                 pass
         raise DatabaseQueryError(f"Database error ({err.errno}): {err.msg}") from err
+    except Exception:
+        if conn:
+            try:
+                conn.rollback()
+            except Exception:
+                pass
+        raise
     finally:
         if cursor:
             try:

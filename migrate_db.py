@@ -108,15 +108,7 @@ def run_migration(mode='dry-run'):
     print("=" * 64)
 
     try:
-        conn = mysql.connector.connect(
-            host=Config.MYSQL_HOST,
-            port=Config.MYSQL_PORT,
-            user=Config.MYSQL_USER,
-            password=Config.MYSQL_PASSWORD,
-            database=db_name,
-            charset='utf8mb4',
-            autocommit=False,
-        )
+        conn = mysql.connector.connect(**Config.get_db_config(include_database=True, use_admin=True))
         cursor = conn.cursor()
     except mysql.connector.Error as err:
         print(f"[ERROR] MySQL connection failed ({err.errno}): {err.msg}")

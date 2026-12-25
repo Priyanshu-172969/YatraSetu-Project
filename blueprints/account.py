@@ -3,10 +3,11 @@ blueprints/account.py - Authenticated Traveller Dashboard & Account Settings
 Every query is strictly scoped to the authenticated user_id.
 """
 
+import math
 from datetime import datetime, timedelta, timezone
 from flask import Blueprint, abort, current_app, flash, jsonify, redirect, render_template, request, session, url_for
 from db import DatabaseConnectionError
-from services.auth_helpers import clear_user_session, ensure_csrf_token, get_current_user, user_login_required
+from services.auth_helpers import clear_user_session, ensure_csrf_token, get_current_user, has_recent_auth, user_login_required
 from services.db_proxy import fetch_all, fetch_one, get_db_cursor
 from services.email_service import is_email_configured, send_email_change_verification
 from services.oauth_service import is_github_configured, is_google_configured
@@ -102,6 +103,11 @@ def my_trips():
     uid = user['user_id']
     search_query = (request.args.get('q') or '').strip()[:120]
     selected_origin = (request.args.get('origin') or '').strip()[:100]
+    try:
+        page = max(1, int(request.args.get('page', 1)))
+    except (ValueError, TypeError):
+        page = 1
+    per_page = 12
 
     try:
         where_clauses = ["t.user_id = %s"]
@@ -114,6 +120,13 @@ def my_trips():
             params.append(selected_origin)
 
         where_sql = "WHERE " + " AND ".join(where_clauses)
+        count_row = fetch_one(f"SELECT COUNT(*) AS c FROM trip_plans t {where_sql}", params)
+        total_matches = int(count_row['c']) if count_row and 'c' in count_row else 0
+        total_pages = max(1, math.ceil(total_matches / per_page))
+        if page > total_pages:
+            page = total_pages
+        offset = (page - 1) * per_page
+
         trips = fetch_all(f"""
             SELECT t.trip_id, t.trip_name, t.starting_city, t.planned_duration_days, t.notes,
                    t.created_at, t.updated_at, COUNT(s.stop_id) AS total_stops,
@@ -123,7 +136,8 @@ def my_trips():
             {where_sql}
             GROUP BY t.trip_id, t.trip_name, t.starting_city, t.planned_duration_days, t.notes, t.created_at, t.updated_at
             ORDER BY t.updated_at DESC, t.trip_id DESC
-        """, params)
+            LIMIT %s OFFSET %s
+        """, params + [per_page, offset])
 
         origins = [r['starting_city'] for r in fetch_all(
             "SELECT DISTINCT starting_city FROM budget_estimates ORDER BY starting_city ASC"
@@ -135,6 +149,9 @@ def my_trips():
             origins=origins,
             search_query=search_query,
             selected_origin=selected_origin,
+            current_page=page,
+            total_pages=total_pages,
+            total_matches=total_matches,
         )
     except DatabaseConnectionError as e:
         current_app.logger.error("Account DB unavailable: %s", type(e).__name__)
@@ -147,6 +164,18 @@ def saved_places():
     user = get_current_user()
     uid = user['user_id']
     try:
+        page = max(1, int(request.args.get('page', 1)))
+    except (ValueError, TypeError):
+        page = 1
+    per_page = 12
+    try:
+        count_row = fetch_one("SELECT COUNT(*) AS c FROM saved_destinations WHERE user_id = %s", (uid,))
+        total_matches = int(count_row['c']) if count_row and 'c' in count_row else 0
+        total_pages = max(1, math.ceil(total_matches / per_page))
+        if page > total_pages:
+            page = total_pages
+        offset = (page - 1) * per_page
+
         saved = fetch_all("""
             SELECT sd.saved_id, sd.created_at AS saved_at,
                    c.destination_id, c.place_name, c.locality_city, c.district, c.state_ut, c.category,
@@ -156,8 +185,16 @@ def saved_places():
             LEFT JOIN destination_details d ON c.destination_id = d.destination_id
             WHERE sd.user_id = %s
             ORDER BY sd.created_at DESC
-        """, (uid,))
-        return render_template('account/saved.html', account_user=user, saved=saved)
+            LIMIT %s OFFSET %s
+        """, (uid, per_page, offset))
+        return render_template(
+            'account/saved.html',
+            account_user=user,
+            saved=saved,
+            current_page=page,
+            total_pages=total_pages,
+            total_matches=total_matches,
+        )
     except DatabaseConnectionError as e:
         current_app.logger.error("Account DB unavailable: %s", type(e).__name__)
         return render_template('errors/db_unavailable.html'), 503
@@ -193,6 +230,17 @@ def toggle_saved(destination_id):
                 )
                 is_saved = False
             else:
+                max_saved = int(current_app.config.get('MAX_SAVED_PER_USER', 200))
+                cursor.execute("SELECT user_id FROM users WHERE user_id = %s FOR UPDATE", (uid,))
+                cursor.fetchone()
+                cursor.execute("SELECT COUNT(*) AS c FROM saved_destinations WHERE user_id = %s", (uid,))
+                cur_saved = int(cursor.fetchone()['c'])
+                if cur_saved >= max_saved:
+                    msg = f"You have reached the maximum of {max_saved} saved destinations."
+                    if wants_json:
+                        return jsonify({'ok': False, 'error': msg}), 400
+                    flash(msg, "warning")
+                    return redirect(url_for('destination_detail', destination_id=destination_id))
                 cursor.execute(
                     "INSERT INTO saved_destinations (user_id, destination_id) VALUES (%s, %s)",
                     (uid, destination_id)
@@ -264,6 +312,9 @@ def profile():
                     row = fetch_one("SELECT password_hash FROM users WHERE user_id = %s", (uid,))
                     if not verify_password(row['password_hash'] if row else '', current_pw):
                         errors['current_password'] = "Current password is incorrect."
+                elif not has_recent_auth():
+                    flash("For your security, please re-verify your identity with your connected provider before changing your email address.", "warning")
+                    return redirect(url_for('account.profile'))
 
                 if not errors:
                     if not is_email_configured():
@@ -305,6 +356,7 @@ def profile():
             google_configured=is_google_configured(),
             github_configured=is_github_configured(),
             email_configured=is_email_configured(),
+            has_recent_auth=has_recent_auth(),
             errors=errors,
         )
     except DatabaseConnectionError as e:
@@ -343,6 +395,9 @@ def security():
                 row = fetch_one("SELECT password_hash FROM users WHERE user_id = %s", (uid,))
                 if not verify_password(row['password_hash'] if row else '', current_pw):
                     errors['current_password'] = "Current password is incorrect."
+            elif not has_recent_auth():
+                flash("For your security, please re-verify your identity with your connected provider in Profile Settings before setting a password.", "warning")
+                return redirect(url_for('account.profile'))
 
             ok, msg = validate_password_strength(new_pw, email=user['email'])
             if not ok:
@@ -397,6 +452,9 @@ def delete_account():
             if not verify_password(row['password_hash'] if row else '', current_pw):
                 flash("Incorrect password. Your account was not deleted.", "error")
                 return redirect(url_for('account.profile'))
+        elif not has_recent_auth():
+            flash("For your security, please re-verify your identity with your connected provider before permanently deleting your account.", "warning")
+            return redirect(url_for('account.profile'))
 
         with get_db_cursor(commit=True) as cursor:
             # Explicit scoped deletes; legacy NULL-owner trips are never touched

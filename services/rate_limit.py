@@ -112,31 +112,25 @@ def check_and_consume(action, scope, limit, window_seconds):
     expires = now + timedelta(seconds=window_seconds)
     try:
         with get_db_cursor(commit=True) as cursor:
+            # Atomic upsert handles concurrent first hits without resetting window count
+            cursor.execute("""
+                INSERT INTO rate_limits (bucket_key, hit_count, window_started_at, expires_at)
+                VALUES (%s, 1, %s, %s)
+                ON DUPLICATE KEY UPDATE
+                    hit_count = IF(expires_at <= VALUES(window_started_at), 1, hit_count + 1),
+                    window_started_at = IF(expires_at <= VALUES(window_started_at), VALUES(window_started_at), window_started_at),
+                    expires_at = IF(expires_at <= VALUES(window_started_at), VALUES(expires_at), expires_at)
+            """, (key, now, expires))
             cursor.execute(
-                "SELECT hit_count, expires_at FROM rate_limits WHERE bucket_key = %s FOR UPDATE",
+                "SELECT hit_count FROM rate_limits WHERE bucket_key = %s",
                 (key,)
             )
             row = cursor.fetchone()
-            if not row or row['expires_at'] <= now:
-                cursor.execute("""
-                    INSERT INTO rate_limits (bucket_key, hit_count, window_started_at, expires_at)
-                    VALUES (%s, 1, %s, %s)
-                    ON DUPLICATE KEY UPDATE
-                        hit_count = 1,
-                        window_started_at = VALUES(window_started_at),
-                        expires_at = VALUES(expires_at)
-                """, (key, now, expires))
-                return True
-
-            current_hits = int(row['hit_count'])
-            cursor.execute(
-                "UPDATE rate_limits SET hit_count = hit_count + 1 WHERE bucket_key = %s",
-                (key,)
-            )
+            new_hits = int(row['hit_count']) if row else 1
             # Periodic opportunistic pruning of expired rows (cheap indexed DELETE)
-            if current_hits == 1:
+            if new_hits == 1:
                 cursor.execute("DELETE FROM rate_limits WHERE expires_at < %s LIMIT 50", (now,))
-            return current_hits < limit
+            return new_hits <= limit
     except (DatabaseConnectionError, DatabaseQueryError, Exception) as exc:
         current_app.logger.error(
             "Persistent rate limiter failure for action=%s: %s",

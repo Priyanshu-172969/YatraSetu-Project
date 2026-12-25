@@ -4,6 +4,9 @@ Strictly separates registered traveller accounts (`user_id` + DB session_version
 from the protected administrator workspace (`is_admin` + `admin_role`).
 """
 
+import hashlib
+import hmac
+import time
 from functools import wraps
 from urllib.parse import urlencode
 from flask import current_app, flash, g, redirect, request, session, url_for, abort
@@ -18,6 +21,72 @@ def ensure_csrf_token(sess=None):
     if '_csrf_token' not in target:
         target['_csrf_token'] = secrets.token_hex(32)
     return target['_csrf_token']
+
+
+def compute_admin_fingerprint():
+    """Returns a keyed HMAC-SHA256 fingerprint of current admin credentials."""
+    username = (current_app.config.get('ADMIN_USERNAME') or '').strip()
+    pw_hash = (current_app.config.get('ADMIN_PASSWORD_HASH') or '').strip()
+    key = str(current_app.config.get('SECRET_KEY') or '').encode('utf-8')
+    payload = f"{username}\n{pw_hash}".encode('utf-8')
+    return hmac.new(key, payload, hashlib.sha256).hexdigest()
+
+
+def clear_admin_session():
+    """Clears administrator session state without touching unrelated data."""
+    for key in ('is_admin', 'admin_role', 'admin_username', 'admin_cred_fp', 'admin_issued_at'):
+        session.pop(key, None)
+
+
+def is_admin_session_valid():
+    """
+    Validates admin session flags, bounded lifetime, and credential fingerprint.
+    Changing ADMIN_USERNAME or ADMIN_PASSWORD_HASH immediately invalidates old admin sessions.
+    """
+    if not session.get('is_admin'):
+        return False
+    expected_fp = compute_admin_fingerprint()
+    stored_fp = session.get('admin_cred_fp')
+    if stored_fp:
+        if not hmac.compare_digest(str(stored_fp), expected_fp):
+            clear_admin_session()
+            return False
+    elif not current_app.config.get('TESTING'):
+        clear_admin_session()
+        return False
+
+    issued_at = session.get('admin_issued_at')
+    max_age = int(current_app.config.get('ADMIN_SESSION_LIFETIME_HOURS', 2)) * 3600
+    if issued_at is not None:
+        try:
+            if (time.time() - float(issued_at)) > max_age:
+                clear_admin_session()
+                return False
+        except (TypeError, ValueError):
+            clear_admin_session()
+            return False
+    elif not current_app.config.get('TESTING'):
+        clear_admin_session()
+        return False
+    return True
+
+
+def record_recent_auth():
+    """Records timestamp of the latest successful primary/step-up authentication."""
+    session['auth_time'] = time.time()
+
+
+def has_recent_auth(max_age_seconds=None):
+    """Returns True if the user authenticated recently within the step-up window."""
+    auth_time = session.get('auth_time')
+    if auth_time is None:
+        return False
+    window = max_age_seconds if max_age_seconds is not None else int(current_app.config.get('REAUTH_MAX_AGE_SECONDS', 600))
+    try:
+        age = time.time() - float(auth_time)
+        return 0 <= age <= window
+    except (TypeError, ValueError):
+        return False
 
 
 def get_current_user(raise_on_db_error=False):
@@ -80,6 +149,7 @@ def start_user_session(user_row):
     session.clear()
     session['user_id'] = int(user_row['user_id'])
     session['user_session_version'] = int(user_row.get('session_version') or 1)
+    session['auth_time'] = time.time()
     session.permanent = True
     ensure_csrf_token()
     g._ys_user_loaded = True
@@ -88,7 +158,7 @@ def start_user_session(user_row):
 
 def clear_user_session():
     """Clears user session state and rotates CSRF token."""
-    for key in ('user_id', 'user_session_version', 'oauth_link_user_id', 'oauth_pending_next'):
+    for key in ('user_id', 'user_session_version', 'auth_time', 'oauth_link_user_id', 'oauth_link_started_at', 'oauth_reauth_user_id', 'oauth_reauth_started_at', 'oauth_pending_next'):
         session.pop(key, None)
     g._ys_user_loaded = True
     g._ys_current_user = None
@@ -125,7 +195,7 @@ def role_required(*allowed_roles):
     def decorator(view_func):
         @wraps(view_func)
         def wrapped(*args, **kwargs):
-            if not session.get('is_admin'):
+            if not is_admin_session_valid():
                 current_app.logger.warning(
                     "Unauthorized administrative access attempt to %s %s from %s",
                     request.method, request.path, request.remote_addr

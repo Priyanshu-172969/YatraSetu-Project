@@ -139,6 +139,27 @@
             <p class="form-hint mb-3">
                 Permanently removes your YatraSetu account, saved destinations, OAuth connections, auth tokens, and all itineraries owned by your account. This cannot be undone.
             </p>
+            {% if not account_user.has_password and not has_recent_auth %}
+                <div class="alert alert-warning mb-3" role="alert">
+                    <div>
+                        <strong>Recent verification required:</strong> Because this account signs in without a password, re-verify your identity with a linked provider before changing your email or deleting your account.
+                    </div>
+                </div>
+                <div class="cluster mb-3">
+                    {% if 'google' in linked_map and google_configured %}
+                        <form method="POST" action="{{ url_for('auth.reauth_provider', provider='google') }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-secondary btn-pill btn-sm">Re-verify with Google</button>
+                        </form>
+                    {% endif %}
+                    {% if 'github' in linked_map and github_configured %}
+                        <form method="POST" action="{{ url_for('auth.reauth_provider', provider='github') }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-secondary btn-pill btn-sm">Re-verify with GitHub</button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% endif %}
             <form method="POST" action="{{ url_for('account.delete_account') }}" class="stack">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="form-grid-2">

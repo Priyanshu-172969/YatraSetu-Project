@@ -13,7 +13,14 @@ from datetime import datetime, timedelta, timezone
 from urllib.parse import urlencode
 from flask import Blueprint, current_app, flash, redirect, render_template, request, session, url_for
 from db import DatabaseConnectionError
-from services.auth_helpers import clear_user_session, ensure_csrf_token, get_current_user, start_user_session, user_login_required
+from services.auth_helpers import (
+    clear_user_session,
+    ensure_csrf_token,
+    get_current_user,
+    record_recent_auth,
+    start_user_session,
+    user_login_required,
+)
 from services.db_proxy import fetch_one, get_db_cursor
 from services.email_service import (
     is_email_configured,
@@ -28,7 +35,7 @@ from services.oauth_service import (
     is_google_configured,
     oauth,
 )
-from services.rate_limit import check_and_consume, get_client_ip, is_allowed, record_hit, reset_limit
+from services.rate_limit import check_and_consume, get_client_ip, reset_limit
 from services.security import (
     DUMMY_PASSWORD_HASH,
     generate_secure_token,
@@ -326,8 +333,8 @@ def login():
         password = request.form.get('password') or ''
         submitted_email = email
 
-        if not is_allowed('user_login_ip', client_ip, limit=10, window_seconds=300) or (
-            email and not is_allowed('user_login_email', email, limit=6, window_seconds=300)
+        if not check_and_consume('user_login_ip', client_ip, limit=10, window_seconds=300) or (
+            email and not check_and_consume('user_login_email', email, limit=6, window_seconds=300)
         ):
             current_app.logger.warning("User login rate limited for ip=%s email=%s", client_ip, mask_email(email))
             flash("Too many failed sign-in attempts. Please wait a few minutes and try again.", "error")
@@ -350,15 +357,11 @@ def login():
 
         if not user or not user.get('password_hash'):
             verify_password(DUMMY_PASSWORD_HASH, password)
-            record_hit('user_login_ip', client_ip, 300)
-            record_hit('user_login_email', email, 300)
             current_app.logger.warning("Failed user login email=%s ip=%s", mask_email(email), client_ip)
             flash("Invalid email address or password.", "error")
             return render_template('auth/login.html', submitted_email=submitted_email, next_url=safe_next, **_oauth_context()), 401
 
         if not verify_password(user['password_hash'], password):
-            record_hit('user_login_ip', client_ip, 300)
-            record_hit('user_login_email', email, 300)
             current_app.logger.warning("Failed user login user_id=%s ip=%s", user['user_id'], client_ip)
             flash("Invalid email address or password.", "error")
             return render_template('auth/login.html', submitted_email=submitted_email, next_url=safe_next, **_oauth_context()), 401
@@ -538,6 +541,8 @@ def _handle_oauth_identity(identity):
 
     link_uid = session.pop('oauth_link_user_id', None)
     link_started = session.pop('oauth_link_started_at', 0)
+    reauth_uid = session.pop('oauth_reauth_user_id', None)
+    reauth_started = session.pop('oauth_reauth_started_at', 0)
     pending_next = session.pop('oauth_pending_next', '')
     safe_next = pending_next if is_safe_redirect_url(pending_next) else ''
 
@@ -545,11 +550,28 @@ def _handle_oauth_identity(identity):
         link_uid
         and (time.time() - float(link_started or 0)) <= _LINK_TTL_SECONDS
     )
+    is_reauth = bool(
+        reauth_uid
+        and (time.time() - float(reauth_started or 0)) <= _LINK_TTL_SECONDS
+    )
 
     existing_link = fetch_one(
         "SELECT oauth_id, user_id FROM oauth_accounts WHERE provider = %s AND provider_user_id = %s",
         (provider, provider_uid)
     )
+
+    if is_reauth:
+        current_user = get_current_user()
+        if not current_user or int(current_user['user_id']) != int(reauth_uid):
+            flash("Your session expired during identity re-verification. Please sign in and try again.", "error")
+            return redirect(url_for('auth.login'))
+        if not existing_link or int(existing_link['user_id']) != int(current_user['user_id']):
+            flash(f"Re-verification failed: that {provider.title()} account does not match your signed-in account.", "error")
+            return redirect(url_for('account.profile'))
+        record_recent_auth()
+        current_app.logger.info("OAuth step-up re-authentication succeeded user_id=%s provider=%s", current_user['user_id'], provider)
+        flash("Identity re-verified. You may now complete sensitive account actions for the next 10 minutes.", "success")
+        return redirect(safe_next if safe_next else url_for('account.profile'))
 
     if is_linking:
         current_user = get_current_user()
@@ -649,7 +671,7 @@ def _handle_oauth_identity(identity):
 @auth_bp.route('/auth/google')
 def google_login():
     if not is_google_configured():
-        flash("Google sign-in is not configured on this server (set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in .env).", "warning")
+        flash("Google sign-in is currently unavailable on this server.", "warning")
         return redirect(url_for('auth.login'))
 
     if not check_and_consume('oauth_init_ip', _client_ip(), limit=20, window_seconds=300):
@@ -666,7 +688,7 @@ def google_login():
 @auth_bp.route('/auth/google/callback')
 def google_callback():
     if not is_google_configured():
-        return redirect(url_for('auth.oauth_error', provider='google', reason="Google OAuth is not configured on this server."))
+        return redirect(url_for('auth.oauth_error', provider='google', reason="Google sign-in is currently unavailable on this server."))
     if request.args.get('error'):
         return redirect(url_for('auth.oauth_error', provider='google', reason="Google authorization was cancelled or denied."))
     try:
@@ -674,8 +696,9 @@ def google_callback():
         token = client.authorize_access_token()
         identity = extract_google_identity(token)
         return _handle_oauth_identity(identity)
-    except DatabaseConnectionError as e:
-        return render_template('errors/db_unavailable.html', db_message=str(e)), 503
+    except DatabaseConnectionError:
+        current_app.logger.error("Google OAuth callback DB unavailable")
+        return render_template('errors/db_unavailable.html'), 503
     except Exception as exc:
         current_app.logger.warning("Google OAuth callback failed: %s", type(exc).__name__)
         return redirect(url_for('auth.oauth_error', provider='google', reason="Google sign-in could not be verified. Please try again."))
@@ -684,7 +707,7 @@ def google_callback():
 @auth_bp.route('/auth/github')
 def github_login():
     if not is_github_configured():
-        flash("GitHub sign-in is not configured on this server (set GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET in .env).", "warning")
+        flash("GitHub sign-in is currently unavailable on this server.", "warning")
         return redirect(url_for('auth.login'))
 
     if not check_and_consume('oauth_init_ip', _client_ip(), limit=20, window_seconds=300):
@@ -701,7 +724,7 @@ def github_login():
 @auth_bp.route('/auth/github/callback')
 def github_callback():
     if not is_github_configured():
-        return redirect(url_for('auth.oauth_error', provider='github', reason="GitHub OAuth is not configured on this server."))
+        return redirect(url_for('auth.oauth_error', provider='github', reason="GitHub sign-in is currently unavailable on this server."))
     if request.args.get('error'):
         return redirect(url_for('auth.oauth_error', provider='github', reason="GitHub authorization was cancelled or denied."))
     try:
@@ -709,11 +732,44 @@ def github_callback():
         token = client.authorize_access_token()
         identity = extract_github_identity(client, token)
         return _handle_oauth_identity(identity)
-    except DatabaseConnectionError as e:
-        return render_template('errors/db_unavailable.html', db_message=str(e)), 503
+    except DatabaseConnectionError:
+        current_app.logger.error("GitHub OAuth callback DB unavailable")
+        return render_template('errors/db_unavailable.html'), 503
     except Exception as exc:
         current_app.logger.warning("GitHub OAuth callback failed: %s", type(exc).__name__)
         return redirect(url_for('auth.oauth_error', provider='github', reason="GitHub sign-in could not be verified. Please try again."))
+
+
+@auth_bp.route('/auth/reauth/<provider>', methods=['POST'])
+@user_login_required
+def reauth_provider(provider):
+    """Step-up OAuth re-verification for OAuth-only accounts before sensitive actions."""
+    if provider not in ('google', 'github'):
+        flash("Unsupported authentication provider.", "error")
+        return redirect(url_for('account.profile'))
+    configured = is_google_configured() if provider == 'google' else is_github_configured()
+    if not configured:
+        flash(f"{provider.title()} sign-in is currently unavailable on this server.", "warning")
+        return redirect(url_for('account.profile'))
+
+    user = get_current_user()
+    if not check_and_consume('oauth_reauth_ip', _client_ip(), limit=10, window_seconds=300):
+        flash("Too many re-verification attempts. Please wait a few minutes.", "error")
+        return redirect(url_for('account.profile'))
+
+    linked = fetch_one(
+        "SELECT oauth_id FROM oauth_accounts WHERE user_id = %s AND provider = %s",
+        (user['user_id'], provider)
+    )
+    if not linked:
+        flash(f"No {provider.title()} account is linked to your profile.", "error")
+        return redirect(url_for('account.profile'))
+
+    session['oauth_reauth_user_id'] = int(user['user_id'])
+    session['oauth_reauth_started_at'] = time.time()
+    session['oauth_pending_next'] = url_for('account.profile')
+    client = oauth.create_client(provider)
+    return client.authorize_redirect(build_callback_url(provider))
 
 
 @auth_bp.route('/auth/link/<provider>', methods=['POST'])

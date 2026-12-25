@@ -54,6 +54,11 @@ def trip_create():
             flash("Trip name or starting city exceeds the maximum allowed length.", "error")
             return redirect(url_for('trip_list'))
 
+        max_notes = int(current_app.config.get('MAX_TRIP_NOTES_LENGTH', 2000))
+        if len(notes) > max_notes:
+            flash(f"Trip notes must be {max_notes} characters or fewer.", "error")
+            return redirect(url_for('trip_list'))
+
         try:
             days = int(planned_duration_raw)
             if days < 1 or days > 90:
@@ -63,13 +68,28 @@ def trip_create():
             flash("Planned duration must be a valid number of days (1-90).", "error")
             return redirect(url_for('trip_list'))
 
-        trip_id = execute_query("""
-            INSERT INTO trip_plans (user_id, trip_name, starting_city, planned_duration_days, notes)
-            VALUES (%s, %s, %s, %s, %s)
-        """, (user['user_id'], trip_name, starting_city, days, notes if notes else None))
+        max_trips = int(current_app.config.get('MAX_TRIPS_PER_USER', 50))
+        with get_db_cursor(commit=True) as cursor:
+            cursor.execute("SELECT user_id FROM users WHERE user_id = %s FOR UPDATE", (user['user_id'],))
+            cursor.fetchone()
+            cursor.execute("SELECT COUNT(*) AS c FROM trip_plans WHERE user_id = %s", (user['user_id'],))
+            cur_count = int(cursor.fetchone()['c'])
+            if cur_count >= max_trips:
+                flash(f"You have reached the maximum of {max_trips} itineraries per account.", "warning")
+                return redirect(url_for('trip_list'))
+            cursor.execute("""
+                INSERT INTO trip_plans (user_id, trip_name, starting_city, planned_duration_days, notes)
+                VALUES (%s, %s, %s, %s, %s)
+            """, (user['user_id'], trip_name, starting_city, days, notes if notes else None))
+            trip_id = cursor.lastrowid
 
         flash(f"Trip plan '{trip_name}' created successfully!", "success")
         return redirect(url_for('trip_detail', trip_id=trip_id))
+    except DatabaseConnectionError:
+        current_app.logger.error("Trip create DB unavailable")
+        return render_template('errors/db_unavailable.html'), 503
+    except HTTPException:
+        raise
     except Exception as e:
         current_app.logger.error("Error creating trip plan for user_id=%s: %s", user['user_id'], type(e).__name__)
         flash("An unexpected error occurred while creating the trip plan. Please try again.", "error")
@@ -127,6 +147,11 @@ def trip_edit(trip_id):
 
             if len(trip_name) > 150 or len(starting_city) > 100:
                 flash("Trip name or starting city exceeds the maximum allowed length.", "error")
+                return redirect(url_for('trip_edit', trip_id=trip_id))
+
+            max_notes = int(current_app.config.get('MAX_TRIP_NOTES_LENGTH', 2000))
+            if len(notes) > max_notes:
+                flash(f"Trip notes must be {max_notes} characters or fewer.", "error")
                 return redirect(url_for('trip_edit', trip_id=trip_id))
 
             try:
@@ -200,6 +225,11 @@ def trip_add_stop(trip_id):
         planned_days_raw = request.form.get('planned_days', '1').strip()
         stop_notes = request.form.get('stop_notes', '').strip()
 
+        max_stop_notes = int(current_app.config.get('MAX_STOP_NOTES_LENGTH', 1000))
+        if len(stop_notes) > max_stop_notes:
+            flash(f"Stop notes must be {max_stop_notes} characters or fewer.", "error")
+            return redirect(url_for('trip_detail', trip_id=trip_id))
+
         try:
             dest_id = int(dest_id_raw)
             dest = fetch_one("SELECT destination_id FROM destination_core WHERE destination_id = %s", (dest_id,))
@@ -219,6 +249,7 @@ def trip_add_stop(trip_id):
             flash("Planned stop duration must be a valid number between 1 and 30 days.", "error")
             return redirect(url_for('trip_detail', trip_id=trip_id))
 
+        max_stops = int(current_app.config.get('MAX_STOPS_PER_TRIP', 40))
         with get_db_cursor(commit=True) as cursor:
             cursor.execute(
                 "SELECT trip_id FROM trip_plans WHERE trip_id = %s AND user_id = %s FOR UPDATE",
@@ -226,6 +257,10 @@ def trip_add_stop(trip_id):
             )
             if not cursor.fetchone():
                 abort(404)
+            cursor.execute("SELECT COUNT(*) AS c FROM trip_plan_destinations WHERE trip_id = %s", (trip_id,))
+            if int(cursor.fetchone()['c']) >= max_stops:
+                flash(f"This itinerary has reached the maximum of {max_stops} stops.", "warning")
+                return redirect(url_for('trip_detail', trip_id=trip_id))
             cursor.execute(
                 "SELECT COALESCE(MAX(visit_order), 0) + 1 AS next_order "
                 "FROM trip_plan_destinations WHERE trip_id = %s",
@@ -239,6 +274,9 @@ def trip_add_stop(trip_id):
 
         flash("Destination stop added to itinerary.", "success")
         return redirect(url_for('trip_detail', trip_id=trip_id))
+    except DatabaseConnectionError:
+        current_app.logger.error("Trip add_stop DB unavailable")
+        return render_template('errors/db_unavailable.html'), 503
     except HTTPException:
         raise
     except Exception as e:
@@ -269,6 +307,11 @@ def trip_update_stop(trip_id, stop_id):
         planned_days_raw = request.form.get('planned_days', '1').strip()
         stop_notes = request.form.get('stop_notes', '').strip()
 
+        max_stop_notes = int(current_app.config.get('MAX_STOP_NOTES_LENGTH', 1000))
+        if len(stop_notes) > max_stop_notes:
+            flash(f"Stop notes must be {max_stop_notes} characters or fewer.", "error")
+            return redirect(url_for('trip_detail', trip_id=trip_id))
+
         try:
             planned_days = int(planned_days_raw)
             if planned_days < 1 or planned_days > 30:
@@ -286,6 +329,9 @@ def trip_update_stop(trip_id, stop_id):
 
         flash(f"Stop #{stop['visit_order']} details updated successfully.", "success")
         return redirect(url_for('trip_detail', trip_id=trip_id))
+    except DatabaseConnectionError:
+        current_app.logger.error("Trip update_stop DB unavailable")
+        return render_template('errors/db_unavailable.html'), 503
     except HTTPException:
         raise
     except Exception as e:
@@ -327,6 +373,7 @@ def trip_add_stop_from_dest(destination_id):
             flash("Stop duration must be a valid number between 1 and 30 days.", "error")
             return redirect(url_for('destination_detail', destination_id=destination_id))
 
+        max_stops = int(current_app.config.get('MAX_STOPS_PER_TRIP', 40))
         with get_db_cursor(commit=True) as cursor:
             cursor.execute(
                 "SELECT trip_id FROM trip_plans WHERE trip_id = %s AND user_id = %s FOR UPDATE",
@@ -334,6 +381,10 @@ def trip_add_stop_from_dest(destination_id):
             )
             if not cursor.fetchone():
                 abort(404)
+            cursor.execute("SELECT COUNT(*) AS c FROM trip_plan_destinations WHERE trip_id = %s", (trip_id,))
+            if int(cursor.fetchone()['c']) >= max_stops:
+                flash(f"This itinerary has reached the maximum of {max_stops} stops.", "warning")
+                return redirect(url_for('trip_detail', trip_id=trip_id))
             cursor.execute(
                 "SELECT COALESCE(MAX(visit_order), 0) + 1 AS next_order "
                 "FROM trip_plan_destinations WHERE trip_id = %s",
@@ -347,6 +398,9 @@ def trip_add_stop_from_dest(destination_id):
 
         flash("Destination added to your selected itinerary!", "success")
         return redirect(url_for('trip_detail', trip_id=trip_id))
+    except DatabaseConnectionError:
+        current_app.logger.error("Trip add_stop_from_dest DB unavailable")
+        return render_template('errors/db_unavailable.html'), 503
     except HTTPException:
         raise
     except Exception as e:
@@ -379,6 +433,9 @@ def trip_delete_stop(trip_id, stop_id):
 
         flash("Stop removed and sequence re-numbered.", "success")
         return redirect(url_for('trip_detail', trip_id=trip_id))
+    except DatabaseConnectionError:
+        current_app.logger.error("Trip delete_stop DB unavailable")
+        return render_template('errors/db_unavailable.html'), 503
     except HTTPException:
         raise
     except Exception as e:
@@ -426,6 +483,9 @@ def trip_move_stop(trip_id, stop_id, direction):
 
         flash("Stop order updated.", "success")
         return redirect(url_for('trip_detail', trip_id=trip_id))
+    except DatabaseConnectionError:
+        current_app.logger.error("Trip move_stop DB unavailable")
+        return render_template('errors/db_unavailable.html'), 503
     except HTTPException:
         raise
     except Exception as e:

@@ -173,13 +173,7 @@ def init_database():
     print("=" * 60)
 
     try:
-        conn = mysql.connector.connect(
-            host=Config.MYSQL_HOST,
-            port=Config.MYSQL_PORT,
-            user=Config.MYSQL_USER,
-            password=Config.MYSQL_PASSWORD,
-            charset='utf8mb4'
-        )
+        conn = mysql.connector.connect(**Config.get_db_config(include_database=False, use_admin=True))
         cursor = conn.cursor()
         print("[OK] Connected to MySQL Server successfully.")
     except mysql.connector.Error as err:

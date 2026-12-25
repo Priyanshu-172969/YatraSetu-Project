@@ -56,6 +56,17 @@
                     </article>
                 {% endfor %}
             </div>
+            {% if total_pages and total_pages > 1 %}
+                <nav class="pagination" aria-label="Saved destinations pages">
+                    {% if current_page > 1 %}
+                        <a href="{{ url_for('account.saved_places', page=current_page - 1) }}" class="btn btn-secondary btn-pill btn-sm">&laquo; Previous</a>
+                    {% endif %}
+                    <span class="form-hint tabular-nums">Page {{ current_page }} of {{ total_pages }} ({{ total_matches }} total)</span>
+                    {% if current_page < total_pages %}
+                        <a href="{{ url_for('account.saved_places', page=current_page + 1) }}" class="btn btn-secondary btn-pill btn-sm">Next &raquo;</a>
+                    {% endif %}
+                </nav>
+            {% endif %}
         {% else %}
             <div class="empty-state">
                 <h2 class="empty-state-title">Your Shortlist Is Empty</h2>

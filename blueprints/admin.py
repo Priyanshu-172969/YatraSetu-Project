@@ -4,12 +4,20 @@ Strictly isolated from registered traveller accounts (`user_id` never grants adm
 """
 
 import hmac
+import time
 from flask import abort, current_app, flash, redirect, render_template, request, session, url_for
 from werkzeug.exceptions import HTTPException
 from db import DatabaseConnectionError
-from services.auth_helpers import admin_required, ensure_csrf_token, is_admin_configured
+from services.auth_helpers import (
+    admin_required,
+    clear_admin_session,
+    compute_admin_fingerprint,
+    ensure_csrf_token,
+    is_admin_configured,
+    is_admin_session_valid,
+)
 from services.db_proxy import execute_query, fetch_all, fetch_one, get_db_cursor
-from services.rate_limit import get_client_ip, is_allowed, record_hit, reset_limit
+from services.rate_limit import check_and_consume, get_client_ip, reset_limit
 from services.security import is_safe_redirect_url, is_valid_http_url, normalize_email, verify_password
 
 
@@ -20,7 +28,7 @@ def _split_urls(raw):
 
 
 def admin_login():
-    if session.get('is_admin'):
+    if is_admin_session_valid():
         return redirect(url_for('manage_destinations'))
 
     next_param = request.form.get('next', '') if request.method == 'POST' else request.args.get('next', '')
@@ -36,7 +44,7 @@ def admin_login():
             flash("Administrator sign-in is currently unavailable until server setup is completed.", "error")
             return render_template('admin/login.html', next_url=safe_next, submitted_username=username), 503
 
-        if not is_allowed('admin_login_ip', client_ip, limit=5, window_seconds=300):
+        if not check_and_consume('admin_login_ip', client_ip, limit=5, window_seconds=300):
             current_app.logger.warning("Admin login rate limit triggered from IP %s", client_ip)
             flash("Too many failed login attempts. Please wait a few minutes before trying again.", "error")
             return render_template('admin/login.html', next_url=safe_next, submitted_username=username), 429
@@ -57,15 +65,17 @@ def admin_login():
             session['is_admin'] = True
             session['admin_role'] = 'admin'
             session['admin_username'] = expected_user
+            session['admin_cred_fp'] = compute_admin_fingerprint()
+            session['admin_issued_at'] = time.time()
             session.permanent = True
             ensure_csrf_token()
 
-            current_app.logger.info("Admin login succeeded for user '%s' from IP %s", expected_user, client_ip)
+            current_app.logger.info("Admin login succeeded for role='admin' from IP %s", client_ip)
             flash(f"Welcome back, {expected_user}. Administrative access granted.", "success")
             return redirect(safe_next if safe_next else url_for('manage_destinations'))
 
-        record_hit('admin_login_ip', client_ip, 300)
-        current_app.logger.warning("Failed admin login attempt for username '%s' from IP %s", username, client_ip)
+        masked_user = (username[:1] + '***') if username else '***'
+        current_app.logger.warning("Failed admin login attempt (user=%s) from IP %s", masked_user, client_ip)
         flash("Invalid administrator username or password.", "error")
         return render_template('admin/login.html', next_url=safe_next, submitted_username=username), 401
 
@@ -73,12 +83,12 @@ def admin_login():
 
 
 def admin_logout():
-    username = session.get('admin_username', 'admin')
     was_admin = bool(session.get('is_admin'))
+    clear_admin_session()
     session.clear()
     ensure_csrf_token()
     if was_admin:
-        current_app.logger.info("Admin logout succeeded for user '%s'", username)
+        current_app.logger.info("Admin logout succeeded")
         flash("You have been signed out of the administrative workspace.", "success")
     return redirect(url_for('home'))
 

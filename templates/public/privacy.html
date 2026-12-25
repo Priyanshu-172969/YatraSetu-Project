@@ -10,19 +10,33 @@
 
     <h2>1. Information We Collect</h2>
     <ul>
-        <li><strong>Account basics:</strong> Display name, normalized email address, verification status, and account timestamps.</li>
-        <li><strong>Authentication data:</strong> A one-way Werkzeug password hash (never plaintext) or, if you sign in via Google/GitHub, the provider's stable user ID and verified email address. We do not permanently store OAuth access tokens.</li>
+        <li><strong>Account basics:</strong> Display name, normalized email address, pending email change address (when requested), verification status, and account timestamps.</li>
+        <li><strong>Authentication data:</strong> A one-way Werkzeug password hash (never plaintext) or, if you sign in via Google/GitHub, the provider's stable user ID, verified email address, and optionally an HTTPS avatar URL. We do not permanently store OAuth access or refresh tokens.</li>
         <li><strong>Travel-planning content:</strong> Private itineraries, destination stops, notes, and saved destinations that you explicitly create.</li>
-        <li><strong>Security records:</strong> SHA-256 hashed single-use verification/reset tokens and hashed rate-limit keys for abuse prevention.</li>
+        <li><strong>Security &amp; abuse-prevention records:</strong> SHA-256 hashed single-use verification/reset tokens, SHA-256 hashed rate-limit bucket keys, and server-side security event logs (masking emails and avoiding plaintext passwords or raw tokens).</li>
     </ul>
 
     <h2>2. Cookies &amp; Analytics</h2>
     <p>YatraSetu uses only an essential <code>HttpOnly</code> session cookie (<code>yatrasetu_session</code>) for authentication, CSRF protection, and flash messages. No advertising pixels, third-party trackers, or session-replay scripts are loaded.</p>
 
-    <h2>3. How Information Is Used</h2>
+    <h2>3. Infrastructure &amp; External Service Processing</h2>
+    <ul>
+        <li><strong>Application &amp; database hosting:</strong> Hosted on <code>[OWNER TO CONFIRM: hosting provider &amp; region]</code> with MySQL storage on <code>[OWNER TO CONFIRM: database provider &amp; TLS policy]</code>.</li>
+        <li><strong>Transactional email (SMTP):</strong> Verification, email-change, and password-reset messages are delivered via <code>[OWNER TO CONFIRM: SMTP provider]</code> when configured.</li>
+        <li><strong>Optional OAuth providers:</strong> If you choose Google or GitHub sign-in, authentication occurs directly with Google LLC or GitHub, Inc. under their respective privacy policies.</li>
+    </ul>
+
+    <h2>4. How Information Is Used</h2>
     <p>Account data is used strictly to authenticate you, isolate your private itineraries from other travellers, deliver requested verification or password-reset emails, and protect the service from abuse.</p>
 
-    <h2>4. Account Deletion &amp; Data Control</h2>
-    <p>You may permanently delete your account, saved destinations, OAuth connections, tokens, and all personal itineraries at any time from <strong>Profile Settings &rarr; Delete Account</strong>.</p>
+    <h2>5. Retention, Deletion &amp; Backups</h2>
+    <ul>
+        <li>You may permanently delete your account, saved destinations, OAuth connections, tokens, and all personal itineraries at any time from <strong>Profile Settings &rarr; Delete Account</strong>.</li>
+        <li>Security log retention window: <code>[OWNER TO CONFIRM: server log retention period]</code>.</li>
+        <li>Database backup retention after account deletion: <code>[OWNER TO CONFIRM: backup retention &amp; purge window]</code>.</li>
+    </ul>
+
+    <h2>6. Privacy Contact</h2>
+    <p>For privacy inquiries or data-removal requests regarding legacy records, contact <code>[OWNER TO CONFIRM: privacy contact email / legal entity]</code>.</p>
 </article>
 {% endblock %}

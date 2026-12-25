@@ -20,7 +20,7 @@ from db import (
     fetch_one,
     get_db_cursor,
 )
-from services.auth_helpers import ensure_csrf_token, get_current_user, is_admin_configured
+from services.auth_helpers import ensure_csrf_token, get_current_user, is_admin_configured, is_admin_session_valid
 from services.oauth_service import init_oauth
 from services.rate_limit import _MEM_BUCKETS as _LOGIN_ATTEMPTS
 from services.security import apply_security_headers, is_safe_redirect_url, is_valid_http_url
@@ -202,19 +202,26 @@ def create_app():
                 flask_app.logger.warning("CSRF validation failed for %s %s", request.method, request.path)
                 abort(400, description="Your form session expired or could not be verified. Please refresh the page and try again.")
 
-    # Defense-in-depth HTTP security headers + no-store for authenticated/auth routes
+    # Defense-in-depth HTTP security headers + no-store for authenticated/personalized/auth routes
     @flask_app.after_request
     def add_security_headers(response):
         p = request.path or ''
+        if p.startswith('/static/'):
+            return apply_security_headers(
+                response,
+                is_sensitive=False,
+                https_enabled=bool(flask_app.config.get('SESSION_COOKIE_SECURE')),
+            )
+        has_session = bool(session.get('user_id') or session.get('is_admin'))
         sensitive = (
-            p.startswith('/account')
+            has_session
+            or p.startswith('/account')
             or p.startswith('/admin')
             or p.startswith('/manage')
             or p.startswith('/auth/')
             or p in ('/login', '/register', '/forgot-password')
             or p.startswith('/reset-password')
             or p.startswith('/verify-email')
-            or (p.startswith('/trips') and bool(session.get('user_id')))
         )
         return apply_security_headers(
             response,
@@ -245,12 +252,13 @@ def create_app():
                     cache['ts'] = now
             except Exception:
                 catalog_total = None
+        admin_active = is_admin_session_valid()
         return {
             'current_user': user,
             'is_authenticated': bool(user),
-            'is_admin': bool(session.get('is_admin')),
-            'admin_username': session.get('admin_username', '') if session.get('is_admin') else '',
-            'admin_role': session.get('admin_role', '') if session.get('is_admin') else '',
+            'is_admin': admin_active,
+            'admin_username': session.get('admin_username', '') if admin_active else '',
+            'admin_role': session.get('admin_role', '') if admin_active else '',
             'admin_configured': is_admin_configured(),
             'allowed_categories': ALLOWED_CATEGORIES,
             'canonical_url': canonical,
