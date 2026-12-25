@@ -51,6 +51,11 @@ def get_current_user():
         clear_user_session()
         return None
 
+    # Enforce REQUIRE_EMAIL_VERIFICATION consistently on existing sessions as well as fresh logins
+    if current_app.config.get('REQUIRE_EMAIL_VERIFICATION', True) and not user.get('email_verified'):
+        clear_user_session()
+        return None
+
     g._ys_current_user = user
     return user
 

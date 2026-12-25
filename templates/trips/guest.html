@@ -4,47 +4,50 @@
 {% block meta_description %}Plan private multi-stop Indian itineraries, allocate stay durations, reorder stops, and compare hub budgets with a free YatraSetu account.{% endblock %}
 
 {% block content %}
-<section class="hero-card hero-v3" aria-labelledby="guestPlannerHeading">
+<section class="auth-split-shell" aria-labelledby="guestPlannerHeading">
     {% set planner_photo = 3 | destination_image %}
-    {% if planner_photo %}
-        <img src="{{ url_for('static', filename=planner_photo.path) }}" alt="" class="hero-v3-bg" fetchpriority="high" decoding="async">
-    {% endif %}
-    <div class="hero-v3-scrim" aria-hidden="true"></div>
-    <div class="hero-content">
-        <span class="eyebrow-pill eyebrow-pill--light hero-tag">Private Itinerary Workspace</span>
-        <h1 id="guestPlannerHeading" class="hero-title">Build Private Multi-Stop Indian Itineraries</h1>
-        <p class="hero-lead">
-            Sign in to create itineraries linked exclusively to your account. Sequence stops across 50 curated destinations, allocate stay days, and receive automatic over-allocation warnings.
-        </p>
-        <div class="hero-actions">
+    <aside class="auth-split-aside">
+        {% if planner_photo %}
+            <img src="{{ url_for('static', filename=planner_photo.path) }}" alt="" class="auth-split-aside__bg" fetchpriority="high" decoding="async">
+        {% endif %}
+        <div class="auth-split-aside__scrim" aria-hidden="true"></div>
+        <div>
+            <span class="eyebrow-pill eyebrow-pill--light">Private by Default</span>
+            <h1 id="guestPlannerHeading" class="font-display mt-2 auth-aside-title">
+                Build Private Multi-Stop Indian Itineraries
+            </h1>
+            <p class="mt-2 auth-aside-note">
+                No traveller can view, edit, or delete another user's saved trips. Every plan is owned strictly by your authenticated account.
+            </p>
+        </div>
+        <div class="cluster">
             <a href="{{ url_for('auth.register', next=url_for('trip_list')) }}" class="btn btn-primary btn-pill">Create Free Account</a>
             <a href="{{ url_for('auth.login', next=url_for('trip_list')) }}" class="btn btn-outline-light btn-pill">Sign In</a>
         </div>
-    </div>
-    <div class="hero-emblem-showcase hero-emblem-panel">
-        <img src="{{ url_for('static', filename='images/hero-emblem.png') }}" alt="YatraSetu Heritage Emblem" class="hero-emblem-img" width="132" height="110" decoding="async">
-        <span class="hero-emblem-caption">Private by Default</span>
-        <p class="hero-emblem-sub">No traveller can view, edit, or delete another user's saved trips.</p>
-    </div>
-</section>
+    </aside>
 
-<section class="section-v3" aria-labelledby="plannerFeaturesHeading">
-    <h2 id="plannerFeaturesHeading" class="page-title mb-2">What You Can Do Inside Your Trip Planner</h2>
-    <div class="trip-benefits-grid">
-        <div class="detail-section">
-            <span class="micro-label">Step 1</span>
-            <h3 class="section-heading mt-1">Choose Origin &amp; Duration</h3>
-            <p class="form-hint">Start from {% if starting_cities %}{{ starting_cities | join(', ') }}{% else %}New Delhi, Kolkata, or Bengaluru{% endif %} and set a target trip window from 1 to 90 days.</p>
+    <div class="auth-split-main">
+        <div>
+            <span class="micro-label">How It Works</span>
+            <h2 class="page-title mt-1">Plan with Structure, Not Spreadsheets</h2>
+            <p class="page-subtitle">A preview of the workspace unlocked inside every free YatraSetu traveller account.</p>
         </div>
-        <div class="detail-section">
-            <span class="micro-label">Step 2</span>
-            <h3 class="section-heading mt-1">Sequence &amp; Edit Stops</h3>
-            <p class="form-hint">Add any destination straight from its guide page, adjust individual stop durations and notes, and reorder stops seamlessly.</p>
-        </div>
-        <div class="detail-section">
-            <span class="micro-label">Step 3</span>
-            <h3 class="section-heading mt-1">Track Day Allocation</h3>
-            <p class="form-hint">Live progress meters warn you whenever your combined stop stays exceed your overall planned trip duration.</p>
+        <div class="stack">
+            <div class="ws-onboard-step">
+                <span class="micro-label">Step 01</span>
+                <strong>Choose Origin &amp; Duration</strong>
+                <p class="form-hint">Start from {% if starting_cities %}{{ starting_cities | join(', ') }}{% else %}New Delhi, Kolkata, or Bengaluru{% endif %} and set a target trip window from 1 to 90 days.</p>
+            </div>
+            <div class="ws-onboard-step">
+                <span class="micro-label">Step 02</span>
+                <strong>Sequence &amp; Edit Stops</strong>
+                <p class="form-hint">Add any of 50 curated destinations directly from its guide page, keep arrival notes, and reorder stops effortlessly.</p>
+            </div>
+            <div class="ws-onboard-step">
+                <span class="micro-label">Step 03</span>
+                <strong>Track Day Allocation</strong>
+                <p class="form-hint">Live progress meters warn you whenever your combined stop stays exceed your overall planned trip duration.</p>
+            </div>
         </div>
     </div>
 </section>

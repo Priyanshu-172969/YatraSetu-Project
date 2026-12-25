@@ -254,6 +254,51 @@ class TestV3AuthHeadersSEOAndIsolation(unittest.TestCase):
             res = self.client.get('/trips/101')
             self.assertEqual(res.status_code, 404)
 
+    def test_existing_unverified_session_revoked_when_verification_required(self):
+        unverified_user = {
+            'user_id': 33, 'display_name': 'Unverified User', 'email': 'u33@example.com',
+            'email_verified': 0, 'is_active': 1, 'session_version': 1, 'has_password': 1, 'avatar_url': None
+        }
+        with self.client.session_transaction() as sess:
+            sess['user_id'] = 33
+            sess['user_session_version'] = 1
+
+        app.config['REQUIRE_EMAIL_VERIFICATION'] = True
+        with patch('app.fetch_one', return_value=unverified_user):
+            res = self.client.get('/account', follow_redirects=False)
+            self.assertEqual(res.status_code, 302)
+            self.assertIn('/login', res.headers['Location'])
+        with self.client.session_transaction() as sess:
+            self.assertIsNone(sess.get('user_id'))
+
+    def test_dev_unverified_login_keeps_unverified_flag_visible(self):
+        pw_hash = hash_password('DevPass#2026')
+        unverified_user = {
+            'user_id': 34, 'display_name': 'Dev Traveller', 'email': 'dev34@example.com',
+            'password_hash': pw_hash, 'email_verified': 0, 'is_active': 1,
+            'session_version': 1, 'has_password': 1, 'avatar_url': None, 'created_at': None, 'last_login_at': None
+        }
+        prev = app.config.get('REQUIRE_EMAIL_VERIFICATION', True)
+        app.config['REQUIRE_EMAIL_VERIFICATION'] = False
+        try:
+            token = self._get_csrf('/login')
+            with patch('app.fetch_one', return_value=unverified_user):
+                with patch('app.fetch_all', return_value=[]):
+                    res = self.client.post('/login', data={'csrf_token': token, 'email': 'dev34@example.com', 'password': 'DevPass#2026'}, follow_redirects=False)
+                    self.assertEqual(res.status_code, 302)
+                    self.assertIn('/account', res.headers['Location'])
+
+            # Subsequent /account keeps unverified status visible (never silently flipped to verified)
+            with patch('app.fetch_one', side_effect=lambda q, p=None: unverified_user if 'FROM users' in q else {'c': 0}):
+                with patch('app.fetch_all', return_value=[]):
+                    dash = self.client.get('/account')
+                    self.assertEqual(dash.status_code, 200)
+                    html = dash.data.decode('utf-8')
+                    self.assertIn('Unverified', html)
+                    self.assertNotIn('&#10003; Verified', html)
+        finally:
+            app.config['REQUIRE_EMAIL_VERIFICATION'] = prev
+
     def test_live_mysql_multi_user_end_to_end(self):
         """End-to-end live MySQL test: registration, verification token, login, ownership isolation, saved places, delete."""
         ok, _ = real_db.check_db_connection()

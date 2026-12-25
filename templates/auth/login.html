@@ -4,21 +4,26 @@
 {% block meta_description %}Sign in to YatraSetu with Google, GitHub, or Email & Password to manage your private Indian travel itineraries and saved destinations.{% endblock %}
 
 {% block content %}
+{% set aside_photo = 3 | destination_image %}
 <section class="auth-split-shell" aria-labelledby="loginHeading">
     <aside class="auth-split-aside">
+        {% if aside_photo %}
+            <img src="{{ url_for('static', filename=aside_photo.path) }}" alt="" class="auth-split-aside__bg" decoding="async">
+        {% endif %}
+        <div class="auth-split-aside__scrim" aria-hidden="true"></div>
         <div>
             <img src="{{ url_for('static', filename='images/logo-emblem-badge.png') }}"
                  alt="YatraSetu Heritage Emblem"
-                 width="62" height="62" decoding="async" class="auth-emblem-block">
+                 width="58" height="58" decoding="async" class="auth-emblem-block">
             <span class="eyebrow-pill eyebrow-pill--light">Personal Travel Workspace</span>
             <h2 class="font-display mt-2 auth-aside-title">
                 Explore India. Plan Better. Travel Further.
             </h2>
             <ul class="auth-aside-list">
-                <li><span class="auth-aside-check" aria-hidden="true">&#10003;</span><span>Build private multi-stop itineraries tied exclusively to your account.</span></li>
+                <li><span class="auth-aside-check" aria-hidden="true">&#10003;</span><span>Private multi-stop itineraries linked exclusively to your account.</span></li>
                 <li><span class="auth-aside-check" aria-hidden="true">&#10003;</span><span>Save favourite destinations across 28 States &amp; Union Territories.</span></li>
                 <li><span class="auth-aside-check" aria-hidden="true">&#10003;</span><span>Compare 8-component indicative budgets from New Delhi, Kolkata &amp; Bengaluru.</span></li>
-                <li><span class="auth-aside-check" aria-hidden="true">&#10003;</span><span>Connect Google or GitHub securely from your account settings.</span></li>
+                <li><span class="auth-aside-check" aria-hidden="true">&#10003;</span><span>Connect Google or GitHub securely inside Profile Settings.</span></li>
             </ul>
         </div>
         <p class="auth-aside-note">
@@ -41,7 +46,8 @@
                 </a>
             {% else %}
                 <span class="btn-oauth is-disabled" aria-disabled="true" title="Google OAuth credentials are not configured on this server">
-                    Continue with Google (Setup Required)
+                    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.35 11.1H12v2.9h5.36c-.23 1.5-1.74 4.4-5.36 4.4-3.22 0-5.85-2.67-5.85-5.95s2.63-5.95 5.85-5.95c1.84 0 3.07.78 3.77 1.45l2.57-2.48C16.68 3.9 14.55 3 12 3 7.03 3 3 7.03 3 12s4.03 9 9 9c5.19 0 8.64-3.65 8.64-8.8 0-.6-.06-1.05-.14-1.1z"/></svg>
+                    Google Sign-In (Setup Required)
                 </span>
             {% endif %}
 
@@ -52,14 +58,15 @@
                 </a>
             {% else %}
                 <span class="btn-oauth is-disabled" aria-disabled="true" title="GitHub OAuth credentials are not configured on this server">
-                    Continue with GitHub (Setup Required)
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.35.78 1.05.78 2.12 0 1.53-.01 2.77-.01 3.15 0 .31.21.66.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+                    GitHub Sign-In (Setup Required)
                 </span>
             {% endif %}
         </div>
 
         {% if not google_configured or not github_configured %}
             <p class="form-hint">
-                OAuth buttons activate automatically once server credentials are configured in <code>.env</code>. See README setup instructions.
+                Social sign-in activates automatically once provider credentials are configured in <code>.env</code>. Email &amp; password sign-in works independently.
             </p>
         {% endif %}
 

@@ -4,12 +4,17 @@
 {% block meta_description %}Create a free YatraSetu account with Google, GitHub, or Email & Password to save destinations and build private Indian travel itineraries.{% endblock %}
 
 {% block content %}
+{% set aside_photo = 1 | destination_image %}
 <section class="auth-split-shell" aria-labelledby="registerHeading">
     <aside class="auth-split-aside">
+        {% if aside_photo %}
+            <img src="{{ url_for('static', filename=aside_photo.path) }}" alt="" class="auth-split-aside__bg" decoding="async">
+        {% endif %}
+        <div class="auth-split-aside__scrim" aria-hidden="true"></div>
         <div>
             <img src="{{ url_for('static', filename='images/logo-emblem-badge.png') }}"
                  alt="YatraSetu Heritage Emblem"
-                 width="62" height="62" decoding="async" class="auth-emblem-block">
+                 width="58" height="58" decoding="async" class="auth-emblem-block">
             <span class="eyebrow-pill eyebrow-pill--light">Free Traveller Account</span>
             <h2 class="font-display mt-2 auth-aside-title">
                 Start Planning Your Next Indian Journey
@@ -39,7 +44,7 @@
                     Continue with Google
                 </a>
             {% else %}
-                <span class="btn-oauth is-disabled" aria-disabled="true">Continue with Google (Setup Required)</span>
+                <span class="btn-oauth is-disabled" aria-disabled="true">Google Sign-In (Setup Required)</span>
             {% endif %}
 
             {% if github_configured %}
@@ -48,7 +53,7 @@
                     Continue with GitHub
                 </a>
             {% else %}
-                <span class="btn-oauth is-disabled" aria-disabled="true">Continue with GitHub (Setup Required)</span>
+                <span class="btn-oauth is-disabled" aria-disabled="true">GitHub Sign-In (Setup Required)</span>
             {% endif %}
         </div>
 

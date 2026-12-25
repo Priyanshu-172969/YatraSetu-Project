@@ -268,7 +268,28 @@
             }
         });
 
-        // 9. Feature-detected View Transition Enhancement for Collection/Nav Tabs (MFM #02)
+        // 9. Pointer Spotlight Micro-Interaction (React Bits SpotlightCard-JS-CSS adaptation)
+        // Strictly gated to hover-capable fine pointers & reduced-motion off
+        if (!prefersReducedMotion && window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+            document.querySelectorAll('.collection-plate').forEach(function (card) {
+                let rafId = 0;
+                let lastX = 0;
+                let lastY = 0;
+                card.addEventListener('pointermove', function (e) {
+                    const rect = card.getBoundingClientRect();
+                    lastX = Math.round(e.clientX - rect.left);
+                    lastY = Math.round(e.clientY - rect.top);
+                    if (rafId) return;
+                    rafId = window.requestAnimationFrame(function () {
+                        card.style.setProperty('--mx', lastX + 'px');
+                        card.style.setProperty('--my', lastY + 'px');
+                        rafId = 0;
+                    });
+                });
+            });
+        }
+
+        // 10. Feature-detected View Transition Enhancement for Collection/Nav Tabs (MFM #02)
         if (typeof document.startViewTransition === 'function' && !prefersReducedMotion) {
             document.querySelectorAll('a[data-vt="true"]').forEach(function (link) {
                 link.addEventListener('click', function () {

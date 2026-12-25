@@ -7,11 +7,11 @@
     {% include "account/_nav.html" %}
 
     <div class="stack">
-        <div class="page-header">
+        <div class="ws-header">
             <div>
                 <span class="micro-label">Private Itineraries</span>
-                <h1 class="page-title mt-1">My Trips &amp; Planning History</h1>
-                <p class="page-subtitle">Search and manage all itineraries owned by your account. Timestamps reflect saved plans, not completed travel dates.</p>
+                <h1 class="ws-greeting">My Trips &amp; Planning History</h1>
+                <p class="ws-subtitle">Search and manage all itineraries owned by your account. Timestamps reflect saved plans, not completed travel dates.</p>
             </div>
             <a href="{{ url_for('trip_list') }}#createTripSection" class="btn btn-primary btn-pill">+ New Itinerary</a>
         </div>
@@ -31,8 +31,10 @@
                         {% endfor %}
                     </select>
                 </div>
-                <button type="submit" class="btn btn-primary btn-pill">Filter</button>
-                <a href="{{ url_for('account.my_trips') }}" class="btn btn-secondary btn-pill">Reset</a>
+                <div class="form-filter-actions">
+                    <button type="submit" class="btn btn-primary btn-pill">Filter</button>
+                    <a href="{{ url_for('account.my_trips') }}" class="btn btn-secondary btn-pill">Reset</a>
+                </div>
             </form>
         </div>
 
@@ -61,6 +63,10 @@
                             <span class="status-chip status-chip--warn mb-2">! Over-allocated by {{ allocated - trip.planned_duration_days }} day{% if (allocated - trip.planned_duration_days) != 1 %}s{% endif %}</span>
                         {% endif %}
                         <div class="allocation-meter">
+                            <div class="cluster">
+                                <span class="micro-label">Day Allocation</span>
+                                <span class="form-hint tabular-nums">{{ allocated }} / {{ trip.planned_duration_days }} days</span>
+                            </div>
                             <div class="allocation-meter__track" role="progressbar" aria-label="Allocated days for {{ trip.trip_name }}" aria-valuenow="{{ allocated }}" aria-valuemin="0" aria-valuemax="{{ trip.planned_duration_days }}">
                                 <div class="allocation-meter__fill{% if is_over %} allocation-meter__fill--over{% endif %}" data-bar-width="{{ fill_pct }}"></div>
                             </div>

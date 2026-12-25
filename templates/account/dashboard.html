@@ -7,115 +7,186 @@
     {% include "account/_nav.html" %}
 
     <div class="stack">
-        <section class="admin-header-banner">
+        <!-- Honest Email Verification Notice (when unverified in dev mode) -->
+        {% if not account_user.email_verified %}
+            <div class="alert alert-warning" role="status">
+                <div>
+                    <strong>Email not yet verified:</strong> Your account (<code>{{ account_user.email }}</code>) is active under local development policy, but its email address has not been confirmed.
+                    {% if email_configured %}
+                        <a href="{{ url_for('auth.verify_email_notice') }}">Send a verification link &rarr;</a>
+                    {% else %}
+                        Configure <code>SMTP_HOST</code> and <code>SMTP_FROM_EMAIL</code> to enable email verification links.
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Warm Editorial Greeting Header -->
+        <header class="ws-header">
             <div>
-                <span class="eyebrow-pill eyebrow-pill--light">Personal Travel Dashboard</span>
-                <h1 class="auth-title font-display">Welcome, {{ account_user.display_name }}</h1>
-                <p class="auth-subtitle">
-                    Your private itineraries, saved destinations, and connected sign-in methods — derived live from your account.
+                <span class="micro-label">Personal Travel Workspace</span>
+                <h1 class="ws-greeting">Welcome back, {{ account_user.display_name }}</h1>
+                <p class="ws-subtitle">
+                    Plan multi-stop itineraries across India, revisit bookmarked places, and review indicative hub budgets in one quiet workspace.
                 </p>
             </div>
             <div class="cluster">
-                <a href="{{ url_for('trip_list') }}#createTripSection" class="btn btn-primary btn-pill">+ Create Itinerary</a>
-                <a href="{{ url_for('destination_list') }}" class="btn btn-outline-light btn-pill">Explore Places</a>
+                <a href="{{ url_for('trip_list') }}#createTripSection" class="btn btn-primary btn-pill">+ Create New Trip</a>
+                <a href="{{ url_for('destination_list') }}" class="btn btn-secondary btn-pill">Explore Destinations</a>
+            </div>
+        </header>
+
+        <!-- Compact Inline Live Travel Summary -->
+        <section class="ws-summary-strip" aria-label="Your live travel summary">
+            <div class="ws-stat">
+                <span class="ws-stat__val">{{ stats.total_trips }}</span>
+                <span class="ws-stat__label">Itinerar{% if stats.total_trips == 1 %}y{% else %}ies{% endif %}</span>
+            </div>
+            <div class="ws-stat">
+                <span class="ws-stat__val">{{ stats.total_stops }}</span>
+                <span class="ws-stat__label">Planned Stop{% if stats.total_stops != 1 %}s{% endif %}</span>
+            </div>
+            <div class="ws-stat">
+                <span class="ws-stat__val">{{ stats.saved_count }}</span>
+                <span class="ws-stat__label">Saved Place{% if stats.saved_count != 1 %}s{% endif %}</span>
+            </div>
+            <div class="ws-stat">
+                <span class="ws-stat__val">{{ stats.planned_days_total }}</span>
+                <span class="ws-stat__label">Planned Day{% if stats.planned_days_total != 1 %}s{% endif %}</span>
             </div>
         </section>
 
-        <section class="stats-grid" aria-label="Your travel statistics">
-            <div class="stat-card stat-card--accent">
-                <span class="stat-label">My Itineraries</span>
-                <span class="stat-value tabular-nums">{{ stats.total_trips }}</span>
-                <span class="stat-desc">Private trips saved in your account</span>
-            </div>
-            <div class="stat-card">
-                <span class="stat-label">Scheduled Stops</span>
-                <span class="stat-value tabular-nums">{{ stats.total_stops }}</span>
-                <span class="stat-desc">Destinations sequenced across your plans</span>
-            </div>
-            <div class="stat-card">
-                <span class="stat-label">Saved Places</span>
-                <span class="stat-value tabular-nums">{{ stats.saved_count }}</span>
-                <span class="stat-desc">Bookmarked for future planning</span>
-            </div>
-            <div class="stat-card stat-card--accent">
-                <span class="stat-label">Planned Days</span>
-                <span class="stat-value tabular-nums">{{ stats.planned_days_total }}</span>
-                <span class="stat-desc">Combined target duration of saved plans</span>
-            </div>
-        </section>
-
-        <section class="detail-section" aria-labelledby="recentTripsHeading">
-            <div class="card-header-bar mb-3">
-                <h2 id="recentTripsHeading" class="section-heading mb-1">Recently Updated Itineraries</h2>
-                <a href="{{ url_for('account.my_trips') }}" class="btn btn-secondary btn-pill btn-sm">View All Trips &rarr;</a>
+        <!-- Primary Trip Workspace -->
+        <section aria-labelledby="recentTripsHeading">
+            <div class="section-heading-row">
+                <div>
+                    <span class="micro-label">Your Journeys</span>
+                    <h2 id="recentTripsHeading" class="page-title mt-1">Recently Updated Itineraries</h2>
+                </div>
+                {% if recent_trips %}
+                    <a href="{{ url_for('account.my_trips') }}" class="btn btn-ghost btn-sm">View all trips &rarr;</a>
+                {% endif %}
             </div>
 
             {% if recent_trips %}
-                <div class="card-grid">
+                <div class="ws-trip-list">
                     {% for trip in recent_trips %}
-                        <article class="card">
-                            <div class="card-header-bar">
-                                <span class="badge badge-beach">Origin: {{ trip.starting_city }}</span>
-                                <span class="badge badge-default tabular-nums">{{ trip.total_stops }} stop{% if trip.total_stops != 1 %}s{% endif %}</span>
+                        {% set allocated = trip.total_allocated_days or 0 %}
+                        {% set planned = trip.planned_duration_days or 1 %}
+                        {% set raw_pct = ((allocated / planned) * 100) | round | int %}
+                        {% set fill_pct = 100 if raw_pct > 100 else (0 if raw_pct < 0 else raw_pct) %}
+                        {% set is_over = allocated > trip.planned_duration_days %}
+                        <article class="ws-trip-row">
+                            <div>
+                                <div class="cluster">
+                                    <span class="badge badge-beach">From {{ trip.starting_city }}</span>
+                                    <span class="card-state-label tabular-nums">{{ trip.total_stops }} stop{% if trip.total_stops != 1 %}s{% endif %}</span>
+                                    {% if is_over %}
+                                        <span class="status-chip status-chip--warn">! Over by {{ allocated - trip.planned_duration_days }}d</span>
+                                    {% endif %}
+                                </div>
+                                <h3><a href="{{ url_for('trip_detail', trip_id=trip.trip_id) }}" class="ws-trip-row__title">{{ trip.trip_name }}</a></h3>
+                                <p class="form-hint tabular-nums">
+                                    Target {{ trip.planned_duration_days }} days &bull; Allocated {{ allocated }} days{% if trip.updated_at %} &bull; Updated {{ trip.updated_at.strftime('%d %b %Y') }}{% endif %}
+                                </p>
                             </div>
-                            <h3 class="mb-1"><a href="{{ url_for('trip_detail', trip_id=trip.trip_id) }}" class="card-title">{{ trip.trip_name }}</a></h3>
-                            <p class="form-hint tabular-nums">
-                                Target: {{ trip.planned_duration_days }} days &bull; Allocated: {{ trip.total_allocated_days }} days
-                                {% if trip.updated_at %}&bull; Updated {{ trip.updated_at.strftime('%d %b %Y') }}{% endif %}
-                            </p>
-                            <div class="card-footer-actions">
+
+                            <div class="allocation-meter">
+                                <span class="micro-label">Day Allocation</span>
+                                <div class="allocation-meter__track" role="progressbar" aria-label="Allocated days for {{ trip.trip_name }}" aria-valuenow="{{ allocated }}" aria-valuemin="0" aria-valuemax="{{ trip.planned_duration_days }}">
+                                    <div class="allocation-meter__fill{% if is_over %} allocation-meter__fill--over{% endif %}" data-bar-width="{{ fill_pct }}"></div>
+                                </div>
+                            </div>
+
+                            <div class="cluster">
                                 <a href="{{ url_for('trip_detail', trip_id=trip.trip_id) }}" class="btn btn-primary btn-pill btn-sm">Open Plan</a>
+                                <a href="{{ url_for('trip_edit', trip_id=trip.trip_id) }}" class="btn btn-secondary btn-pill btn-sm">Edit</a>
                             </div>
                         </article>
                     {% endfor %}
                 </div>
             {% else %}
-                <div class="empty-state">
-                    <h3 class="empty-state-title">No Itineraries Yet</h3>
-                    <p class="empty-state-copy">Start your first private Indian itinerary or explore destinations to shortlist favourites.</p>
-                    <div class="cluster cluster-center">
+                <div class="ws-onboard">
+                    <span class="micro-label">First Journey Guide</span>
+                    <h3 class="ed-section-title mt-1">Plan your first Indian itinerary in three steps</h3>
+                    <p class="page-subtitle">Your itineraries stay private to your account and persist securely in MySQL across sessions.</p>
+
+                    <div class="ws-onboard-steps">
+                        <div class="ws-onboard-step">
+                            <span class="micro-label">Step 01</span>
+                            <strong>Pick an origin &amp; timeframe</strong>
+                            <p class="form-hint">Choose New Delhi, Kolkata, or Bengaluru and set your target trip length (1–90 days).</p>
+                        </div>
+                        <div class="ws-onboard-step">
+                            <span class="micro-label">Step 02</span>
+                            <strong>Add curated stops</strong>
+                            <p class="form-hint">Shortlist heritage, pilgrimage, wildlife, or coastal places directly from any guide page.</p>
+                        </div>
+                        <div class="ws-onboard-step">
+                            <span class="micro-label">Step 03</span>
+                            <strong>Compare indicative budgets</strong>
+                            <p class="form-hint">Review 8-component planning estimates and watch live stay-day allocation meters.</p>
+                        </div>
+                    </div>
+
+                    <div class="cluster">
                         <a href="{{ url_for('trip_list') }}#createTripSection" class="btn btn-primary btn-pill">Create First Itinerary</a>
-                        <a href="{{ url_for('budget_compare') }}" class="btn btn-secondary btn-pill">Compare Budgets</a>
+                        <a href="{{ url_for('public.collections_index') }}" class="btn btn-secondary btn-pill">Browse Curated Circuits</a>
                     </div>
                 </div>
             {% endif %}
         </section>
 
-        <section class="detail-section" aria-labelledby="savedPreviewHeading">
-            <div class="card-header-bar mb-3">
-                <h2 id="savedPreviewHeading" class="section-heading mb-1">Saved Destinations</h2>
-                <a href="{{ url_for('account.saved_places') }}" class="btn btn-secondary btn-pill btn-sm">View All Saved &rarr;</a>
+        <!-- Photo-Led Saved Destinations Shelf -->
+        <section aria-labelledby="savedPreviewHeading">
+            <div class="section-heading-row">
+                <div>
+                    <span class="micro-label">Shortlist</span>
+                    <h2 id="savedPreviewHeading" class="page-title mt-1">Saved Destinations</h2>
+                </div>
+                <a href="{{ url_for('account.saved_places') }}" class="btn btn-ghost btn-sm">View all saved &rarr;</a>
             </div>
             {% if saved_preview %}
-                <div class="card-grid">
+                <div class="ws-saved-grid">
                     {% for item in saved_preview %}
-                        <article class="card">
-                            <div class="card-header-bar">
-                                <span class="badge {{ item.category | category_badge }}">{{ item.category }}</span>
-                                <span class="card-state-label">{{ item.state_ut }}</span>
+                        {% set s_img = item.destination_id | destination_image %}
+                        <a href="{{ url_for('destination_detail', destination_id=item.destination_id) }}" class="ws-saved-tile">
+                            <div class="ws-saved-tile__media">
+                                {% if s_img %}
+                                    <img src="{{ url_for('static', filename=s_img.path) }}" alt="{{ item.place_name }}" loading="lazy" decoding="async">
+                                {% else %}
+                                    <div class="card-media-fallback"><span class="fallback-place">{{ item.place_name }}</span></div>
+                                {% endif %}
                             </div>
-                            <h3><a href="{{ url_for('destination_detail', destination_id=item.destination_id) }}" class="card-title">{{ item.place_name }}</a></h3>
-                            <p class="form-hint">{{ item.locality_city }}, {{ item.state_ut }}</p>
-                            <div class="card-footer-actions">
-                                <a href="{{ url_for('destination_detail', destination_id=item.destination_id) }}" class="btn btn-secondary btn-pill btn-sm">View Guide</a>
-                                <a href="{{ url_for('budget_compare', destination_id=item.destination_id) }}" class="btn btn-primary btn-pill btn-sm">Budgets</a>
+                            <div class="ws-saved-tile__body">
+                                <span class="micro-label">{{ item.state_ut }}</span>
+                                <span class="ws-saved-tile__title">{{ item.place_name }}</span>
+                                <span class="form-hint">{{ item.category }}</span>
                             </div>
-                        </article>
+                        </a>
                     {% endfor %}
                 </div>
             {% else %}
-                <p class="page-subtitle">You have not saved any destinations yet. Tap the heart icon on any destination card to bookmark it here.</p>
+                <div class="empty-state">
+                    <h3 class="empty-state-title">No Saved Places Yet</h3>
+                    <p class="empty-state-copy">Tap the heart button on any destination card across YatraSetu to keep your favourites handy here.</p>
+                    <a href="{{ url_for('destination_list') }}" class="btn btn-secondary btn-pill btn-sm">Explore 50 Destinations</a>
+                </div>
             {% endif %}
         </section>
 
-        <section class="detail-section">
-            <h2 class="section-heading">Connected Sign-In &amp; Quick Actions</h2>
+        <!-- Connected Sign-In & Quick Actions Bar -->
+        <section class="ws-quick-bar" aria-label="Connected sign-in methods and quick links">
             <div class="cluster">
+                <span class="micro-label">Sign-In Methods:</span>
                 {% if account_user.has_password %}<span class="status-chip status-chip--ok">&#10003; Email &amp; Password</span>{% endif %}
-                {% if 'google' in linked_providers %}<span class="status-chip status-chip--ok">&#10003; Google Connected</span>{% endif %}
-                {% if 'github' in linked_providers %}<span class="status-chip status-chip--ok">&#10003; GitHub Connected</span>{% endif %}
-                <a href="{{ url_for('account.profile') }}" class="btn btn-secondary btn-pill btn-sm">Manage Providers</a>
-                <a href="{{ url_for('budget_compare') }}" class="btn btn-secondary btn-pill btn-sm">Compare Budgets</a>
+                {% if 'google' in linked_providers %}<span class="status-chip status-chip--ok">&#10003; Google</span>{% endif %}
+                {% if 'github' in linked_providers %}<span class="status-chip status-chip--ok">&#10003; GitHub</span>{% endif %}
+            </div>
+            <div class="cluster">
+                <a href="{{ url_for('budget_compare') }}" class="btn btn-ghost btn-sm">Compare Budgets</a>
+                <a href="{{ url_for('account.profile') }}" class="btn btn-ghost btn-sm">Manage Profile</a>
+                <a href="{{ url_for('account.security') }}" class="btn btn-ghost btn-sm">Security</a>
             </div>
         </section>
     </div>
