@@ -1,24 +1,41 @@
-# YatraSetu V3 — Backend Security & Reliability Remediation Audit
+# YatraSetu — Backend Security & Reliability Remediation Audit
 
 - **Repository:** `Priyanshu-172969/YatraSetu-Project`
-- **Branch:** `v2-complete-redesign`
-- **Base Commit Audited:** `cce8f13` (`Fix CI MySQL env vars, register enumeration, and docs`)
+- **Branch:** `v2-complete-redesign` *(Note: "V3" refers to the current multi-user product milestone implemented on this branch, not a separate Git branch.)*
+- **Latest Pushed Commit Audited:** `24dbe3172a66835245de8f5832d9e5d555b29646` (`Harden backend security, auth, rate limiting, config, and CI`)
 - **Audit Date:** December 25, 2026
-- **Git State:** All remediations applied locally and uncommitted pending owner review (no branch created, no commit/push performed).
+- **Current Working State:** Post-push CI remediation applied locally on `v2-complete-redesign` (uncommitted, awaiting owner review).
 
 ---
 
 ## 1. Overall Verdict
 
-**Ready after remaining owner-side configuration.**
+**Ready after remaining owner-side configuration** (pending push & green remote CI run for this patch).
 
-All confirmed application-code security and reliability gaps identified during the remediation pass have been fixed and covered by automated tests (**130/130 passed** including live local MySQL integration tests). Production deployment readiness still requires owner verification of live environment variables, dedicated least-privilege MySQL account, TLS/backup settings, SMTP/OAuth credentials, legal privacy placeholders, and live HTTP response headers on the deployed origin.
+Commit `24dbe3172a66835245de8f5832d9e5d555b29646` passed dependency installation, CSV validation, database initialization/migration, and **130/130 automated tests** in GitHub Actions, failing only on `pip-audit` for `certifi==2026.4.22` and `urllib3==2.7.0`. This local patch updates both packages to fixed versions (`certifi==2026.11.20`, `urllib3==2.8.1`), adds live MySQL integration tests for the real SQL rate limiter (including concurrency), and masks IP addresses in security logs to subnet prefixes.
 
 > This audit does **not** claim "100% security" or formal compliance certification.
 
 ---
 
-## 2. Backend Architecture & Route Inventory
+## 2. GitHub Actions CI Result (Commit `24dbe31`)
+
+| CI Stage | Result | Notes |
+| :--- | :--- | :--- |
+| Dependency installation (`requirements-lock.txt`) | **PASSED** | Exact pinned versions installed cleanly |
+| CSV validation (`import_data.py --validate-only`) | **PASSED** | 80 destinations, 80 details, 150 budgets |
+| Database initialization & migration | **PASSED** | Isolated CI MySQL 8.0 service |
+| Automated unit & integration tests | **PASSED** | 130 passed |
+| Dependency audit (`pip-audit -r requirements-lock.txt`) | **FAILED** | 5 findings across `certifi==2026.4.22` (fix `2026.10.18`) and `urllib3==2.7.0` (fix `2.8.0`) |
+
+### Post-Push Remediation Applied Locally
+1. **Lockfile CVE remediation:** Updated [requirements-lock.txt](requirements-lock.txt) — `certifi==2026.4.22` → `2026.11.20` and `urllib3==2.7.0` → `2.8.1` (exact pinning preserved; no unrelated upgrades; `pip-audit` remains blocking in [.github/workflows/ci.yml](.github/workflows/ci.yml)).
+2. **Real MySQL rate-limiter integration tests:** Added [tests/test_rate_limit_mysql.py](tests/test_rate_limit_mysql.py) executing the actual SQL path (`TESTING=False`, `RATE_LIMIT_ENABLED=True`, `ALLOW_IN_MEMORY_RATE_LIMIT_FALLBACK=False`) for bucket creation, increment, blocking at limit, expired-bucket reset, 10-thread concurrency, and fail-closed outage handling.
+3. **Privacy-minimized IP logging:** Added `mask_ip()` in [services/security.py](services/security.py) (IPv4 `/24`, IPv6 `/48`) and applied it across [blueprints/auth.py](blueprints/auth.py), [blueprints/admin.py](blueprints/admin.py), and [services/auth_helpers.py](services/auth_helpers.py). Updated [templates/public/privacy.html](templates/public/privacy.html) to disclose truncated subnet IP logging explicitly while retaining `[OWNER TO CONFIRM]` placeholders.
+
+---
+
+## 3. Backend Architecture & Route Inventory
 
 **Stack:** Python 3.13, Flask 3.1.3 Blueprints, MySQL 8.0+ InnoDB (`mysql-connector-python`), Werkzeug `scrypt`, Authlib (Google OIDC PKCE S256 & GitHub OAuth), SMTP TLS/SSL, Jinja2, session-bound CSRF (`hmac.compare_digest`), MySQL-backed sliding-window rate limiter (`rate_limits`).
 
@@ -59,32 +76,21 @@ All confirmed application-code security and reliability gaps identified during t
 
 ---
 
-## 3. Confirmed Shortcomings & Changes Implemented
+## 4. Security Remediations Summary (Commit `24dbe31` + Current Patch)
 
-| Priority | Issue Found | Fix Implemented | File(s) Modified |
+| Priority | Issue | Fix | File(s) |
 | :--- | :--- | :--- | :--- |
-| **Critical** | `APP_ENV` typos silently fell back to `development`; `validate_production_config()` did not enforce HTTPS `APP_BASE_URL`, `SESSION_COOKIE_SECURE`, non-root `MYSQL_USER`, rate limiting, SMTP when verification required, or OAuth redirect origin. | Strict `APP_ENV` validation (`development`/`testing`/`production`), full production config enforcement, immutable secure production defaults, optional `MYSQL_SSL_CA` / `MYSQL_SSL_VERIFY_IDENTITY`, and optional `MYSQL_ADMIN_USER` / `MYSQL_ADMIN_PASSWORD` separation. | [config.py](file:///c:/Users/Priyanshu/YatraSetu-FinalUpload/config.py), [init_db.py](file:///c:/Users/Priyanshu/YatraSetu-FinalUpload/init_db.py), [migrate_db.py](file:///c:/Users/Priyanshu/YatraSetu-FinalUpload/migrate_db.py), [.env.example](file:///c:/Users/Priyanshu/YatraSetu-FinalUpload/.env.example) |
-| **Critical** | Admin sessions had no credential-rotation invalidation or explicit issuance-age check. | Added keyed HMAC-SHA256 `admin_cred_fp` (`ADMIN_USERNAME` + `ADMIN_PASSWORD_HASH`) and bounded `admin_issued_at` (`ADMIN_SESSION_LIFETIME_HOURS`, default 2h) validated by `is_admin_session_valid()`. | [services/auth_helpers.py](file:///c:/Users/Priyanshu/YatraSetu-FinalUpload/services/auth_helpers.py), [blueprints/admin.py](file:///c:/Users/Priyanshu/YatraSetu-FinalUpload/blueprints/admin.py), [app.py](file:///c:/Users/Priyanshu/YatraSetu-FinalUpload/app.py) |
-| **Critical** | OAuth-only users had no step-up verification before account deletion, email change, or initial password set. | Added `auth_time` tracking (`record_recent_auth` / `has_recent_auth`, 10-min default window), `POST /auth/reauth/<provider>` step-up OAuth re-verification, server-side guards on `/account/delete`, `change_email`, and initial password set, and minimal re-verify buttons on `profile.html`. | [services/auth_helpers.py](file:///c:/Users/Priyanshu/YatraSetu-FinalUpload/services/auth_helpers.py), [blueprints/auth.py](file:///c:/Users/Priyanshu/YatraSetu-FinalUpload/blueprints/auth.py), [blueprints/account.py](file:///c:/Users/Priyanshu/YatraSetu-FinalUpload/blueprints/account.py), [templates/account/profile.html](file:///c:/Users/Priyanshu/YatraSetu-FinalUpload/templates/account/profile.html) |
-| **Critical** | `login()` and `admin_login()` checked `is_allowed()` before checking the password and called `record_hit()` after failure (concurrent race). First-hit insert in `rate_limit.py` had a select-then-upsert pattern. | Switched both login handlers to atomic upfront `check_and_consume()` with `reset_limit()` on success, and replaced select-then-upsert with a single atomic MySQL `INSERT ... ON DUPLICATE KEY UPDATE` using conditional `IF(expires_at <= ..., 1, hit_count + 1)`. | [services/rate_limit.py](file:///c:/Users/Priyanshu/YatraSetu-FinalUpload/services/rate_limit.py), [blueprints/auth.py](file:///c:/Users/Priyanshu/YatraSetu-FinalUpload/blueprints/auth.py), [blueprints/admin.py](file:///c:/Users/Priyanshu/YatraSetu-FinalUpload/blueprints/admin.py) |
-| **High** | Authenticated public pages (`/`, `/destinations`, `/destinations/<id>`, `/collections`, `/budgets`) did not emit `no-store`, risking shared-cache leaks of personalized state. | Updated `after_request` to apply `Cache-Control: no-store, no-cache, must-revalidate, max-age=0` whenever `session.get('user_id')` or `session.get('is_admin')` is active (excluding `/static/`). | [app.py](file:///c:/Users/Priyanshu/YatraSetu-FinalUpload/app.py) |
-| **High** | `db.get_db_cursor()` only called `conn.rollback()` on `MySQLError`, not on arbitrary Python exceptions; trip mutation routes caught `Exception` before `DatabaseConnectionError`. | Added explicit `conn.rollback()` on non-MySQL exceptions before re-raising; added explicit `except DatabaseConnectionError:` returning `503` across trip mutation routes. | [db.py](file:///c:/Users/Priyanshu/YatraSetu-FinalUpload/db.py), [blueprints/trips.py](file:///c:/Users/Priyanshu/YatraSetu-FinalUpload/blueprints/trips.py) |
-| **High** | Missing server-side length caps for `notes`/`stop_notes`, no per-user resource caps (`trips`, `stops`, `saved`), and unbounded `/account/trips` and `/account/saved` queries. | Added `MAX_TRIP_NOTES_LENGTH=2000`, `MAX_STOP_NOTES_LENGTH=1000`, transactional `FOR UPDATE` caps (`MAX_TRIPS_PER_USER=50`, `MAX_STOPS_PER_TRIP=40`, `MAX_SAVED_PER_USER=200`, consuming `fetchone()` to avoid unread results), and server-side pagination (`per_page=12`) on `/account/trips` and `/account/saved`. | [config.py](file:///c:/Users/Priyanshu/YatraSetu-FinalUpload/config.py), [blueprints/trips.py](file:///c:/Users/Priyanshu/YatraSetu-FinalUpload/blueprints/trips.py), [blueprints/account.py](file:///c:/Users/Priyanshu/YatraSetu-FinalUpload/blueprints/account.py), [templates/account/trips.html](file:///c:/Users/Priyanshu/YatraSetu-FinalUpload/templates/account/trips.html), [templates/account/saved.html](file:///c:/Users/Priyanshu/YatraSetu-FinalUpload/templates/account/saved.html) |
-| **High** | Unpinned dependency ranges and `continue-on-error: true` on `pip-audit` in CI. | Generated `requirements-lock.txt` with exact verified transitive versions (`Flask==3.1.3`, `Werkzeug==3.1.9`, `Authlib==1.10.0`, `cryptography==50.0.2`, etc.); updated CI to install from `requirements-lock.txt` and fail on `pip-audit` findings. | [requirements-lock.txt](file:///c:/Users/Priyanshu/YatraSetu-FinalUpload/requirements-lock.txt), [.github/workflows/ci.yml](file:///c:/Users/Priyanshu/YatraSetu-FinalUpload/.github/workflows/ci.yml) |
-| **High** | Incomplete infrastructure/retention/contact disclosures in Privacy Policy; minor log/flash hygiene issues (`db_message=str(e)` passed in OAuth callbacks, env var names in OAuth unavailable flashes, unmasked failed admin username log). | Expanded Privacy Policy with honest `[OWNER TO CONFIRM: ...]` placeholders; removed `db_message=str(e)` and env var names from user flashes; masked failed admin login username in logs. | [templates/public/privacy.html](file:///c:/Users/Priyanshu/YatraSetu-FinalUpload/templates/public/privacy.html), [blueprints/auth.py](file:///c:/Users/Priyanshu/YatraSetu-FinalUpload/blueprints/auth.py), [blueprints/admin.py](file:///c:/Users/Priyanshu/YatraSetu-FinalUpload/blueprints/admin.py) |
+| **Critical** | Weak `APP_ENV` / production startup checks | Strict `APP_ENV` validation, mandatory HTTPS `APP_BASE_URL`, `SESSION_COOKIE_SECURE`, non-root `MYSQL_USER`, SMTP when verification required, OAuth origin check, optional `MYSQL_SSL_CA` and `MYSQL_ADMIN_*`. | [config.py](config.py), [init_db.py](init_db.py), [migrate_db.py](migrate_db.py), [.env.example](.env.example) |
+| **Critical** | Admin session had no credential-rotation invalidation or explicit age check | Keyed HMAC-SHA256 `admin_cred_fp` + bounded `admin_issued_at` validated by `is_admin_session_valid()`. | [services/auth_helpers.py](services/auth_helpers.py), [blueprints/admin.py](blueprints/admin.py), [app.py](app.py) |
+| **Critical** | OAuth-only users lacked step-up verification | `auth_time` tracking (`REAUTH_MAX_AGE_SECONDS=600`), `POST /auth/reauth/<provider>`, server-side guards on delete/email-change/initial-password-set, minimal re-verify buttons. | [services/auth_helpers.py](services/auth_helpers.py), [blueprints/auth.py](blueprints/auth.py), [blueprints/account.py](blueprints/account.py), [templates/account/profile.html](templates/account/profile.html) |
+| **Critical** | Non-atomic login rate limiting & upsert pattern | Atomic upfront `check_and_consume()` in `login()` and `admin_login()`, single MySQL `INSERT ... ON DUPLICATE KEY UPDATE`, plus live MySQL integration & concurrency tests. | [services/rate_limit.py](services/rate_limit.py), [blueprints/auth.py](blueprints/auth.py), [blueprints/admin.py](blueprints/admin.py), [tests/test_rate_limit_mysql.py](tests/test_rate_limit_mysql.py) |
+| **High** | `pip-audit` failures on `certifi==2026.4.22` & `urllib3==2.7.0` | Upgraded lockfile pins to `certifi==2026.11.20` and `urllib3==2.8.1`. | [requirements-lock.txt](requirements-lock.txt), [.github/workflows/ci.yml](.github/workflows/ci.yml) |
+| **High** | Shared-cache risk on personalized public pages | `Cache-Control: no-store, no-cache, must-revalidate, max-age=0` whenever `session.get('user_id')` or `session.get('is_admin')` is active (excluding `/static/`). | [app.py](app.py) |
+| **High** | Rollback gap on non-MySQL exceptions; broad `Exception` catches in trips | Explicit `conn.rollback()` on any exception in `db.get_db_cursor()`; explicit `except DatabaseConnectionError:` returning `503` on trip mutations. | [db.py](db.py), [blueprints/trips.py](blueprints/trips.py) |
+| **High** | Missing notes caps, per-user resource caps, and account pagination | `MAX_TRIP_NOTES_LENGTH=2000`, `MAX_STOP_NOTES_LENGTH=1000`, `FOR UPDATE` caps (`50` trips, `40` stops, `200` saved), and pagination (`per_page=12`) on `/account/trips` and `/account/saved`. | [config.py](config.py), [blueprints/trips.py](blueprints/trips.py), [blueprints/account.py](blueprints/account.py), [templates/account/trips.html](templates/account/trips.html), [templates/account/saved.html](templates/account/saved.html) |
+| **Medium** | Raw IP addresses in auth/admin logs & incomplete privacy disclosures | Added `mask_ip()` subnet truncation (`/24` IPv4, `/48` IPv6) and updated Privacy Policy disclosures with `[OWNER TO CONFIRM]` placeholders. | [services/security.py](services/security.py), [blueprints/auth.py](blueprints/auth.py), [blueprints/admin.py](blueprints/admin.py), [services/auth_helpers.py](services/auth_helpers.py), [templates/public/privacy.html](templates/public/privacy.html) |
 
-*Note on sequential integer IDs:* `destination_id` and `trip_id` remain integer auto-increment keys. All private resources enforce server-side `user_id` ownership checks returning `404` on cross-user access; migrating to UUIDs is intentionally deferred as an accepted low-severity design choice to avoid risky schema churn.
-
-*Note on CAPTCHA/Turnstile:* Not fabricated. Public registration and auth forms are protected by persistent MySQL sliding-window rate limiting; adding Cloudflare Turnstile requires owner domain/site-key provisioning.
-
----
-
-## 4. Test Results
-
-- **Local Suite:** `python -m unittest discover -s tests -q` → **Ran 130 tests in 21.200s — OK** (`0` failures, `0` errors, `0` skipped).
-- Includes new regression suite [tests/test_security_remediation.py](file:///c:/Users/Priyanshu/YatraSetu-FinalUpload/tests/test_security_remediation.py) (12 tests covering production config, `get_db_cursor` rollback, admin credential fingerprint & lifetime expiry, OAuth-only step-up blocking & reauth refresh, personalized `no-store` caching, notes length cap, per-user trip cap, and account pagination).
-- Live local MySQL integration test (`test_live_mysql_multi_user_end_to_end`) executed and passed, and caught a real `mysql-connector-python` unread-result bug on the new `FOR UPDATE` user lock queries (fixed immediately and re-verified green).
-- **Remote GitHub Actions CI:** Not yet executed for these local uncommitted changes (previous commit `cce8f13` fixed `DB_*` → `MYSQL_*`).
+*Sequential integer IDs (`destination_id`, `trip_id`) are retained as an accepted low-severity design choice; all private resources enforce server-side `user_id` ownership checks (`404` on cross-user access).*
 
 ---
 
@@ -100,14 +106,15 @@ Legend: `[x]` Satisfied with evidence · `[ ]` Open / needs work · `[N/A]` Not 
 - `[x]` Zero account enumeration on `/register` (including SMTP states), `/login`, `/verify-email/resend`, `/forgot-password`.
 - `[x]` Independent admin auth (`is_admin` + `admin_role` + `admin_cred_fp` + bounded lifetime).
 - `[x]` Strict `user_id` ownership isolation on all private trips, stops, saved places, and account routes (`404` on cross-user access).
-- `[x]` OAuth-only step-up re-authentication (`POST /auth/reauth/<provider>`, 10-min `auth_time` window) for delete, email change, and initial password set.
-- `[x]` Atomic MySQL-backed sliding-window rate limiting (fail-closed `503` outside testing/opt-in dev).
+- `[x]` OAuth-only step-up re-authentication (`POST /auth/reauth/<provider>`, 10-min `auth_time` window).
+- `[x]` Persistent MySQL-backed atomic rate limiting verified against live MySQL InnoDB (including concurrency & fail-closed outage tests).
 - `[x]` Strict CSP (`script-src 'self'`, `style-src 'self'`, no `'unsafe-inline'`), `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `COOP`, and `no-store` on authenticated/personalized responses.
 - `[x]` Server-side input length caps, per-user resource limits, and pagination on explorer, admin, My Trips, and Saved Places.
 - `[x]` Transaction rollback on both MySQL and non-MySQL exceptions; generic `400`/`500`/`503` error templates.
-- `[x]` Pinned `requirements-lock.txt` and blocking `pip-audit` step in `.github/workflows/ci.yml`.
+- `[x]` Privacy-minimized security logging (`mask_email()`, `mask_ip()`, masked admin login user).
+- `[x]` Pinned `requirements-lock.txt` updated (`certifi==2026.11.20`, `urllib3==2.8.1`) with blocking `pip-audit` in CI.
 - `[ ]` Optional bot protection (e.g., Cloudflare Turnstile) on public auth forms (requires owner domain & keys).
-- `[ ]` Complete `[OWNER TO CONFIRM]` placeholders in [templates/public/privacy.html](file:///c:/Users/Priyanshu/YatraSetu-FinalUpload/templates/public/privacy.html).
+- `[ ]` Complete `[OWNER TO CONFIRM]` placeholders in [templates/public/privacy.html](templates/public/privacy.html).
 - `[N/A]` Payments/webhooks, subscriptions, AI memory, Firebase/Supabase rules, MongoDB, native mobile, user file uploads, team workspaces, ad/analytics pixels.
 
 ### Live Deployment & Owner Verification
@@ -125,9 +132,9 @@ Legend: `[x]` Satisfied with evidence · `[ ]` Open / needs work · `[N/A]` Not 
 
 ## 6. Owner-Side Actions Required
 
-1. **Review & approve local diff** on `v2-complete-redesign` (then commit/push to run updated CI including blocking `pip-audit`).
-2. **Production environment:** Set `APP_ENV=production`, `FLASK_DEBUG=0`, persistent 64-char `SECRET_KEY`, `SESSION_COOKIE_SECURE=1`, `APP_BASE_URL=https://<your-domain>`, and accurate `TRUSTED_PROXY_COUNT`.
-3. **Database:** Provision a non-`root` runtime MySQL user (`SELECT, INSERT, UPDATE, DELETE`) for `MYSQL_USER`/`MYSQL_PASSWORD`; reserve `MYSQL_ADMIN_USER`/`MYSQL_ADMIN_PASSWORD` strictly for running `init_db.py`/`migrate_db.py`; configure `MYSQL_SSL_CA` if required by your DB host.
-4. **Email & OAuth:** Configure `SMTP_*` (required in production when `REQUIRE_EMAIL_VERIFICATION=1`) and optional `GOOGLE_*`/`GITHUB_*` credentials with exact HTTPS callback URLs matching `APP_BASE_URL`.
-5. **Privacy Policy:** Replace the `[OWNER TO CONFIRM: ...]` placeholders in `templates/public/privacy.html` with your real hosting provider, DB/SMTP processors, log/backup retention periods, and privacy contact email.
-6. **Operations:** Verify live response headers (`curl -I`), confirm `/.env` and `/.git` return 404/403, test a MySQL backup restore, and configure uptime/error alerts.
+1. Review this local uncommitted patch on `v2-complete-redesign`, then approve committing & pushing to re-run GitHub Actions CI (confirming blocking `pip-audit` passes remotely).
+2. Configure live production environment variables (`APP_ENV=production`, `FLASK_DEBUG=0`, persistent 64-char `SECRET_KEY`, `SESSION_COOKIE_SECURE=1`, HTTPS `APP_BASE_URL`, accurate `TRUSTED_PROXY_COUNT`).
+3. Provision a non-`root` runtime MySQL user (`SELECT, INSERT, UPDATE, DELETE`) and separate `MYSQL_ADMIN_*` DDL credentials; configure `MYSQL_SSL_CA` if required by the database host.
+4. Configure live `SMTP_*` and optional `GOOGLE_*` / `GITHUB_*` OAuth credentials with HTTPS callbacks matching `APP_BASE_URL`.
+5. Replace `[OWNER TO CONFIRM]` placeholders in [templates/public/privacy.html](templates/public/privacy.html) with real hosting, processor, retention, and privacy contact details.
+6. Verify live HTTP headers, confirm `/.env` and `/.git` are blocked, test a MySQL backup restore, and set up uptime/error alerting.

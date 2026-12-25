@@ -6,6 +6,7 @@ safe redirect/URL validation, avatar URL allowlist, and HTTP security headers.
 
 import hashlib
 import hmac
+import ipaddress
 import re
 import secrets
 from urllib.parse import urlparse
@@ -46,6 +47,19 @@ def mask_email(email):
     local, domain = norm.split('@', 1)
     prefix = local[:1] if local else '*'
     return f"{prefix}***@{domain}"
+
+
+def mask_ip(raw_ip):
+    """Truncates an IP address to a subnet prefix for privacy-minimized security logs."""
+    try:
+        addr = ipaddress.ip_address(str(raw_ip or '').strip())
+        if addr.version == 4:
+            net = ipaddress.ip_network(f"{addr}/24", strict=False)
+            return str(net)
+        net = ipaddress.ip_network(f"{addr}/48", strict=False)
+        return str(net)
+    except ValueError:
+        return 'unknown'
 
 
 def validate_password_strength(password, email=''):

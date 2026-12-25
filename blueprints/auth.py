@@ -44,6 +44,7 @@ from services.security import (
     is_safe_redirect_url,
     is_valid_email,
     mask_email,
+    mask_ip,
     normalize_email,
     validate_password_strength,
     verify_password,
@@ -336,7 +337,7 @@ def login():
         if not check_and_consume('user_login_ip', client_ip, limit=10, window_seconds=300) or (
             email and not check_and_consume('user_login_email', email, limit=6, window_seconds=300)
         ):
-            current_app.logger.warning("User login rate limited for ip=%s email=%s", client_ip, mask_email(email))
+            current_app.logger.warning("User login rate limited for subnet=%s email=%s", mask_ip(client_ip), mask_email(email))
             flash("Too many failed sign-in attempts. Please wait a few minutes and try again.", "error")
             return render_template('auth/login.html', submitted_email=submitted_email, next_url=safe_next, **_oauth_context()), 429
 
@@ -357,12 +358,12 @@ def login():
 
         if not user or not user.get('password_hash'):
             verify_password(DUMMY_PASSWORD_HASH, password)
-            current_app.logger.warning("Failed user login email=%s ip=%s", mask_email(email), client_ip)
+            current_app.logger.warning("Failed user login email=%s subnet=%s", mask_email(email), mask_ip(client_ip))
             flash("Invalid email address or password.", "error")
             return render_template('auth/login.html', submitted_email=submitted_email, next_url=safe_next, **_oauth_context()), 401
 
         if not verify_password(user['password_hash'], password):
-            current_app.logger.warning("Failed user login user_id=%s ip=%s", user['user_id'], client_ip)
+            current_app.logger.warning("Failed user login user_id=%s subnet=%s", user['user_id'], mask_ip(client_ip))
             flash("Invalid email address or password.", "error")
             return render_template('auth/login.html', submitted_email=submitted_email, next_url=safe_next, **_oauth_context()), 401
 
@@ -384,7 +385,7 @@ def login():
             pass
 
         start_user_session(user)
-        current_app.logger.info("User login succeeded user_id=%s ip=%s", user['user_id'], client_ip)
+        current_app.logger.info("User login succeeded user_id=%s subnet=%s", user['user_id'], mask_ip(client_ip))
         flash(f"Welcome back, {user['display_name']}!", "success")
         return redirect(safe_next if safe_next else url_for('account.dashboard'))
 

@@ -12,7 +12,7 @@ from urllib.parse import urlencode
 from flask import current_app, flash, g, redirect, request, session, url_for, abort
 from db import DatabaseConnectionError, DatabaseQueryError
 from services.db_proxy import fetch_one
-from services.security import is_safe_redirect_url
+from services.security import is_safe_redirect_url, mask_ip
 
 
 def ensure_csrf_token(sess=None):
@@ -197,8 +197,8 @@ def role_required(*allowed_roles):
         def wrapped(*args, **kwargs):
             if not is_admin_session_valid():
                 current_app.logger.warning(
-                    "Unauthorized administrative access attempt to %s %s from %s",
-                    request.method, request.path, request.remote_addr
+                    "Unauthorized administrative access attempt to %s %s from subnet=%s",
+                    request.method, request.path, mask_ip(request.remote_addr)
                 )
                 if request.method in ('GET', 'HEAD'):
                     flash("Please sign in as an administrator to access destination management.", "error")

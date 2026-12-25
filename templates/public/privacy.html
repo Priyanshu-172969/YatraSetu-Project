@@ -13,7 +13,7 @@
         <li><strong>Account basics:</strong> Display name, normalized email address, pending email change address (when requested), verification status, and account timestamps.</li>
         <li><strong>Authentication data:</strong> A one-way Werkzeug password hash (never plaintext) or, if you sign in via Google/GitHub, the provider's stable user ID, verified email address, and optionally an HTTPS avatar URL. We do not permanently store OAuth access or refresh tokens.</li>
         <li><strong>Travel-planning content:</strong> Private itineraries, destination stops, notes, and saved destinations that you explicitly create.</li>
-        <li><strong>Security &amp; abuse-prevention records:</strong> SHA-256 hashed single-use verification/reset tokens, SHA-256 hashed rate-limit bucket keys, and server-side security event logs (masking emails and avoiding plaintext passwords or raw tokens).</li>
+        <li><strong>Security &amp; abuse-prevention records:</strong> SHA-256 hashed single-use verification/reset tokens, SHA-256 hashed rate-limit bucket keys, and server-side security event logs containing masked email addresses and truncated IP subnet prefixes (<code>/24</code> IPv4 or <code>/48</code> IPv6; never plaintext passwords or raw tokens) for abuse prevention and incident investigation.</li>
     </ul>
 
     <h2>2. Cookies &amp; Analytics</h2>

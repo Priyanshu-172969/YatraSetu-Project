@@ -18,7 +18,7 @@ from services.auth_helpers import (
 )
 from services.db_proxy import execute_query, fetch_all, fetch_one, get_db_cursor
 from services.rate_limit import check_and_consume, get_client_ip, reset_limit
-from services.security import is_safe_redirect_url, is_valid_http_url, normalize_email, verify_password
+from services.security import is_safe_redirect_url, is_valid_http_url, mask_ip, normalize_email, verify_password
 
 
 def _split_urls(raw):
@@ -45,7 +45,7 @@ def admin_login():
             return render_template('admin/login.html', next_url=safe_next, submitted_username=username), 503
 
         if not check_and_consume('admin_login_ip', client_ip, limit=5, window_seconds=300):
-            current_app.logger.warning("Admin login rate limit triggered from IP %s", client_ip)
+            current_app.logger.warning("Admin login rate limit triggered from subnet=%s", mask_ip(client_ip))
             flash("Too many failed login attempts. Please wait a few minutes before trying again.", "error")
             return render_template('admin/login.html', next_url=safe_next, submitted_username=username), 429
 
@@ -70,12 +70,12 @@ def admin_login():
             session.permanent = True
             ensure_csrf_token()
 
-            current_app.logger.info("Admin login succeeded for role='admin' from IP %s", client_ip)
+            current_app.logger.info("Admin login succeeded for role='admin' from subnet=%s", mask_ip(client_ip))
             flash(f"Welcome back, {expected_user}. Administrative access granted.", "success")
             return redirect(safe_next if safe_next else url_for('manage_destinations'))
 
         masked_user = (username[:1] + '***') if username else '***'
-        current_app.logger.warning("Failed admin login attempt (user=%s) from IP %s", masked_user, client_ip)
+        current_app.logger.warning("Failed admin login attempt (user=%s) from subnet=%s", masked_user, mask_ip(client_ip))
         flash("Invalid administrator username or password.", "error")
         return render_template('admin/login.html', next_url=safe_next, submitted_username=username), 401
 
