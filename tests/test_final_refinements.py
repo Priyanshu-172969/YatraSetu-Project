@@ -66,8 +66,8 @@ class TestFinalRefinements(unittest.TestCase):
                 html = res.data.decode('utf-8')
                 res.close()
 
-                # Live Saved status indicator
-                self.assertIn('Live Saved to MySQL', html)
+                # Saved status indicator
+                self.assertIn('Saved to your account', html)
 
                 # Edit Stop button & modal
                 self.assertIn('btn-edit-stop', html)

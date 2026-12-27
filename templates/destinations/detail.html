@@ -120,7 +120,7 @@
             {% endif %}
         </section>
 
-        <section class="detail-section" aria-labelledby="addTripHeading">
+        <section id="addToTripSection" class="detail-section" aria-labelledby="addTripHeading">
             <h2 id="addTripHeading" class="section-heading">Add to a Private Trip Plan</h2>
             {% if not is_authenticated %}
                 <p class="page-subtitle mb-3">Sign in or create a free account to add <strong>{{ destination.place_name }}</strong> to your private itinerary.</p>

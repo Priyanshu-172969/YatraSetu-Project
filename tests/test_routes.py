@@ -167,7 +167,8 @@ class TestFlaskRoutes(unittest.TestCase):
                 self.assertEqual(response.status_code, 200)
                 self.assertIn(b"Budget Comparison Explorer", response.data)
                 self.assertIn(b"New Delhi", response.data)
-                self.assertIn(b"1,600.00", response.data)
+                self.assertIn("₹1,600".encode('utf-8'), response.data)
+                self.assertNotIn(b"1,600.00", response.data)
 
     def test_trip_create_validation(self):
         """Verifies server-side validation rejects empty trip names for authenticated user."""

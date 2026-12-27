@@ -9,7 +9,7 @@
         <span class="eyebrow-pill eyebrow-pill--light">Protected Admin Workspace</span>
         <h1 class="auth-title font-display mt-2">Destination Catalog Management</h1>
         <p class="auth-subtitle">
-            Signed in as <strong>{{ admin_username or 'admin' }}</strong> &bull; Server-authorized catalog operations persisted directly to MySQL
+            Signed in as <strong>{{ admin_username or 'admin' }}</strong> &bull; Protected catalog management workspace
         </p>
     </div>
     <div class="cluster">
@@ -24,7 +24,7 @@
     <div class="stat-card stat-card--accent">
         <span class="stat-label">Total Destinations</span>
         <span class="stat-value tabular-nums">{{ admin_stats.total_destinations }}</span>
-        <span class="stat-desc">Records in <code>destination_core</code></span>
+        <span class="stat-desc">Cataloged places</span>
     </div>
     <div class="stat-card">
         <span class="stat-label">State / UT Coverage</span>
@@ -34,7 +34,7 @@
     <div class="stat-card">
         <span class="stat-label">Detail Profiles</span>
         <span class="stat-value tabular-nums">{{ admin_stats.total_details }} / {{ admin_stats.total_destinations }}</span>
-        <span class="stat-desc">1:1 records in <code>destination_details</code></span>
+        <span class="stat-desc">Complete visitor profiles</span>
     </div>
     <div class="stat-card stat-card--accent">
         <span class="stat-label">Photos &amp; Budgets</span>
@@ -165,7 +165,7 @@
                                     data-action="{{ url_for('destination_delete', destination_id=d.destination_id) }}"
                                     data-name="{{ d.place_name }} (ID #{{ d.destination_id }})"
                                     data-title="{% if d.active_trip_stops > 0 %}Cannot Delete Destination{% else %}Delete this destination?{% endif %}"
-                                    data-warning="{% if d.active_trip_stops > 0 %}This destination is currently part of {{ d.active_trip_count }} saved itinerar{% if d.active_trip_count == 1 %}y{% else %}ies{% endif %} ({{ d.active_trip_stops }} stop{% if d.active_trip_stops != 1 %}s{% endif %}). Please remove it from those itineraries before deleting it.{% else %}This will permanently remove the destination and any associated details and budget estimates from the MySQL application database.{% endif %}">
+                                    data-warning="{% if d.active_trip_stops > 0 %}This destination is currently part of {{ d.active_trip_count }} saved itinerar{% if d.active_trip_count == 1 %}y{% else %}ies{% endif %} ({{ d.active_trip_stops }} stop{% if d.active_trip_stops != 1 %}s{% endif %}). Please remove it from those itineraries before deleting it.{% else %}This will permanently remove the destination and any associated details and budget estimates from the catalog.{% endif %}">
                                 Delete
                             </button>
                         </div>
@@ -201,9 +201,9 @@
 
 <div class="alert alert-info mt-4">
     <div>
-        <strong>Database Storage Note</strong>
+        <strong>Catalog Storage Note</strong>
         <p class="mt-1">
-            All changes submitted in this workspace are committed directly to the MySQL application database. Source CSV files on disk are not automatically modified, and newly added destinations do not automatically receive curated photographs or budget estimates until imported.
+            All changes submitted in this workspace are saved directly to the live catalog. Source files are not automatically modified, and newly added destinations do not automatically receive curated photographs or budget estimates until imported.
         </p>
     </div>
 </div>

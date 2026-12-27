@@ -295,7 +295,7 @@ def resend_verification():
         return redirect(url_for('auth.verify_email_notice'))
 
     if not is_email_configured():
-        flash("Email delivery is currently unavailable on this server. No verification email was sent.", "warning")
+        flash("Email delivery is unavailable right now. No verification email was sent.", "warning")
         return redirect(url_for('auth.verify_email_notice'))
 
     try:
@@ -424,7 +424,7 @@ def forgot_password():
 
         if not is_email_configured():
             flash(
-                "Password reset email delivery is currently unavailable on this server. Please try again later.",
+                "Password reset emails are unavailable right now. Please try again later.",
                 "warning"
             )
             return render_template('auth/forgot_password.html', **_oauth_context()), 503

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "partials/_media.html" import responsive_img, photo_credit %}
 
 {% block title %}YatraSetu — Explore India. Plan Better. Travel Further.{% endblock %}
 {% block meta_description %}Discover Indian destinations with official references, compare 3-city indicative budgets, and build private multi-stop itineraries. Create a free account to begin.{% endblock %}
@@ -22,6 +23,7 @@
     </div>
 
     {% if orbit_picks %}
+    {% set first_orbit_img = orbit_picks[0].destination_id | destination_image %}
     <div class="orbit-stage landing-orbit-stage"
          id="destinationOrbit"
          tabindex="0"
@@ -43,13 +45,13 @@
                    data-location="{{ pick.state_ut }}"
                    data-category=""
                    data-url="{{ url_for('auth.register', next=dest_next) }}"
+                   data-credit-artist="{{ pick_img.artist if pick_img and pick_img.artist else '' }}"
+                   data-credit-license="{{ pick_img.license if pick_img and pick_img.license else '' }}"
+                   data-credit-license-url="{{ pick_img.license_url if pick_img and pick_img.license_url else '' }}"
+                   data-credit-source-url="{{ pick_img.source_url if pick_img and pick_img.source_url else '' }}"
                    aria-label="Sign up to explore {{ pick.place_name }} in {{ pick.state_ut }}">
                     {% if pick_img %}
-                        <img src="{{ url_for('static', filename=pick_img.path) }}"
-                             alt="{{ pick.place_name }}, {{ pick.state_ut }}"
-                             {% if loop.index > 3 %}loading="lazy"{% endif %}
-                             decoding="async"
-                             draggable="false">
+                        {{ responsive_img(pick_img, pick.place_name ~ ', ' ~ pick.state_ut, sizes="(max-width: 640px) 220px, 340px", lazy=(loop.index > 3), draggable="false") }}
                     {% endif %}
                     <span class="orbit-plate__overlay" aria-hidden="true"></span>
                     <span class="orbit-plate__meta">
@@ -77,6 +79,13 @@
                 <button type="button" class="orbit-btn" data-orbit-next aria-label="Next destination">Next &rarr;</button>
             </div>
         </div>
+        {% if first_orbit_img and first_orbit_img.artist %}
+            <span class="orbit-credit-line" data-orbit-credit>
+                Photo: {{ first_orbit_img.artist }}
+                {%- if first_orbit_img.license %} &bull; {% if first_orbit_img.license_url %}<a href="{{ first_orbit_img.license_url }}" target="_blank" rel="noopener noreferrer">{{ first_orbit_img.license }}</a>{% else %}{{ first_orbit_img.license }}{% endif %}{% endif %}
+                {%- if first_orbit_img.source_url %} &bull; <a href="{{ first_orbit_img.source_url }}" target="_blank" rel="noopener noreferrer">Source</a>{% endif %}
+            </span>
+        {% endif %}
     </div>
     {% endif %}
 </section>
@@ -94,39 +103,42 @@
             <article class="landing-feature">
                 <div class="landing-feature__media">
                     {% if f1 %}
-                        <img src="{{ url_for('static', filename=f1.path) }}" alt="Taj Mahal, Agra" loading="lazy" decoding="async">
+                        {{ responsive_img(f1, "Taj Mahal, Agra", sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 33vw", lazy=true) }}
                     {% endif %}
                 </div>
                 <div class="landing-feature__body">
                     <h3 class="landing-feature__title">Discover destinations</h3>
                     <p class="landing-feature__copy">Browse heritage sites, temples, reserves, lakes, and coastlines backed by official references.</p>
                 </div>
+                {{ photo_credit(f1, "photo-credit photo-credit--inset") }}
             </article>
 
             {% set f2 = feature_ids.budgets | destination_image %}
             <article class="landing-feature">
                 <div class="landing-feature__media">
                     {% if f2 %}
-                        <img src="{{ url_for('static', filename=f2.path) }}" alt="Amber Fort, Jaipur" loading="lazy" decoding="async">
+                        {{ responsive_img(f2, "Amber Fort, Jaipur", sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 33vw", lazy=true) }}
                     {% endif %}
                 </div>
                 <div class="landing-feature__body">
                     <h3 class="landing-feature__title">Compare budgets</h3>
                     <p class="landing-feature__copy">Review itemized indicative trip costs from New Delhi, Kolkata, and Bengaluru before booking.</p>
                 </div>
+                {{ photo_credit(f2, "photo-credit photo-credit--inset") }}
             </article>
 
             {% set f3 = feature_ids.trips | destination_image %}
             <article class="landing-feature">
                 <div class="landing-feature__media">
                     {% if f3 %}
-                        <img src="{{ url_for('static', filename=f3.path) }}" alt="Hampi Group of Monuments, Karnataka" loading="lazy" decoding="async">
+                        {{ responsive_img(f3, "Hampi Group of Monuments, Karnataka", sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 33vw", lazy=true) }}
                     {% endif %}
                 </div>
                 <div class="landing-feature__body">
                     <h3 class="landing-feature__title">Plan trips</h3>
                     <p class="landing-feature__copy">Sequence stops, allocate stay days, and keep notes inside private itineraries you own.</p>
                 </div>
+                {{ photo_credit(f3, "photo-credit photo-credit--inset") }}
             </article>
         </div>
     </div>
@@ -151,10 +163,7 @@
                        aria-label="Create an account to view {{ dest.place_name }} in {{ dest.state_ut }}">
                         <div class="landing-preview-card__media">
                             {% if p_img %}
-                                <img src="{{ url_for('static', filename=p_img.path) }}"
-                                     alt="{{ dest.place_name }}"
-                                     loading="lazy"
-                                     decoding="async">
+                                {{ responsive_img(p_img, dest.place_name, sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 33vw", lazy=true) }}
                             {% endif %}
                         </div>
                         <div class="landing-preview-card__info">

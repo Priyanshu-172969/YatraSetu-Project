@@ -70,15 +70,33 @@
                         <div class="budget-bar-fill" data-bar-width="{{ pct }}"></div>
                     </div>
                     <strong class="tabular-nums">
-                        &#8377;{{ "{:,.2f}".format(est.estimated_total_budget_inr) }}
+                        {{ est.estimated_total_budget_inr | format_inr }}
                     </strong>
                 </div>
             {% endfor %}
         </section>
         {% endif %}
 
+        <!-- Mobile City Switcher (shown on narrow screens <= 640px so every departure hub is 1 tap away) -->
+        {% if estimates|length > 1 %}
+        <div class="budget-city-tabs" role="tablist" aria-label="Choose departure city" data-budget-city-tabs>
+            {% for est in estimates %}
+                <button type="button"
+                        role="tab"
+                        id="budget-tab-{{ loop.index }}"
+                        class="budget-city-tab{% if loop.first %} is-active{% endif %}"
+                        aria-selected="{{ 'true' if loop.first else 'false' }}"
+                        aria-controls="budgetMatrixWrap"
+                        data-city-col="{{ loop.index }}">
+                    {{ est.starting_city }}
+                </button>
+            {% endfor %}
+        </div>
+        <p class="budget-matrix-hint">Choose a departure city above to compare allowances, or view all city cards below.</p>
+        {% endif %}
+
         <!-- Side-by-Side 8-Component Comparison Matrix -->
-        <section class="budget-matrix-wrap" tabindex="0" aria-label="8-Component Budget Comparison Matrix">
+        <section id="budgetMatrixWrap" class="budget-matrix-wrap" data-active-city-col="1" tabindex="0" aria-label="8-Component Budget Comparison Matrix">
             <table class="budget-matrix-table">
                 <caption class="sr-only">8-Component Cost Comparison Matrix Across Departure Hubs</caption>
                 <thead>
@@ -93,55 +111,55 @@
                     <tr>
                         <th scope="row">Long-Distance Transit (Round-Trip)</th>
                         {% for est in estimates %}
-                            <td class="tabular-nums">&#8377;{{ "{:,.2f}".format(est.long_distance_round_trip_cost_inr) }}</td>
+                            <td class="tabular-nums">{{ est.long_distance_round_trip_cost_inr | format_inr }}</td>
                         {% endfor %}
                     </tr>
                     <tr>
                         <th scope="row">Onward Transit</th>
                         {% for est in estimates %}
-                            <td class="tabular-nums">&#8377;{{ "{:,.2f}".format(est.onward_transport_cost_inr) }}</td>
+                            <td class="tabular-nums">{{ est.onward_transport_cost_inr | format_inr }}</td>
                         {% endfor %}
                     </tr>
                     <tr>
                         <th scope="row">Local Commute</th>
                         {% for est in estimates %}
-                            <td class="tabular-nums">&#8377;{{ "{:,.2f}".format(est.local_transport_cost_inr) }}</td>
+                            <td class="tabular-nums">{{ est.local_transport_cost_inr | format_inr }}</td>
                         {% endfor %}
                     </tr>
                     <tr>
                         <th scope="row">Accommodation</th>
                         {% for est in estimates %}
-                            <td class="tabular-nums">&#8377;{{ "{:,.2f}".format(est.accommodation_cost_inr) }}</td>
+                            <td class="tabular-nums">{{ est.accommodation_cost_inr | format_inr }}</td>
                         {% endfor %}
                     </tr>
                     <tr>
                         <th scope="row">Food &amp; Water</th>
                         {% for est in estimates %}
-                            <td class="tabular-nums">&#8377;{{ "{:,.2f}".format(est.food_and_water_cost_inr) }}</td>
+                            <td class="tabular-nums">{{ est.food_and_water_cost_inr | format_inr }}</td>
                         {% endfor %}
                     </tr>
                     <tr>
                         <th scope="row">Entry / Mandatory Fees</th>
                         {% for est in estimates %}
-                            <td class="tabular-nums">&#8377;{{ "{:,.2f}".format(est.entry_and_mandatory_fees_inr) }}</td>
+                            <td class="tabular-nums">{{ est.entry_and_mandatory_fees_inr | format_inr }}</td>
                         {% endfor %}
                     </tr>
                     <tr>
                         <th scope="row">Other Essentials</th>
                         {% for est in estimates %}
-                            <td class="tabular-nums">&#8377;{{ "{:,.2f}".format(est.other_essential_cost_inr) }}</td>
+                            <td class="tabular-nums">{{ est.other_essential_cost_inr | format_inr }}</td>
                         {% endfor %}
                     </tr>
                     <tr>
                         <th scope="row">Contingency Buffer</th>
                         {% for est in estimates %}
-                            <td class="tabular-nums">&#8377;{{ "{:,.2f}".format(est.contingency_cost_inr) }}</td>
+                            <td class="tabular-nums">{{ est.contingency_cost_inr | format_inr }}</td>
                         {% endfor %}
                     </tr>
                     <tr class="is-total-row">
                         <th scope="row">Indicative Total Estimate</th>
                         {% for est in estimates %}
-                            <td class="tabular-nums">&#8377;{{ "{:,.2f}".format(est.estimated_total_budget_inr) }}</td>
+                            <td class="tabular-nums">{{ est.estimated_total_budget_inr | format_inr }}</td>
                         {% endfor %}
                     </tr>
                 </tbody>
@@ -169,7 +187,7 @@
                     <div class="budget-total-box">
                         <span class="micro-label">Indicative Total Estimate</span>
                         <strong class="budget-amount tabular-nums">
-                            &#8377;{{ "{:,.2f}".format(est.estimated_total_budget_inr) }}
+                            {{ est.estimated_total_budget_inr | format_inr }}
                         </strong>
                         <span class="form-hint">
                             Indicative planning estimate. Not a live fare quotation.
@@ -180,35 +198,35 @@
                     <div class="info-list mb-4">
                         <div class="info-row">
                             <span class="info-label">Long-Distance Transit (Round-Trip)</span>
-                            <span class="info-val tabular-nums">&#8377;{{ "{:,.2f}".format(est.long_distance_round_trip_cost_inr) }}</span>
+                            <span class="info-val tabular-nums">{{ est.long_distance_round_trip_cost_inr | format_inr }}</span>
                         </div>
                         <div class="info-row">
                             <span class="info-label">Onward Transit</span>
-                            <span class="info-val tabular-nums">&#8377;{{ "{:,.2f}".format(est.onward_transport_cost_inr) }}</span>
+                            <span class="info-val tabular-nums">{{ est.onward_transport_cost_inr | format_inr }}</span>
                         </div>
                         <div class="info-row">
                             <span class="info-label">Local Commute</span>
-                            <span class="info-val tabular-nums">&#8377;{{ "{:,.2f}".format(est.local_transport_cost_inr) }}</span>
+                            <span class="info-val tabular-nums">{{ est.local_transport_cost_inr | format_inr }}</span>
                         </div>
                         <div class="info-row">
                             <span class="info-label">Accommodation</span>
-                            <span class="info-val tabular-nums">&#8377;{{ "{:,.2f}".format(est.accommodation_cost_inr) }}</span>
+                            <span class="info-val tabular-nums">{{ est.accommodation_cost_inr | format_inr }}</span>
                         </div>
                         <div class="info-row">
                             <span class="info-label">Food &amp; Water</span>
-                            <span class="info-val tabular-nums">&#8377;{{ "{:,.2f}".format(est.food_and_water_cost_inr) }}</span>
+                            <span class="info-val tabular-nums">{{ est.food_and_water_cost_inr | format_inr }}</span>
                         </div>
                         <div class="info-row">
                             <span class="info-label">Entry / Mandatory Fees</span>
-                            <span class="info-val tabular-nums">&#8377;{{ "{:,.2f}".format(est.entry_and_mandatory_fees_inr) }}</span>
+                            <span class="info-val tabular-nums">{{ est.entry_and_mandatory_fees_inr | format_inr }}</span>
                         </div>
                         <div class="info-row">
                             <span class="info-label">Other Essentials</span>
-                            <span class="info-val tabular-nums">&#8377;{{ "{:,.2f}".format(est.other_essential_cost_inr) }}</span>
+                            <span class="info-val tabular-nums">{{ est.other_essential_cost_inr | format_inr }}</span>
                         </div>
                         <div class="info-row">
                             <span class="info-label">Contingency Buffer</span>
-                            <span class="info-val tabular-nums">&#8377;{{ "{:,.2f}".format(est.contingency_cost_inr) }}</span>
+                            <span class="info-val tabular-nums">{{ est.contingency_cost_inr | format_inr }}</span>
                         </div>
                     </div>
 

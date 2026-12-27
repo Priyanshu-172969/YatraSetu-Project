@@ -290,6 +290,39 @@
             });
         }
 
+        // 10.5 Mobile Budget Comparison City Tabs (progressive enhancement)
+        document.querySelectorAll('[data-budget-city-tabs]').forEach(function (tablist) {
+            const tabs = Array.prototype.slice.call(tablist.querySelectorAll('[role="tab"]'));
+            const wrap = document.getElementById('budgetMatrixWrap');
+            if (!tabs.length || !wrap) return;
+
+            function selectTab(targetTab) {
+                const col = targetTab.getAttribute('data-city-col') || '1';
+                wrap.setAttribute('data-active-city-col', col);
+                tabs.forEach(function (t) {
+                    const active = t === targetTab;
+                    t.setAttribute('aria-selected', active ? 'true' : 'false');
+                    t.classList.toggle('is-active', active);
+                    t.tabIndex = active ? 0 : -1;
+                });
+            }
+
+            tabs.forEach(function (tab, idx) {
+                tab.tabIndex = idx === 0 ? 0 : -1;
+                tab.addEventListener('click', function () {
+                    selectTab(tab);
+                });
+                tab.addEventListener('keydown', function (e) {
+                    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+                        e.preventDefault();
+                        const nextIdx = (idx + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+                        selectTab(tabs[nextIdx]);
+                        tabs[nextIdx].focus();
+                    }
+                });
+            });
+        });
+
         // 11. Original Reelipse-Inspired Destination Orbit (Vanilla JS, rAF transform-only)
         // Supports pointer drag, touch swipe, Prev/Next buttons, Arrow keys, Pause/Resume,
         // hover/focus pause, and strict prefers-reduced-motion compliance.
@@ -307,6 +340,7 @@
                 const titleEl = band.querySelector('[data-orbit-title]');
                 const locEl = band.querySelector('[data-orbit-location]');
                 const ctaEl = band.querySelector('[data-orbit-cta]');
+                const creditEl = band.querySelector('[data-orbit-credit]');
 
                 const stepAngle = (Math.PI * 2) / total;
                 let angle = 0;                 // current angle (radians)
@@ -353,6 +387,9 @@
                     activeIndex = idx;
                     const active = items[idx];
                     if (!active) return;
+                    if (announceEl) {
+                        announceEl.setAttribute('aria-live', userTriggeredChange ? 'polite' : 'off');
+                    }
                     if (counterEl) {
                         counterEl.textContent = pad2(idx + 1) + ' / ' + pad2(total);
                     }
@@ -365,8 +402,37 @@
                     if (ctaEl) {
                         ctaEl.setAttribute('href', active.getAttribute('data-url') || '#');
                     }
-                    if (announceEl) {
-                        announceEl.setAttribute('aria-live', userTriggeredChange ? 'polite' : 'off');
+                    if (creditEl) {
+                        const artist = active.getAttribute('data-credit-artist') || '';
+                        const license = active.getAttribute('data-credit-license') || '';
+                        const licUrl = active.getAttribute('data-credit-license-url') || '';
+                        const srcUrl = active.getAttribute('data-credit-source-url') || '';
+                        creditEl.textContent = '';
+                        if (artist) {
+                            creditEl.appendChild(document.createTextNode('Photo: ' + artist));
+                            if (license) {
+                                creditEl.appendChild(document.createTextNode(' \u2022 '));
+                                if (licUrl && /^https?:\/\//i.test(licUrl)) {
+                                    const la = document.createElement('a');
+                                    la.href = licUrl;
+                                    la.target = '_blank';
+                                    la.rel = 'noopener noreferrer';
+                                    la.textContent = license;
+                                    creditEl.appendChild(la);
+                                } else {
+                                    creditEl.appendChild(document.createTextNode(license));
+                                }
+                            }
+                            if (srcUrl && /^https?:\/\//i.test(srcUrl)) {
+                                creditEl.appendChild(document.createTextNode(' \u2022 '));
+                                const sa = document.createElement('a');
+                                sa.href = srcUrl;
+                                sa.target = '_blank';
+                                sa.rel = 'noopener noreferrer';
+                                sa.textContent = 'Source';
+                                creditEl.appendChild(sa);
+                            }
+                        }
                     }
                     items.forEach(function (el, i) {
                         const isAct = i === idx;

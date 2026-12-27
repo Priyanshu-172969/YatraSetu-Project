@@ -112,18 +112,46 @@ def format_location(dest_or_locality, district=None, state=None, append_district
 
 
 _IMAGE_METADATA_CACHE = None
+_IMAGE_VARIANTS_CACHE = None
 
 
 def reset_image_metadata_cache():
-    global _IMAGE_METADATA_CACHE
+    global _IMAGE_METADATA_CACHE, _IMAGE_VARIANTS_CACHE
     _IMAGE_METADATA_CACHE = None
+    _IMAGE_VARIANTS_CACHE = None
+
+
+def format_inr(value):
+    """Format a numeric rupee amount with Indian digit grouping and no decimals (e.g. ₹4,500, ₹1,25,000)."""
+    from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+    if value is None or value == '':
+        return '—'
+    try:
+        rounded = int(Decimal(str(value)).quantize(Decimal('1'), rounding=ROUND_HALF_UP))
+    except (InvalidOperation, ValueError, TypeError):
+        return str(value)
+    sign = '-' if rounded < 0 else ''
+    digits = str(abs(rounded))
+    if len(digits) > 3:
+        head, tail = digits[:-3], digits[-3:]
+        groups = []
+        while len(head) > 2:
+            groups.insert(0, head[-2:])
+            head = head[:-2]
+        if head:
+            groups.insert(0, head)
+        formatted = ','.join(groups) + ',' + tail
+    else:
+        formatted = digits
+    return f"{sign}\u20b9{formatted}"
 
 
 def get_destination_image(destination_id):
-    global _IMAGE_METADATA_CACHE
+    global _IMAGE_METADATA_CACHE, _IMAGE_VARIANTS_CACHE
+    dest_dir = os.path.join(app.root_path, 'static', 'images', 'destinations')
     if _IMAGE_METADATA_CACHE is None:
         _IMAGE_METADATA_CACHE = {}
-        json_path = os.path.join(app.root_path, 'static', 'images', 'destinations', 'image_metadata.json')
+        json_path = os.path.join(dest_dir, 'image_metadata.json')
         if os.path.exists(json_path):
             try:
                 with open(json_path, 'r', encoding='utf-8') as f:
@@ -131,6 +159,15 @@ def get_destination_image(destination_id):
                         _IMAGE_METADATA_CACHE[item['destination_id']] = item
             except Exception as e:
                 app.logger.warning("Could not read image_metadata.json: %s", type(e).__name__)
+    if _IMAGE_VARIANTS_CACHE is None:
+        _IMAGE_VARIANTS_CACHE = {}
+        variants_path = os.path.join(dest_dir, 'variants.json')
+        if os.path.exists(variants_path):
+            try:
+                with open(variants_path, 'r', encoding='utf-8') as f:
+                    _IMAGE_VARIANTS_CACHE = json.load(f)
+            except Exception as e:
+                app.logger.warning("Could not read variants.json: %s", type(e).__name__)
     try:
         d_id = int(destination_id)
     except (ValueError, TypeError):
@@ -138,10 +175,28 @@ def get_destination_image(destination_id):
     meta = _IMAGE_METADATA_CACHE.get(d_id)
     if meta and meta.get('filename'):
         rel_path = f"images/destinations/{meta['filename']}"
-        full_path = os.path.join(app.root_path, 'static', 'images', 'destinations', meta['filename'])
+        full_path = os.path.join(dest_dir, meta['filename'])
         if os.path.exists(full_path):
             res = dict(meta)
             res['path'] = rel_path
+            variant = _IMAGE_VARIANTS_CACHE.get(str(d_id))
+            if variant:
+                if variant.get('width'):
+                    res['width'] = variant['width']
+                if variant.get('height'):
+                    res['height'] = variant['height']
+                srcset_entries = []
+                for key in ('w400', 'w800'):
+                    v = variant.get(key)
+                    if v and v.get('filename') and v.get('width'):
+                        v_full = os.path.join(dest_dir, v['filename'])
+                        if os.path.exists(v_full):
+                            v_rel = f"images/destinations/{v['filename']}"
+                            res[f'{key}_path'] = v_rel
+                            res[f'{key}_width'] = v['width']
+                            srcset_entries.append((v_rel, v['width']))
+                if srcset_entries:
+                    res['srcset_items'] = srcset_entries
             return res
     return None
 
@@ -176,6 +231,7 @@ def create_app():
     flask_app.jinja_env.globals['category_badge'] = category_badge
     flask_app.jinja_env.filters['split_urls'] = split_urls
     flask_app.jinja_env.filters['format_location'] = format_location
+    flask_app.jinja_env.filters['format_inr'] = format_inr
     flask_app.jinja_env.filters['destination_image'] = get_destination_image
     flask_app.jinja_env.filters['category_badge'] = category_badge
 

@@ -414,7 +414,6 @@ def destination_detail(destination_id):
 @catalog_login_required
 def budget_compare():
     try:
-        dest_id = request.args.get('destination_id')
         destinations = fetch_all(
             "SELECT destination_id, place_name, locality_city, state_ut, category "
             "FROM destination_core ORDER BY place_name ASC"
@@ -423,8 +422,14 @@ def budget_compare():
         selected_dest = None
         estimates = []
 
-        if dest_id and dest_id.isdigit():
-            dest_id_int = int(dest_id)
+        dest_raw = (request.args.get('destination_id') or '').strip()
+        dest_id_int = None
+        if dest_raw and dest_raw.isascii() and dest_raw.isdigit():
+            parsed = int(dest_raw)
+            if parsed > 0:
+                dest_id_int = parsed
+
+        if dest_id_int is not None:
             selected_dest = fetch_one("SELECT * FROM destination_core WHERE destination_id = %s", (dest_id_int,))
             if selected_dest:
                 estimates = fetch_all("""

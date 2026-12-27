@@ -318,7 +318,7 @@ def profile():
 
                 if not errors:
                     if not is_email_configured():
-                        flash("Email delivery is not configured on this server. Email changes require SMTP verification.", "warning")
+                        flash("Email delivery is unavailable right now. Email changes require email verification.", "warning")
                         return redirect(url_for('account.profile'))
                     taken = fetch_one("SELECT user_id FROM users WHERE email = %s AND user_id <> %s", (new_email, uid))
                     if taken:

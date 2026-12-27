@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "partials/_media.html" import responsive_img, photo_credit %}
 
 {% block title %}YatraSetu — Explore India. Plan Better. Travel Further.{% endblock %}
 {% block meta_description %}Discover {{ stats.total_destinations }} curated Indian destinations across {{ stats.total_states }} States and UTs, compare 8-component indicative budgets from New Delhi, Kolkata, and Bengaluru, and plan private multi-stop trips.{% endblock %}
@@ -26,11 +27,7 @@
 <!-- 1. Full-Bleed Photograph-Led Editorial Hero -->
 <section class="hero-card ed-hero" aria-label="Welcome to YatraSetu">
     {% if hero_photo %}
-        <img src="{{ url_for('static', filename=hero_photo.path) }}"
-             alt="Taj Mahal rising over reflection gardens in Agra, India"
-             class="ed-hero__img"
-             fetchpriority="high"
-             decoding="async">
+        {{ responsive_img(hero_photo, "Taj Mahal rising over reflection gardens in Agra, India", sizes="100vw", css_class="ed-hero__img", lazy=false, fetchpriority="high") }}
     {% endif %}
     <div class="ed-hero__scrim" aria-hidden="true"></div>
 
@@ -80,6 +77,7 @@
             </span>
             <span>Taj Mahal, Agra &bull; Uttar Pradesh</span>
             <span class="tabular-nums">{{ stats.total_destinations }} verified places &bull; {{ stats.total_states }} States &amp; UTs</span>
+            {{ photo_credit(hero_photo, "ed-hero__photo-credit") }}
         </div>
     </div>
 </section>
@@ -134,19 +132,22 @@
         <div class="editorial-bento">
             {% for col in collections %}
                 {% set col_img = col.lead_destination_id | destination_image if col.lead_destination_id else None %}
-                <a href="{{ url_for('public.collection_detail', slug=col.slug) }}" class="collection-plate" data-vt="true">
-                    {% if col_img %}
-                        <img src="{{ url_for('static', filename=col_img.path) }}" alt="" class="collection-plate__img" decoding="async">
-                    {% endif %}
-                    <div class="collection-plate__scrim" aria-hidden="true"></div>
-                    <div class="collection-plate__body">
-                        <span class="collection-plate__eyebrow">{{ col.eyebrow }}</span>
-                        <h3 class="collection-plate__title">{{ col.title }}</h3>
-                        <p class="collection-plate__meta">
-                            <span class="tabular-nums">{{ col.count }}</span> places{% if col.sample_names %} &bull; {{ col.sample_names | join(', ') }}{% endif %}
-                        </p>
-                    </div>
-                </a>
+                <figure class="collection-figure">
+                    <a href="{{ url_for('public.collection_detail', slug=col.slug) }}" class="collection-plate" data-vt="true">
+                        {% if col_img %}
+                            {{ responsive_img(col_img, col.title, sizes="(max-width: 680px) 100vw, (max-width: 960px) 50vw, 45vw", css_class="collection-plate__img", lazy=true) }}
+                        {% endif %}
+                        <div class="collection-plate__scrim" aria-hidden="true"></div>
+                        <div class="collection-plate__body">
+                            <span class="collection-plate__eyebrow">{{ col.eyebrow }}</span>
+                            <h3 class="collection-plate__title">{{ col.title }}</h3>
+                            <p class="collection-plate__meta">
+                                <span class="tabular-nums">{{ col.count }}</span> places{% if col.sample_names %} &bull; {{ col.sample_names | join(', ') }}{% endif %}
+                            </p>
+                        </div>
+                    </a>
+                    {% if col_img %}<figcaption>{{ photo_credit(col_img, "photo-credit") }}</figcaption>{% endif %}
+                </figure>
             {% endfor %}
         </div>
     </div>
@@ -226,7 +227,7 @@
             <div>
                 <span class="micro-label micro-label--light">Regional Atlas</span>
                 <h2 id="regionsHeading" class="ed-section-title">Explore India by Region</h2>
-                <p class="ed-section-sub">Counts reflect live records currently cataloged in MySQL across every Indian zone.</p>
+                <p class="ed-section-sub">Counts reflect all currently cataloged destinations across every Indian zone.</p>
             </div>
         </div>
         <div class="atlas-region-list">
@@ -266,10 +267,11 @@
                     <div class="story-lead__media">
                         {% if lead_img %}
                             <a href="{{ url_for('destination_detail', destination_id=lead.destination_id) }}" aria-label="Read guide for {{ lead.place_name }}">
-                                <img src="{{ url_for('static', filename=lead_img.path) }}" alt="{{ lead.place_name }}" decoding="async">
+                                {{ responsive_img(lead_img, lead.place_name, sizes="(max-width: 960px) 100vw, 55vw", lazy=true) }}
                             </a>
                         {% endif %}
                     </div>
+                    {{ photo_credit(lead_img, "photo-credit story-lead__credit") }}
                     <div class="story-lead__body">
                         <div class="cluster">
                             <span class="badge {{ lead.category | category_badge }}">{{ lead.category }}</span>
@@ -292,7 +294,7 @@
                         <article class="story-item">
                             <a href="{{ url_for('destination_detail', destination_id=dest.destination_id) }}" class="story-item__thumb" aria-label="Read guide for {{ dest.place_name }}">
                                 {% if img_meta %}
-                                    <img src="{{ url_for('static', filename=img_meta.path) }}" alt="{{ dest.place_name }}" decoding="async">
+                                    {{ responsive_img(img_meta, dest.place_name, sizes="120px", lazy=true) }}
                                 {% endif %}
                             </a>
                             <div>
@@ -301,6 +303,7 @@
                                     <a href="{{ url_for('destination_detail', destination_id=dest.destination_id) }}" class="story-item__title story-link">{{ dest.place_name }}</a>
                                 </h3>
                                 <div class="story-item__meta">{{ dest | format_location }}</div>
+                                {{ photo_credit(img_meta, "photo-credit story-item__credit") }}
                             </div>
                         </article>
                     {% endfor %}
@@ -377,7 +380,7 @@
                 <article class="discovery-row">
                     <a href="{{ url_for('destination_detail', destination_id=item.destination_id) }}" class="discovery-row__img" aria-label="View {{ item.place_name }}">
                         {% if d_img %}
-                            <img src="{{ url_for('static', filename=d_img.path) }}" alt="{{ item.place_name }}" loading="lazy" decoding="async">
+                            {{ responsive_img(d_img, item.place_name, sizes="160px", lazy=true) }}
                         {% endif %}
                     </a>
                     <div>
@@ -389,6 +392,7 @@
                         {% if item.best_time_to_visit %}
                             <p class="form-hint mt-1"><strong>Best Period:</strong> {{ item.best_time_to_visit | truncate(125, False, '...') }}</p>
                         {% endif %}
+                        {{ photo_credit(d_img, "photo-credit") }}
                     </div>
                     <a href="{{ url_for('destination_detail', destination_id=item.destination_id) }}" class="btn btn-secondary btn-pill btn-sm">Read Guide &rarr;</a>
                 </article>

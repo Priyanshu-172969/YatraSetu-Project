@@ -1,0 +1,962 @@
+{
+  "1": {
+    "height": 842,
+    "w400": {
+      "filename": "01-taj-mahal-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "01-taj-mahal-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "10": {
+    "height": 853,
+    "w400": {
+      "filename": "10-golden-temple-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "10-golden-temple-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "11": {
+    "height": 1707,
+    "w400": {
+      "filename": "11-mahabodhi-temple-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "11-mahabodhi-temple-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "12": {
+    "height": 808,
+    "w400": {
+      "filename": "12-nalanda-mahavihara-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "12-nalanda-mahavihara-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "13": {
+    "height": 960,
+    "w400": {
+      "filename": "13-santiniketan-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "13-santiniketan-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "14": {
+    "height": 533,
+    "w400": {
+      "filename": "14-jaisalmer-fort-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "14-jaisalmer-fort-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "15": {
+    "height": 995,
+    "w400": {
+      "filename": "15-kedarnath-temple-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "15-kedarnath-temple-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "16": {
+    "height": 377,
+    "w400": {
+      "filename": "16-vaishno-devi-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "16-vaishno-devi-800.webp",
+      "width": 501
+    },
+    "width": 501
+  },
+  "17": {
+    "height": 853,
+    "w400": {
+      "filename": "17-tirumala-temple-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "17-tirumala-temple-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "18": {
+    "height": 808,
+    "w400": {
+      "filename": "18-jagannath-temple-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "18-jagannath-temple-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "19": {
+    "height": 1707,
+    "w400": {
+      "filename": "19-ramanathaswamy-temple-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "19-ramanathaswamy-temple-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "2": {
+    "height": 1935,
+    "w400": {
+      "filename": "02-qutb-minar-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "02-qutb-minar-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "20": {
+    "height": 452,
+    "w400": {
+      "filename": "20-kashi-vishwanath-temple-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "20-kashi-vishwanath-temple-800.webp",
+      "width": 621
+    },
+    "width": 621
+  },
+  "21": {
+    "height": 853,
+    "w400": {
+      "filename": "21-kaziranga-national-park-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "21-kaziranga-national-park-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "22": {
+    "height": 854,
+    "w400": {
+      "filename": "22-sundarbans-national-park-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "22-sundarbans-national-park-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "23": {
+    "height": 960,
+    "w400": {
+      "filename": "23-ranthambore-national-park-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "23-ranthambore-national-park-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "24": {
+    "height": 853,
+    "w400": {
+      "filename": "24-keoladeo-national-park-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "24-keoladeo-national-park-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "25": {
+    "height": 847,
+    "w400": {
+      "filename": "25-eravikulam-national-park-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "25-eravikulam-national-park-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "26": {
+    "height": 853,
+    "w400": {
+      "filename": "26-valley-of-flowers-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "26-valley-of-flowers-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "27": {
+    "height": 620,
+    "w400": {
+      "filename": "27-radhanagar-beach-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "27-radhanagar-beach-800.webp",
+      "width": 800
+    },
+    "width": 828
+  },
+  "28": {
+    "height": 853,
+    "w400": {
+      "filename": "28-dal-lake-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "28-dal-lake-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "29": {
+    "height": 983,
+    "w400": {
+      "filename": "29-nohkalikai-falls-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "29-nohkalikai-falls-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "3": {
+    "height": 1162,
+    "w400": {
+      "filename": "03-amber-fort-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "03-amber-fort-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "30": {
+    "height": 960,
+    "w400": {
+      "filename": "30-calangute-beach-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "30-calangute-beach-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "31": {
+    "height": 799,
+    "w400": {
+      "filename": "31-rani-ki-vav-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "31-rani-ki-vav-800.webp",
+      "width": 800
+    },
+    "width": 1200
+  },
+  "32": {
+    "height": 542,
+    "w400": {
+      "filename": "32-gir-national-park-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "32-gir-national-park-800.webp",
+      "width": 800
+    },
+    "width": 1200
+  },
+  "33": {
+    "height": 897,
+    "w400": {
+      "filename": "33-charminar-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "33-charminar-800.webp",
+      "width": 800
+    },
+    "width": 1200
+  },
+  "34": {
+    "height": 892,
+    "w400": {
+      "filename": "34-meenakshi-amman-temple-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "34-meenakshi-amman-temple-800.webp",
+      "width": 800
+    },
+    "width": 1200
+  },
+  "35": {
+    "height": 908,
+    "w400": {
+      "filename": "35-mahabalipuram-shore-temple-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "35-mahabalipuram-shore-temple-800.webp",
+      "width": 800
+    },
+    "width": 1200
+  },
+  "36": {
+    "height": 846,
+    "w400": {
+      "filename": "36-mysore-palace-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "36-mysore-palace-800.webp",
+      "width": 800
+    },
+    "width": 1200
+  },
+  "37": {
+    "height": 900,
+    "w400": {
+      "filename": "37-jog-falls-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "37-jog-falls-800.webp",
+      "width": 800
+    },
+    "width": 1200
+  },
+  "38": {
+    "height": 799,
+    "w400": {
+      "filename": "38-pangong-tso-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "38-pangong-tso-800.webp",
+      "width": 800
+    },
+    "width": 1200
+  },
+  "39": {
+    "height": 799,
+    "w400": {
+      "filename": "39-spiti-valley-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "39-spiti-valley-800.webp",
+      "width": 800
+    },
+    "width": 1200
+  },
+  "4": {
+    "height": 960,
+    "w400": {
+      "filename": "04-ajanta-caves-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "04-ajanta-caves-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "40": {
+    "height": 799,
+    "w400": {
+      "filename": "40-great-himalayan-national-park-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "40-great-himalayan-national-park-800.webp",
+      "width": 800
+    },
+    "width": 1200
+  },
+  "41": {
+    "height": 900,
+    "w400": {
+      "filename": "41-tawang-monastery-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "41-tawang-monastery-800.webp",
+      "width": 800
+    },
+    "width": 1200
+  },
+  "42": {
+    "height": 900,
+    "w400": {
+      "filename": "42-loktak-lake-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "42-loktak-lake-800.webp",
+      "width": 800
+    },
+    "width": 1200
+  },
+  "43": {
+    "height": 675,
+    "w400": {
+      "filename": "43-chitrakote-falls-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "43-chitrakote-falls-800.webp",
+      "width": 800
+    },
+    "width": 1200
+  },
+  "44": {
+    "height": 799,
+    "w400": {
+      "filename": "44-bhimbetka-rock-shelters-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "44-bhimbetka-rock-shelters-800.webp",
+      "width": 800
+    },
+    "width": 1200
+  },
+  "45": {
+    "height": 856,
+    "w400": {
+      "filename": "45-bandhavgarh-national-park-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "45-bandhavgarh-national-park-800.webp",
+      "width": 800
+    },
+    "width": 1200
+  },
+  "46": {
+    "height": 799,
+    "w400": {
+      "filename": "46-jim-corbett-national-park-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "46-jim-corbett-national-park-800.webp",
+      "width": 800
+    },
+    "width": 1200
+  },
+  "47": {
+    "height": 554,
+    "w400": {
+      "filename": "47-varkala-beach-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "47-varkala-beach-800.webp",
+      "width": 800
+    },
+    "width": 1200
+  },
+  "48": {
+    "height": 540,
+    "w400": {
+      "filename": "48-white-town-puducherry-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "48-white-town-puducherry-800.webp",
+      "width": 800
+    },
+    "width": 1200
+  },
+  "49": {
+    "height": 900,
+    "w400": {
+      "filename": "49-tsomgo-lake-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "49-tsomgo-lake-800.webp",
+      "width": 800
+    },
+    "width": 1200
+  },
+  "5": {
+    "height": 852,
+    "w400": {
+      "filename": "05-ellora-caves-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "05-ellora-caves-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "50": {
+    "height": 799,
+    "w400": {
+      "filename": "50-elephanta-caves-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "50-elephanta-caves-800.webp",
+      "width": 800
+    },
+    "width": 1200
+  },
+  "51": {
+    "height": 853,
+    "w400": {
+      "filename": "51-brihadisvara-temple-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "51-brihadisvara-temple-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "52": {
+    "height": 1105,
+    "w400": {
+      "filename": "52-fatehpur-sikri-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "52-fatehpur-sikri-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "53": {
+    "height": 853,
+    "w400": {
+      "filename": "53-red-fort-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "53-red-fort-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "54": {
+    "height": 960,
+    "w400": {
+      "filename": "54-humayuns-tomb-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "54-humayuns-tomb-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "55": {
+    "height": 905,
+    "w400": {
+      "filename": "55-basilica-bom-jesus-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "55-basilica-bom-jesus-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "56": {
+    "height": 720,
+    "w400": {
+      "filename": "56-champaner-pavagadh-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "56-champaner-pavagadh-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "57": {
+    "height": 849,
+    "w400": {
+      "filename": "57-pattadakal-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "57-pattadakal-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "58": {
+    "height": 720,
+    "w400": {
+      "filename": "58-dholavira-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "58-dholavira-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "59": {
+    "height": 909,
+    "w400": {
+      "filename": "59-ramappa-temple-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "59-ramappa-temple-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "6": {
+    "height": 854,
+    "w400": {
+      "filename": "06-konark-sun-temple-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "06-konark-sun-temple-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "60": {
+    "height": 960,
+    "w400": {
+      "filename": "60-chennakesava-belur-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "60-chennakesava-belur-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "61": {
+    "height": 960,
+    "w400": {
+      "filename": "61-moidams-charaideo-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "61-moidams-charaideo-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "62": {
+    "height": 851,
+    "w400": {
+      "filename": "62-chittorgarh-fort-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "62-chittorgarh-fort-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "63": {
+    "height": 780,
+    "w400": {
+      "filename": "63-rakhigarhi-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "63-rakhigarhi-800.webp",
+      "width": 800
+    },
+    "width": 1040
+  },
+  "64": {
+    "height": 857,
+    "w400": {
+      "filename": "64-cellular-jail-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "64-cellular-jail-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "65": {
+    "height": 857,
+    "w400": {
+      "filename": "65-maluti-temples-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "65-maluti-temples-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "66": {
+    "height": 960,
+    "w400": {
+      "filename": "66-kumbhalgarh-fort-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "66-kumbhalgarh-fort-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "67": {
+    "height": 573,
+    "w400": {
+      "filename": "67-victoria-memorial-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "67-victoria-memorial-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "68": {
+    "height": 716,
+    "w400": {
+      "filename": "68-bishnupur-temples-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "68-bishnupur-temples-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "69": {
+    "height": 853,
+    "w400": {
+      "filename": "69-orchha-complex-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "69-orchha-complex-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "7": {
+    "height": 640,
+    "w400": {
+      "filename": "07-hampi-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "07-hampi-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "70": {
+    "height": 849,
+    "w400": {
+      "filename": "70-mandu-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "70-mandu-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "71": {
+    "height": 960,
+    "w400": {
+      "filename": "71-unakoti-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "71-unakoti-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "72": {
+    "height": 853,
+    "w400": {
+      "filename": "72-martand-sun-temple-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "72-martand-sun-temple-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "73": {
+    "height": 1707,
+    "w400": {
+      "filename": "73-lepakshi-temple-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "73-lepakshi-temple-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "74": {
+    "height": 740,
+    "w400": {
+      "filename": "74-udayagiri-khandagiri-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "74-udayagiri-khandagiri-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "75": {
+    "height": 800,
+    "w400": {
+      "filename": "75-golconda-fort-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "75-golconda-fort-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "76": {
+    "height": 960,
+    "w400": {
+      "filename": "76-badami-caves-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "76-badami-caves-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "77": {
+    "height": 722,
+    "w400": {
+      "filename": "77-vikramashila-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "77-vikramashila-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "78": {
+    "height": 738,
+    "w400": {
+      "filename": "78-chandigarh-capitol-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "78-chandigarh-capitol-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "79": {
+    "height": 853,
+    "w400": {
+      "filename": "79-diu-fort-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "79-diu-fort-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "8": {
+    "height": 894,
+    "w400": {
+      "filename": "08-khajuraho-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "08-khajuraho-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "80": {
+    "height": 960,
+    "w400": {
+      "filename": "80-sarnath-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "80-sarnath-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  },
+  "9": {
+    "height": 1927,
+    "w400": {
+      "filename": "09-sanchi-stupa-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "09-sanchi-stupa-800.webp",
+      "width": 800
+    },
+    "width": 1280
+  }
+}

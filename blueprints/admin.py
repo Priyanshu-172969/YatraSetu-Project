@@ -130,7 +130,7 @@ def manage_destinations():
         destinations = fetch_all(f"""
             SELECT c.destination_id, c.place_name, c.locality_city, c.district, c.state_ut, c.category,
                    COUNT(DISTINCT s.trip_id) AS active_trip_count,
-                   COUNT(s.stop_id) AS active_trip_stops,
+                   COUNT(DISTINCT s.stop_id) AS active_trip_stops,
                    MAX(CASE WHEN d.destination_id IS NOT NULL THEN 1 ELSE 0 END) AS has_details,
                    COUNT(DISTINCT b.budget_id) AS budget_count
             FROM destination_core c

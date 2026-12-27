@@ -1,0 +1,27 @@
+{% macro responsive_img(img_meta, alt, sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 33vw", css_class="", lazy=true, fetchpriority="", draggable="") -%}
+<img src="{{ url_for('static', filename=img_meta.w800_path if img_meta.w800_path else img_meta.path) }}"
+     {%- if img_meta.srcset_items %}
+     srcset="{% for v_path, v_w in img_meta.srcset_items %}{{ url_for('static', filename=v_path) }} {{ v_w }}w{% if not loop.last %}, {% endif %}{% endfor %}"
+     sizes="{{ sizes }}"
+     {%- endif %}
+     {%- if img_meta.width and img_meta.height %}
+     width="{{ img_meta.width }}"
+     height="{{ img_meta.height }}"
+     {%- endif %}
+     alt="{{ alt }}"
+     {%- if css_class %} class="{{ css_class }}"{% endif %}
+     {%- if lazy %} loading="lazy"{% endif %}
+     {%- if fetchpriority %} fetchpriority="{{ fetchpriority }}"{% endif %}
+     {%- if draggable %} draggable="{{ draggable }}"{% endif %}
+     decoding="async">
+{%- endmacro %}
+
+{% macro photo_credit(img_meta, css_class="photo-credit") -%}
+{% if img_meta and img_meta.artist -%}
+<span class="{{ css_class }}">
+    Photo: {{ img_meta.artist }}
+    {%- if img_meta.license %} &bull; {% if img_meta.license_url %}<a href="{{ img_meta.license_url }}" target="_blank" rel="noopener noreferrer">{{ img_meta.license }}</a>{% else %}{{ img_meta.license }}{% endif %}{% endif %}
+    {%- if img_meta.source_url %} &bull; <a href="{{ img_meta.source_url }}" target="_blank" rel="noopener noreferrer">Source</a>{% endif %}
+</span>
+{%- endif %}
+{%- endmacro %}

@@ -2,9 +2,9 @@ name: YatraSetu CI
 
 on:
   push:
-    branches: [ main, v2-complete-redesign ]
+    branches: [ main, v2-complete-redesign, frontend-premium ]
   pull_request:
-    branches: [ main, v2-complete-redesign ]
+    branches: [ main, v2-complete-redesign, frontend-premium ]
 
 permissions:
   contents: read
