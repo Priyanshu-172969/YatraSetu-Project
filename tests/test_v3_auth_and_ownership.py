@@ -115,10 +115,15 @@ class TestV3AuthHeadersSEOAndIsolation(unittest.TestCase):
         self.assertIn('no-store', res.headers.get('Cache-Control', ''))
 
     def test_public_discovery_legal_and_seo_routes(self):
-        for path in ('/privacy', '/terms', '/robots.txt', '/sitemap.xml', '/collections'):
-            with patch('app.fetch_all', return_value=[]):
-                res = self.client.get(path)
-                self.assertEqual(res.status_code, 200, f"Failed {path}")
+        prev = app.config.get('LOGIN_REQUIRED_FOR_CATALOG', True)
+        app.config['LOGIN_REQUIRED_FOR_CATALOG'] = False
+        try:
+            for path in ('/privacy', '/terms', '/robots.txt', '/sitemap.xml', '/collections'):
+                with patch('app.fetch_all', return_value=[]):
+                    res = self.client.get(path)
+                    self.assertEqual(res.status_code, 200, f"Failed {path}")
+        finally:
+            app.config['LOGIN_REQUIRED_FOR_CATALOG'] = prev
         res_login = self.client.get('/login')
         html = res_login.data.decode('utf-8')
         self.assertIn('property="og:title"', html)
@@ -127,12 +132,17 @@ class TestV3AuthHeadersSEOAndIsolation(unittest.TestCase):
         self.assertIn('name="twitter:card"', html)
 
     def test_guest_trip_planner_preview_exposes_no_private_trips(self):
-        with patch('app.fetch_all', return_value=[{'starting_city': 'New Delhi'}]):
-            res = self.client.get('/trips')
-            self.assertEqual(res.status_code, 200)
-            html = res.data.decode('utf-8')
-            self.assertIn('Private by Default', html)
-            self.assertIn('Create Free Account', html)
+        prev = app.config.get('LOGIN_REQUIRED_FOR_CATALOG', True)
+        app.config['LOGIN_REQUIRED_FOR_CATALOG'] = False
+        try:
+            with patch('app.fetch_all', return_value=[{'starting_city': 'New Delhi'}]):
+                res = self.client.get('/trips')
+                self.assertEqual(res.status_code, 200)
+                html = res.data.decode('utf-8')
+                self.assertIn('Private by Default', html)
+                self.assertIn('Create Free Account', html)
+        finally:
+            app.config['LOGIN_REQUIRED_FOR_CATALOG'] = prev
 
     def test_guest_cannot_access_private_routes(self):
         for path in ('/account', '/account/trips', '/account/saved', '/account/profile', '/account/security', '/trips/1', '/trips/1/edit'):

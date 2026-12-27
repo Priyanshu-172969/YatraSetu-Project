@@ -5,9 +5,9 @@ Registers core public endpoints without prefix so existing url_for() contracts r
 
 import math
 from datetime import datetime, timezone
-from flask import Blueprint, Response, abort, current_app, render_template, request, url_for
+from flask import Blueprint, Response, abort, current_app, redirect, render_template, request, url_for
 from db import DatabaseConnectionError
-from services.auth_helpers import get_current_user
+from services.auth_helpers import catalog_login_required, get_current_user
 from services.catalog_service import CURATED_COLLECTIONS, FAQS, REGION_MAP, get_collection_by_slug
 from services.db_proxy import check_db_connection, fetch_all, fetch_one
 
@@ -49,6 +49,113 @@ def _safe_db_msg(err):
 
 
 def home():
+    """
+    Public landing page for guests; redirects signed-in travellers to their dashboard.
+    Queries strictly minimal public fields (destination_id, place_name, state_ut) —
+    never sends descriptions, budgets, or visiting logistics to guests.
+    """
+    user = get_current_user(raise_on_db_error=True)
+    if user:
+        return redirect(url_for('account.dashboard'))
+
+    try:
+        connected, msg = check_db_connection()
+        if not connected:
+            raise DatabaseConnectionError(msg)
+
+        rows = fetch_all("""
+            SELECT destination_id, place_name, state_ut
+            FROM destination_core
+            ORDER BY destination_id ASC
+        """)
+        get_img = current_app.jinja_env.globals.get('get_destination_image')
+        by_id = {int(r['destination_id']): r for r in rows if isinstance(r, dict) and 'destination_id' in r}
+
+        preferred_orbit = [1, 5, 7, 3, 6, 31, 35, 14, 10, 41, 51, 54]
+        orbit_picks = []
+        for oid in preferred_orbit:
+            row = by_id.get(oid)
+            if row and get_img and get_img(oid):
+                orbit_picks.append({
+                    'destination_id': int(row['destination_id']),
+                    'place_name': row['place_name'],
+                    'state_ut': row['state_ut'],
+                })
+            if len(orbit_picks) >= 8:
+                break
+        if len(orbit_picks) < 8:
+            seen_o = {x['destination_id'] for x in orbit_picks}
+            for row in rows:
+                did = int(row['destination_id']) if isinstance(row, dict) and 'destination_id' in row else None
+                if did and did not in seen_o and get_img and get_img(did):
+                    orbit_picks.append({
+                        'destination_id': did,
+                        'place_name': row['place_name'],
+                        'state_ut': row['state_ut'],
+                    })
+                    seen_o.add(did)
+                if len(orbit_picks) >= 8:
+                    break
+
+        preferred_preview = [2, 4, 8, 28, 38, 61, 58, 71]
+        preview_destinations = []
+        for pid in preferred_preview:
+            row = by_id.get(pid)
+            if row and get_img and get_img(pid):
+                preview_destinations.append({
+                    'destination_id': int(row['destination_id']),
+                    'place_name': row['place_name'],
+                    'state_ut': row['state_ut'],
+                })
+            if len(preview_destinations) >= 6:
+                break
+        if len(preview_destinations) < 6:
+            seen_p = {x['destination_id'] for x in preview_destinations}
+            for row in rows:
+                did = int(row['destination_id']) if isinstance(row, dict) and 'destination_id' in row else None
+                if did and did not in seen_p and get_img and get_img(did):
+                    preview_destinations.append({
+                        'destination_id': did,
+                        'place_name': row['place_name'],
+                        'state_ut': row['state_ut'],
+                    })
+                    seen_p.add(did)
+                if len(preview_destinations) >= 6:
+                    break
+
+        landing_faqs = [
+            {
+                'q': 'Why do I need an account to explore YatraSetu?',
+                'a': 'Signing in unlocks the full destination catalogue, saved shortlists, indicative 3-city budget breakdowns, and private itineraries linked exclusively to your account.',
+            },
+            {
+                'q': 'Is creating a YatraSetu account free?',
+                'a': 'Yes. There are no subscription fees, payment forms, or paid tiers.',
+            },
+            {
+                'q': 'Are my saved places and itineraries private?',
+                'a': 'Yes. Every itinerary, stop note, and bookmarked destination is accessible only to your signed-in account.',
+            },
+            {
+                'q': 'Can I delete my account later?',
+                'a': 'Yes. You can permanently remove your account and personal trip plans from Profile Settings at any time.',
+            },
+        ]
+
+        return render_template(
+            'landing.html',
+            orbit_picks=orbit_picks,
+            preview_destinations=preview_destinations,
+            landing_faqs=landing_faqs,
+            feature_ids={'discover': 1, 'budgets': 3, 'trips': 7},
+        )
+    except DatabaseConnectionError as e:
+        _safe_db_msg(e)
+        return render_template('errors/db_unavailable.html'), 503
+
+
+@catalog_login_required
+def discover():
     try:
         connected, msg = check_db_connection()
         if not connected:
@@ -150,6 +257,7 @@ def home():
         return render_template('errors/db_unavailable.html'), 503
 
 
+@catalog_login_required
 def destination_list():
     try:
         search_query = request.args.get('q', '').strip()[:120]
@@ -252,6 +360,7 @@ def destination_list():
         return render_template('errors/db_unavailable.html'), 503
 
 
+@catalog_login_required
 def destination_detail(destination_id):
     try:
         destination = fetch_one("""
@@ -302,6 +411,7 @@ def destination_detail(destination_id):
         return render_template('errors/db_unavailable.html'), 503
 
 
+@catalog_login_required
 def budget_compare():
     try:
         dest_id = request.args.get('destination_id')
@@ -338,6 +448,7 @@ def budget_compare():
 
 
 @public_bp.route('/collections')
+@catalog_login_required
 def collections_index():
     try:
         rows = fetch_all("SELECT destination_id, place_name, locality_city, state_ut, category FROM destination_core ORDER BY destination_id ASC")
@@ -358,6 +469,7 @@ def collections_index():
 
 
 @public_bp.route('/collections/<slug>')
+@catalog_login_required
 def collection_detail(slug):
     col = get_collection_by_slug(slug)
     if not col:
@@ -421,23 +533,31 @@ def robots_txt():
 def sitemap_xml():
     base = (current_app.config.get('APP_BASE_URL') or request.url_root).rstrip('/')
     today = datetime.now(timezone.utc).strftime('%Y-%m-%d')
-    urls = [
-        f"{base}/",
-        f"{base}/destinations",
-        f"{base}/collections",
-        f"{base}/budgets",
-        f"{base}/privacy",
-        f"{base}/terms",
-    ]
-    for col in CURATED_COLLECTIONS:
-        urls.append(f"{base}/collections/{col['slug']}")
-    try:
-        rows = fetch_all("SELECT destination_id FROM destination_core ORDER BY destination_id ASC")
-        for r in rows:
-            if isinstance(r, dict) and 'destination_id' in r:
-                urls.append(f"{base}/destinations/{r['destination_id']}")
-    except Exception:
-        pass
+    if current_app.config.get('LOGIN_REQUIRED_FOR_CATALOG', True):
+        urls = [
+            f"{base}/",
+            f"{base}/privacy",
+            f"{base}/terms",
+        ]
+    else:
+        urls = [
+            f"{base}/",
+            f"{base}/discover",
+            f"{base}/destinations",
+            f"{base}/collections",
+            f"{base}/budgets",
+            f"{base}/privacy",
+            f"{base}/terms",
+        ]
+        for col in CURATED_COLLECTIONS:
+            urls.append(f"{base}/collections/{col['slug']}")
+        try:
+            rows = fetch_all("SELECT destination_id FROM destination_core ORDER BY destination_id ASC")
+            for r in rows:
+                if isinstance(r, dict) and 'destination_id' in r:
+                    urls.append(f"{base}/destinations/{r['destination_id']}")
+        except Exception:
+            pass
 
     from xml.sax.saxutils import escape as xml_escape
     xml_items = [

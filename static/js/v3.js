@@ -302,6 +302,7 @@
                 const prevBtn = band.querySelector('[data-orbit-prev]');
                 const nextBtn = band.querySelector('[data-orbit-next]');
                 const toggleBtn = band.querySelector('[data-orbit-toggle]');
+                const announceEl = band.querySelector('[data-orbit-announce]');
                 const counterEl = band.querySelector('[data-orbit-counter]');
                 const titleEl = band.querySelector('[data-orbit-title]');
                 const locEl = band.querySelector('[data-orbit-location]');
@@ -314,6 +315,9 @@
                 let isHovered = false;
                 let isFocused = false;
                 let isDragging = false;
+                let isInViewport = true;
+                let userTriggeredChange = false;
+                let rafId = 0;
                 let dragStartX = 0;
                 let dragStartAngle = 0;
                 let dragMoved = false;
@@ -323,7 +327,21 @@
                 function syncToggleButton() {
                     if (!toggleBtn) return;
                     toggleBtn.setAttribute('aria-pressed', isPaused ? 'true' : 'false');
-                    toggleBtn.textContent = isPaused ? 'Resume Orbit' : 'Pause Orbit';
+                    const isShort = toggleBtn.textContent.trim() === 'Pause' || toggleBtn.textContent.trim() === 'Resume';
+                    if (isShort) {
+                        toggleBtn.textContent = isPaused ? 'Resume' : 'Pause';
+                    } else {
+                        toggleBtn.textContent = isPaused ? 'Resume Orbit' : 'Pause Orbit';
+                    }
+                }
+
+                function ensureLoop() {
+                    if (rafId || prefersReducedMotion) return;
+                    const needsLoop = targetAngle !== null || (!isPaused && !isHovered && !isFocused && !document.hidden && isInViewport);
+                    if (needsLoop) {
+                        lastTime = performance.now();
+                        rafId = window.requestAnimationFrame(tick);
+                    }
                 }
 
                 function pad2(n) {
@@ -347,10 +365,14 @@
                     if (ctaEl) {
                         ctaEl.setAttribute('href', active.getAttribute('data-url') || '#');
                     }
+                    if (announceEl) {
+                        announceEl.setAttribute('aria-live', userTriggeredChange ? 'polite' : 'off');
+                    }
                     items.forEach(function (el, i) {
                         const isAct = i === idx;
                         el.classList.toggle('is-active', isAct);
                     });
+                    userTriggeredChange = false;
                 }
 
                 function layoutOrbit() {
@@ -399,11 +421,14 @@
                     const nextIdx = currentNearest + delta;
                     targetAngle = -nextIdx * stepAngle;
                     isPaused = true;
+                    userTriggeredChange = true;
                     syncToggleButton();
                     if (prefersReducedMotion) {
                         angle = targetAngle;
                         targetAngle = null;
                         layoutOrbit();
+                    } else {
+                        ensureLoop();
                     }
                 }
 
@@ -411,6 +436,7 @@
                     toggleBtn.addEventListener('click', function () {
                         isPaused = !isPaused;
                         syncToggleButton();
+                        ensureLoop();
                     });
                 }
                 if (prevBtn) {
@@ -439,9 +465,9 @@
                 });
 
                 orbitStage.addEventListener('pointerenter', function () { isHovered = true; });
-                orbitStage.addEventListener('pointerleave', function () { isHovered = false; });
+                orbitStage.addEventListener('pointerleave', function () { isHovered = false; ensureLoop(); });
                 orbitStage.addEventListener('focusin', function () { isFocused = true; });
-                orbitStage.addEventListener('focusout', function () { isFocused = false; });
+                orbitStage.addEventListener('focusout', function () { isFocused = false; ensureLoop(); });
 
                 function endDrag(snapNearest) {
                     if (!isDragging) return;
@@ -526,6 +552,7 @@
                 layoutOrbit();
 
                 function tick(now) {
+                    rafId = 0;
                     const dt = Math.min(0.05, (now - lastTime) / 1000);
                     lastTime = now;
 
@@ -539,16 +566,30 @@
                                 angle += delta * Math.min(1, dt * 8.5);
                             }
                             layoutOrbit();
-                        } else if (!isPaused && !isHovered && !isFocused && !document.hidden) {
+                        } else if (!isPaused && !isHovered && !isFocused && !document.hidden && isInViewport) {
                             angle -= dt * 0.22; // gentle, legible cinematic revolution
                             layoutOrbit();
                         }
                     }
 
-                    window.requestAnimationFrame(tick);
+                    ensureLoop();
                 }
 
-                window.requestAnimationFrame(tick);
+                if ('IntersectionObserver' in window) {
+                    const io = new IntersectionObserver(function (entries) {
+                        entries.forEach(function (entry) {
+                            isInViewport = entry.isIntersecting;
+                            if (isInViewport) ensureLoop();
+                        });
+                    }, { threshold: 0.05 });
+                    io.observe(orbitStage);
+                }
+
+                document.addEventListener('visibilitychange', function () {
+                    if (!document.hidden) ensureLoop();
+                });
+
+                ensureLoop();
             }
         }
     });

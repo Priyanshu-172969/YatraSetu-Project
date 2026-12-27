@@ -11,7 +11,12 @@ class TestBackendFixes(unittest.TestCase):
     def setUp(self):
         app.config['TESTING'] = True
         app.config['SECRET_KEY'] = 'test-secret-key-321'
+        self._prev_gate = app.config.get('LOGIN_REQUIRED_FOR_CATALOG', True)
+        app.config['LOGIN_REQUIRED_FOR_CATALOG'] = False
         self.client = app.test_client()
+
+    def tearDown(self):
+        app.config['LOGIN_REQUIRED_FOR_CATALOG'] = self._prev_gate
 
     def test_safe_pagination_malformed_and_bounds(self):
         """Verifies safe pagination on malformed, zero, negative, and out-of-range page params."""

@@ -15,8 +15,13 @@ class TestImagesAndFilters(unittest.TestCase):
     def setUp(self):
         app.config['TESTING'] = True
         app.config['WTF_CSRF_ENABLED'] = False
+        self._prev_gate = app.config.get('LOGIN_REQUIRED_FOR_CATALOG', True)
+        app.config['LOGIN_REQUIRED_FOR_CATALOG'] = False
         reset_image_metadata_cache()
         self.client = app.test_client()
+
+    def tearDown(self):
+        app.config['LOGIN_REQUIRED_FOR_CATALOG'] = self._prev_gate
 
     def test_all_50_destination_ids_map_to_authoritative_csv_and_valid_images(self):
         """

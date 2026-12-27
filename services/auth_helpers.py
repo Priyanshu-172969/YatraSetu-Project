@@ -187,6 +187,33 @@ def user_login_required(view_func):
     return wrapped
 
 
+def catalog_login_required(view_func):
+    """
+    Gates catalog browsing routes when LOGIN_REQUIRED_FOR_CATALOG is enabled.
+    Allows through:
+      - Anyone when LOGIN_REQUIRED_FOR_CATALOG is False
+      - Signed-in travellers (valid user_id + session_version)
+      - Valid administrator sessions (is_admin_session_valid())
+    DB failures propagate as HTTP 503 and never grant access.
+    """
+    @wraps(view_func)
+    def wrapped(*args, **kwargs):
+        if not current_app.config.get('LOGIN_REQUIRED_FOR_CATALOG', True):
+            return view_func(*args, **kwargs)
+        user = get_current_user(raise_on_db_error=True)
+        if user or is_admin_session_valid():
+            return view_func(*args, **kwargs)
+        if request.method in ('GET', 'HEAD'):
+            raw_next = request.full_path.rstrip('?') if request.query_string else request.path
+            safe_next = raw_next if is_safe_redirect_url(raw_next) else ''
+            flash("Sign in to explore YatraSetu.", "info")
+            if safe_next:
+                return redirect(url_for('auth.login') + '?' + urlencode({'next': safe_next}))
+            return redirect(url_for('auth.login'))
+        abort(401)
+    return wrapped
+
+
 def role_required(*allowed_roles):
     """
     Modular administrator authorization decorator.

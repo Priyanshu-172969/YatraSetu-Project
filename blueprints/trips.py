@@ -7,10 +7,11 @@ Every create/view/edit/delete/stop route requires authentication AND enforces st
 from flask import abort, current_app, flash, redirect, render_template, request, url_for
 from werkzeug.exceptions import HTTPException
 from db import DatabaseConnectionError
-from services.auth_helpers import get_current_user, user_login_required
+from services.auth_helpers import catalog_login_required, get_current_user, user_login_required
 from services.db_proxy import execute_query, fetch_all, fetch_one, get_db_cursor
 
 
+@catalog_login_required
 def trip_list():
     try:
         user = get_current_user()

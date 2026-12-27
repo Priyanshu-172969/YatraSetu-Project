@@ -55,6 +55,14 @@
                 <button type="submit" class="btn btn-primary btn-pill">Search</button>
             </form>
 
+            <div class="discover-chips" aria-label="Quick category shortcuts">
+                <a href="{{ url_for('destination_list', category='Heritage') }}" class="discover-chip">Heritage</a>
+                <a href="{{ url_for('public.collection_detail', slug='sacred-temple-trails') }}" class="discover-chip">Pilgrimage</a>
+                <a href="{{ url_for('public.collection_detail', slug='great-indian-wildlife') }}" class="discover-chip">Wildlife</a>
+                <a href="{{ url_for('public.collection_detail', slug='coastal-cliffs-islands') }}" class="discover-chip">Coast &amp; Islands</a>
+                <a href="{{ url_for('public.collection_detail', slug='highland-lakes-falls') }}" class="discover-chip">Lakes &amp; Peaks</a>
+            </div>
+
             <div class="hero-actions">
                 <a href="{{ url_for('destination_list') }}" class="btn btn-outline-light btn-pill btn-sm">Explore Destinations</a>
                 <a href="{{ url_for('trip_list') }}" class="hero-quiet-link">Plan Itineraries &rarr;</a>
@@ -109,83 +117,6 @@
         </div>
     </div>
 </section>
-
-<!-- 2.5 Original Reelipse-Inspired Indian Destination Orbit -->
-{% if orbit_picks %}
-<section class="orbit-band" aria-labelledby="orbitHeading" data-orbit-band>
-    <div class="editorial-container">
-        <div class="ed-section-head orbit-head">
-            <div>
-                <span class="micro-label">Visual Atlas &bull; Interactive Orbit</span>
-                <h2 id="orbitHeading" class="ed-section-title">India in Motion</h2>
-                <p class="ed-section-sub">Drag, swipe, or step through curated heritage, temple, archaeological, and regional destinations.</p>
-            </div>
-            <div class="orbit-controls" role="group" aria-label="Destination orbit controls">
-                <button type="button" class="orbit-btn" data-orbit-prev aria-label="Previous destination">&larr; Prev</button>
-                <button type="button" class="orbit-btn orbit-btn--toggle" data-orbit-toggle aria-pressed="false">Pause Orbit</button>
-                <button type="button" class="orbit-btn" data-orbit-next aria-label="Next destination">Next &rarr;</button>
-            </div>
-        </div>
-    </div>
-
-    <div class="orbit-stage"
-         id="destinationOrbit"
-         tabindex="0"
-         role="region"
-         aria-roledescription="carousel"
-         aria-label="Featured Indian destinations orbit">
-        <div class="orbit-ring" aria-hidden="true"></div>
-        <div class="orbit-ring orbit-ring--outer" aria-hidden="true"></div>
-        <div class="orbit-track" data-orbit-track>
-            {% for pick in orbit_picks %}
-                {% set pick_img = pick.destination_id | destination_image %}
-                <a href="{{ url_for('destination_detail', destination_id=pick.destination_id) }}"
-                   class="orbit-plate{% if loop.first %} is-active{% endif %}"
-                   draggable="false"
-                   data-orbit-item
-                   data-index="{{ loop.index0 }}"
-                   data-title="{{ pick.place_name }}"
-                   data-location="{{ pick | format_location }}"
-                   data-category="{{ pick.category }}"
-                   data-url="{{ url_for('destination_detail', destination_id=pick.destination_id) }}"
-                   aria-label="{{ pick.place_name }} in {{ pick.state_ut }}">
-                    {% if pick_img %}
-                        <img src="{{ url_for('static', filename=pick_img.path) }}"
-                             alt="{{ pick.place_name }}"
-                             {% if loop.index > 3 %}loading="lazy"{% endif %}
-                             decoding="async"
-                             draggable="false">
-                    {% endif %}
-                    <span class="orbit-plate__overlay" aria-hidden="true"></span>
-                    <span class="orbit-plate__meta">
-                        <span class="orbit-plate__idx tabular-nums">{{ "%02d"|format(loop.index) }}</span>
-                        <span class="orbit-plate__name">{{ pick.place_name }}</span>
-                        <span class="orbit-plate__state">{{ pick.state_ut }}</span>
-                    </span>
-                </a>
-            {% endfor %}
-        </div>
-    </div>
-
-    <div class="editorial-container">
-        <div class="orbit-readout" aria-live="polite">
-            <div class="orbit-readout__info">
-                <span class="orbit-readout__index tabular-nums" data-orbit-counter>01 / {{ "%02d"|format(orbit_picks|length) }}</span>
-                <div>
-                    <strong class="orbit-readout__title" data-orbit-title>{{ orbit_picks[0].place_name }}</strong>
-                    <span class="orbit-readout__loc" data-orbit-location>{{ orbit_picks[0] | format_location }} &bull; {{ orbit_picks[0].category }}</span>
-                </div>
-            </div>
-            <div class="orbit-readout__actions">
-                <a href="{{ url_for('destination_detail', destination_id=orbit_picks[0].destination_id) }}"
-                   class="btn btn-primary btn-pill btn-sm"
-                   data-orbit-cta>Open Guide &rarr;</a>
-                <span class="orbit-hint">Drag, swipe, or use Arrow keys</span>
-            </div>
-        </div>
-    </div>
-</section>
-{% endif %}
 
 <!-- 3. Curated Circuits — Asymmetric Editorial Bento -->
 {% if collections %}

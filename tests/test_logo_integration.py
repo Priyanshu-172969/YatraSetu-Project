@@ -19,8 +19,13 @@ class TestLogoIntegration(unittest.TestCase):
     def setUp(self):
         app.config['TESTING'] = True
         app.config['WTF_CSRF_ENABLED'] = False
+        self._prev_gate = app.config.get('LOGIN_REQUIRED_FOR_CATALOG', True)
+        app.config['LOGIN_REQUIRED_FOR_CATALOG'] = False
         self.client = app.test_client()
         self.root_path = app.root_path
+
+    def tearDown(self):
+        app.config['LOGIN_REQUIRED_FOR_CATALOG'] = self._prev_gate
 
     def test_authoritative_reference_files_exist(self):
         """Verifies approved logo reference image is preserved in design-reference/."""
@@ -72,8 +77,8 @@ class TestLogoIntegration(unittest.TestCase):
         self.assertIn('Explore • Plan • Experience', html)
 
     def test_home_page_hero_and_brand_integration(self):
-        """Verifies homepage hero section features dominant content focus, clear CTAs, and curated themes."""
-        res = self.client.get('/')
+        """Verifies Discover hero section features dominant content focus, clear CTAs, and curated themes."""
+        res = self.client.get('/discover')
         self.assertEqual(res.status_code, 200)
         html = res.data.decode('utf-8')
         res.close()

@@ -1,0 +1,258 @@
+{% extends "base.html" %}
+
+{% block title %}YatraSetu — Explore India. Plan Better. Travel Further.{% endblock %}
+{% block meta_description %}Discover Indian destinations with official references, compare 3-city indicative budgets, and build private multi-stop itineraries. Create a free account to begin.{% endblock %}
+{% block body_attrs %} class="page-home page-landing"{% endblock %}
+
+{% block content %}
+<!-- 1. Cinematic Orbit Hero -->
+<section class="landing-hero" aria-labelledby="landingHeroHeading" data-orbit-band>
+    <div class="landing-hero__bg-glow" aria-hidden="true"></div>
+    <div class="editorial-container landing-hero__copy">
+        <h1 id="landingHeroHeading" class="landing-hero__title">
+            Explore India. <em>Plan Better.</em>
+        </h1>
+        <p class="landing-hero__lead">
+            Official references, indicative 3-city budgets, and private itineraries in one quiet place.
+        </p>
+        <div class="landing-hero__actions">
+            <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-pill">Create free account</a>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-pill">Log in</a>
+        </div>
+    </div>
+
+    {% if orbit_picks %}
+    <div class="orbit-stage landing-orbit-stage"
+         id="destinationOrbit"
+         tabindex="0"
+         role="region"
+         aria-roledescription="carousel"
+         aria-label="Preview of featured Indian destinations">
+        <div class="orbit-ring" aria-hidden="true"></div>
+        <div class="orbit-ring orbit-ring--outer" aria-hidden="true"></div>
+        <div class="orbit-track" data-orbit-track>
+            {% for pick in orbit_picks %}
+                {% set pick_img = pick.destination_id | destination_image %}
+                {% set dest_next = url_for('destination_detail', destination_id=pick.destination_id) %}
+                <a href="{{ url_for('auth.register', next=dest_next) }}"
+                   class="orbit-plate{% if loop.first %} is-active{% endif %}"
+                   draggable="false"
+                   data-orbit-item
+                   data-index="{{ loop.index0 }}"
+                   data-title="{{ pick.place_name }}"
+                   data-location="{{ pick.state_ut }}"
+                   data-category=""
+                   data-url="{{ url_for('auth.register', next=dest_next) }}"
+                   aria-label="Sign up to explore {{ pick.place_name }} in {{ pick.state_ut }}">
+                    {% if pick_img %}
+                        <img src="{{ url_for('static', filename=pick_img.path) }}"
+                             alt="{{ pick.place_name }}, {{ pick.state_ut }}"
+                             {% if loop.index > 3 %}loading="lazy"{% endif %}
+                             decoding="async"
+                             draggable="false">
+                    {% endif %}
+                    <span class="orbit-plate__overlay" aria-hidden="true"></span>
+                    <span class="orbit-plate__meta">
+                        <span class="orbit-plate__idx tabular-nums">{{ "%02d"|format(loop.index) }}</span>
+                        <span class="orbit-plate__name">{{ pick.place_name }}</span>
+                        <span class="orbit-plate__state">{{ pick.state_ut }}</span>
+                    </span>
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="editorial-container">
+        <div class="orbit-readout landing-orbit-readout">
+            <div class="orbit-readout__info" data-orbit-announce aria-live="off">
+                <span class="orbit-readout__index tabular-nums" data-orbit-counter>01 / {{ "%02d"|format(orbit_picks|length) }}</span>
+                <div>
+                    <strong class="orbit-readout__title" data-orbit-title>{{ orbit_picks[0].place_name }}</strong>
+                    <span class="orbit-readout__loc" data-orbit-location>{{ orbit_picks[0].state_ut }}</span>
+                </div>
+            </div>
+            <div class="orbit-controls" role="group" aria-label="Destination orbit controls">
+                <button type="button" class="orbit-btn" data-orbit-prev aria-label="Previous destination">&larr; Prev</button>
+                <button type="button" class="orbit-btn orbit-btn--toggle" data-orbit-toggle aria-pressed="false">Pause</button>
+                <button type="button" class="orbit-btn" data-orbit-next aria-label="Next destination">Next &rarr;</button>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</section>
+
+<!-- 2. Three Core Features -->
+<section id="features" class="ed-band" aria-labelledby="featuresHeading">
+    <div class="editorial-container">
+        <div class="ed-section-head">
+            <div>
+                <h2 id="featuresHeading" class="ed-section-title">Everything you need before you pack</h2>
+            </div>
+        </div>
+        <div class="landing-features-grid">
+            {% set f1 = feature_ids.discover | destination_image %}
+            <article class="landing-feature">
+                <div class="landing-feature__media">
+                    {% if f1 %}
+                        <img src="{{ url_for('static', filename=f1.path) }}" alt="Taj Mahal, Agra" loading="lazy" decoding="async">
+                    {% endif %}
+                </div>
+                <div class="landing-feature__body">
+                    <h3 class="landing-feature__title">Discover destinations</h3>
+                    <p class="landing-feature__copy">Browse heritage sites, temples, reserves, lakes, and coastlines backed by official references.</p>
+                </div>
+            </article>
+
+            {% set f2 = feature_ids.budgets | destination_image %}
+            <article class="landing-feature">
+                <div class="landing-feature__media">
+                    {% if f2 %}
+                        <img src="{{ url_for('static', filename=f2.path) }}" alt="Amber Fort, Jaipur" loading="lazy" decoding="async">
+                    {% endif %}
+                </div>
+                <div class="landing-feature__body">
+                    <h3 class="landing-feature__title">Compare budgets</h3>
+                    <p class="landing-feature__copy">Review itemized indicative trip costs from New Delhi, Kolkata, and Bengaluru before booking.</p>
+                </div>
+            </article>
+
+            {% set f3 = feature_ids.trips | destination_image %}
+            <article class="landing-feature">
+                <div class="landing-feature__media">
+                    {% if f3 %}
+                        <img src="{{ url_for('static', filename=f3.path) }}" alt="Hampi Group of Monuments, Karnataka" loading="lazy" decoding="async">
+                    {% endif %}
+                </div>
+                <div class="landing-feature__body">
+                    <h3 class="landing-feature__title">Plan trips</h3>
+                    <p class="landing-feature__copy">Sequence stops, allocate stay days, and keep notes inside private itineraries you own.</p>
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+
+<!-- 3. Six-Destination Preview (Photo, Name, State & Credit Only — No Descriptions/Prices/Details) -->
+{% if preview_destinations %}
+<section id="destinations" class="ed-band ed-band--paper" aria-labelledby="previewHeading">
+    <div class="editorial-container">
+        <div class="ed-section-head">
+            <div>
+                <h2 id="previewHeading" class="ed-section-title">A glimpse across India</h2>
+                <p class="ed-section-sub">Sign in to read full guides, visiting details, official sources, and route budgets.</p>
+            </div>
+        </div>
+        <div class="landing-preview-grid">
+            {% for dest in preview_destinations %}
+                {% set p_img = dest.destination_id | destination_image %}
+                <figure class="landing-preview-card">
+                    <a href="{{ url_for('auth.register', next=url_for('destination_detail', destination_id=dest.destination_id)) }}"
+                       class="landing-preview-card__link"
+                       aria-label="Create an account to view {{ dest.place_name }} in {{ dest.state_ut }}">
+                        <div class="landing-preview-card__media">
+                            {% if p_img %}
+                                <img src="{{ url_for('static', filename=p_img.path) }}"
+                                     alt="{{ dest.place_name }}"
+                                     loading="lazy"
+                                     decoding="async">
+                            {% endif %}
+                        </div>
+                        <div class="landing-preview-card__info">
+                            <span class="landing-preview-card__name">{{ dest.place_name }}</span>
+                            <span class="landing-preview-card__state">{{ dest.state_ut }}</span>
+                        </div>
+                    </a>
+                    {% if p_img and p_img.artist %}
+                        <figcaption class="landing-preview-card__credit">
+                            Photo: {{ p_img.artist }} &bull;
+                            {% if p_img.license_url %}
+                                <a href="{{ p_img.license_url }}" target="_blank" rel="noopener noreferrer">{{ p_img.license }}</a>
+                            {% else %}
+                                {{ p_img.license }}
+                            {% endif %}
+                            {% if p_img.source_url %}
+                                &bull; <a href="{{ p_img.source_url }}" target="_blank" rel="noopener noreferrer">Source</a>
+                            {% endif %}
+                        </figcaption>
+                    {% endif %}
+                </figure>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- 4. Three Steps -->
+<section class="ed-band" aria-labelledby="stepsHeading">
+    <div class="editorial-container">
+        <div class="ed-section-head">
+            <div>
+                <h2 id="stepsHeading" class="ed-section-title">How it works</h2>
+            </div>
+        </div>
+        <div class="landing-steps">
+            <div class="landing-step">
+                <span class="landing-step__num tabular-nums">1</span>
+                <h3 class="landing-step__title">Create an account</h3>
+                <p class="landing-step__copy">Register with your email in under a minute to unlock the full travel workspace.</p>
+            </div>
+            <div class="landing-step">
+                <span class="landing-step__num tabular-nums">2</span>
+                <h3 class="landing-step__title">Save places</h3>
+                <p class="landing-step__copy">Bookmark heritage sites, sacred trails, wildlife parks, and coastal escapes as you browse.</p>
+            </div>
+            <div class="landing-step">
+                <span class="landing-step__num tabular-nums">3</span>
+                <h3 class="landing-step__title">Build a trip</h3>
+                <p class="landing-step__copy">Turn shortlisted destinations into an ordered, day-by-day private itinerary.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 5. Honest Trust Points & Sign-Up FAQs -->
+<section id="faq" class="ed-band ed-band--paper" aria-labelledby="trustFaqHeading">
+    <div class="editorial-container">
+        <div class="ed-section-head">
+            <div>
+                <h2 id="trustFaqHeading" class="ed-section-title">Transparent by design</h2>
+            </div>
+        </div>
+        <div class="transparency-grid landing-trust-grid">
+            <div class="transparency-tile">
+                <strong>Official sources</strong>
+                <p>Guides link to government tourism boards, ASI, UNESCO, forest departments, and official trusts.</p>
+            </div>
+            <div class="transparency-tile">
+                <strong>Indicative budgets</strong>
+                <p>Published cost breakdowns are planning estimates with stated assumptions — never disguised as live fares.</p>
+            </div>
+            <div class="transparency-tile">
+                <strong>Photo credits</strong>
+                <p>Every local destination photograph credits its photographer, licence, and Wikimedia Commons source.</p>
+            </div>
+        </div>
+
+        <div class="faq-list landing-faq-list">
+            {% for item in landing_faqs %}
+            <details class="faq-item faq-item--paper">
+                <summary>{{ item.q }}</summary>
+                <div class="faq-answer"><p>{{ item.a }}</p></div>
+            </details>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- 6. Final Sign-Up Call to Action -->
+<section class="landing-cta-band" aria-labelledby="finalCtaHeading">
+    <div class="editorial-container landing-cta-band__inner">
+        <h2 id="finalCtaHeading" class="landing-cta-band__title">Ready to plan your next journey across India?</h2>
+        <p class="landing-cta-band__copy">Create a free account to explore destinations, compare city budgets, and keep every trip private.</p>
+        <div class="landing-hero__actions">
+            <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-pill">Create free account</a>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-pill">Log in</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

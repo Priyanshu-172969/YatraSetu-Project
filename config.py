@@ -72,6 +72,7 @@ class Config:
     MAX_STOP_NOTES_LENGTH = 1000
 
     # Auth & Token Security Policy
+    LOGIN_REQUIRED_FOR_CATALOG = _parse_bool(os.environ.get('LOGIN_REQUIRED_FOR_CATALOG'), default=True)
     REQUIRE_EMAIL_VERIFICATION = _parse_bool(os.environ.get('REQUIRE_EMAIL_VERIFICATION'), default=True)
     EMAIL_VERIFY_EXPIRY_HOURS = max(1, _parse_int(os.environ.get('EMAIL_VERIFY_EXPIRY_HOURS'), 24))
     PASSWORD_RESET_EXPIRY_MINUTES = max(10, _parse_int(os.environ.get('PASSWORD_RESET_EXPIRY_MINUTES'), 30))

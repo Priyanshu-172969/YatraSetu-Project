@@ -30,11 +30,18 @@
 
     <header class="navbar">
         <div class="nav-container">
-            <a href="{{ url_for('home') }}" class="brand-logo" aria-label="YatraSetu Home">
+            <a href="{{ url_for('account.dashboard') if is_authenticated else url_for('home') }}" class="brand-logo" aria-label="YatraSetu {{ 'Dashboard' if is_authenticated else 'Home' }}">
                 <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="YatraSetu Emblem" class="brand-icon" width="36" height="36" decoding="async">
                 <span class="brand-name"><span class="brand-yatra">Yatra</span><span class="brand-setu">Setu</span></span>
                 <span class="brand-badge">India</span>
             </a>
+
+            {% if not is_authenticated and login_required_for_catalog %}
+                <div class="mobile-quick-auth" aria-label="Account actions">
+                    <a href="{{ url_for('auth.login') }}" class="mobile-quick-auth__link">Log in</a>
+                    <a href="{{ url_for('auth.register') }}" class="mobile-quick-auth__cta">Sign up</a>
+                </div>
+            {% endif %}
 
             <button type="button"
                     id="navToggleBtn"
@@ -51,31 +58,31 @@
 
             <nav id="primaryNav" class="site-nav" aria-label="Primary Navigation">
                 <ul class="nav-links">
-                    <li>
-                        <a href="{{ url_for('home') }}"
-                           class="{% if request.endpoint == 'home' %}active{% endif %}"
-                           {% if request.endpoint == 'home' %}aria-current="page"{% endif %}>Home</a>
-                    </li>
-                    <li>
-                        <a href="{{ url_for('destination_list') }}"
-                           class="{% if request.endpoint in ('destination_list', 'destination_detail', 'public.collections_index', 'public.collection_detail') %}active{% endif %}"
-                           {% if request.endpoint in ('destination_list', 'destination_detail') %}aria-current="page"{% endif %}>Explore</a>
-                    </li>
-                    <li>
-                        <a href="{{ url_for('budget_compare') }}"
-                           class="{% if request.endpoint == 'budget_compare' %}active{% endif %}"
-                           {% if request.endpoint == 'budget_compare' %}aria-current="page"{% endif %}>Budgets</a>
-                    </li>
-
                     {% if is_authenticated %}
                         <li>
-                            <a href="{{ url_for('account.my_trips') }}"
-                               class="{% if request.endpoint in ('account.my_trips', 'trip_detail', 'trip_edit') %}active{% endif %}"
-                               {% if request.endpoint == 'account.my_trips' %}aria-current="page"{% endif %}>My Trips</a>
+                            <a href="{{ url_for('account.dashboard') }}"
+                               class="{% if request.endpoint == 'account.dashboard' %}active{% endif %}"
+                               {% if request.endpoint == 'account.dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
                         </li>
                         <li>
-                            <a href="{{ url_for('trip_list') }}#createTripSection"
-                               class="{% if request.endpoint == 'trip_list' %}active{% endif %}">Create Trip</a>
+                            <a href="{{ url_for('discover') }}"
+                               class="{% if request.endpoint == 'discover' %}active{% endif %}"
+                               {% if request.endpoint == 'discover' %}aria-current="page"{% endif %}>Discover</a>
+                        </li>
+                        <li>
+                            <a href="{{ url_for('destination_list') }}"
+                               class="{% if request.endpoint in ('destination_list', 'destination_detail', 'public.collections_index', 'public.collection_detail') %}active{% endif %}"
+                               {% if request.endpoint in ('destination_list', 'destination_detail') %}aria-current="page"{% endif %}>Explore</a>
+                        </li>
+                        <li>
+                            <a href="{{ url_for('budget_compare') }}"
+                               class="{% if request.endpoint == 'budget_compare' %}active{% endif %}"
+                               {% if request.endpoint == 'budget_compare' %}aria-current="page"{% endif %}>Budgets</a>
+                        </li>
+                        <li>
+                            <a href="{{ url_for('account.my_trips') }}"
+                               class="{% if request.endpoint in ('account.my_trips', 'trip_list', 'trip_detail', 'trip_edit') %}active{% endif %}"
+                               {% if request.endpoint == 'account.my_trips' %}aria-current="page"{% endif %}>My Trips</a>
                         </li>
                         <li class="nav-auth-divider" aria-hidden="true"></li>
                         <li class="account-menu">
@@ -111,7 +118,50 @@
                                 </form>
                             </div>
                         </li>
+                    {% elif login_required_for_catalog and not is_admin %}
+                        <li><a href="{{ url_for('home') }}#features">Features</a></li>
+                        <li><a href="{{ url_for('home') }}#destinations">Destinations</a></li>
+                        <li><a href="{{ url_for('home') }}#faq">FAQ</a></li>
+                        <li class="nav-auth-divider" aria-hidden="true"></li>
+                        <li>
+                            <a href="{{ url_for('auth.login') }}"
+                               class="nav-login-link {% if request.endpoint == 'auth.login' %}active{% endif %}"
+                               {% if request.endpoint == 'auth.login' %}aria-current="page"{% endif %}>Log in</a>
+                        </li>
+                        <li>
+                            <a href="{{ url_for('auth.register') }}"
+                               class="nav-signup-btn {% if request.endpoint == 'auth.register' %}active{% endif %}"
+                               {% if request.endpoint == 'auth.register' %}aria-current="page"{% endif %}>Sign up</a>
+                        </li>
+                    {% elif is_admin %}
+                        <li>
+                            <a href="{{ url_for('discover') }}"
+                               class="{% if request.endpoint == 'discover' %}active{% endif %}">Discover</a>
+                        </li>
+                        <li>
+                            <a href="{{ url_for('destination_list') }}"
+                               class="{% if request.endpoint in ('destination_list', 'destination_detail', 'public.collections_index', 'public.collection_detail') %}active{% endif %}">Explore</a>
+                        </li>
+                        <li>
+                            <a href="{{ url_for('budget_compare') }}"
+                               class="{% if request.endpoint == 'budget_compare' %}active{% endif %}">Budgets</a>
+                        </li>
+                        <li class="nav-auth-divider" aria-hidden="true"></li>
                     {% else %}
+                        <li>
+                            <a href="{{ url_for('discover') }}"
+                               class="{% if request.endpoint == 'discover' %}active{% endif %}">Discover</a>
+                        </li>
+                        <li>
+                            <a href="{{ url_for('destination_list') }}"
+                               class="{% if request.endpoint in ('destination_list', 'destination_detail', 'public.collections_index', 'public.collection_detail') %}active{% endif %}"
+                               {% if request.endpoint in ('destination_list', 'destination_detail') %}aria-current="page"{% endif %}>Explore</a>
+                        </li>
+                        <li>
+                            <a href="{{ url_for('budget_compare') }}"
+                               class="{% if request.endpoint == 'budget_compare' %}active{% endif %}"
+                               {% if request.endpoint == 'budget_compare' %}aria-current="page"{% endif %}>Budgets</a>
+                        </li>
                         <li>
                             <a href="{{ url_for('trip_list') }}"
                                class="{% if request.endpoint and request.endpoint.startswith('trip_') %}active{% endif %}"
@@ -121,12 +171,12 @@
                         <li>
                             <a href="{{ url_for('auth.login') }}"
                                class="nav-login-link {% if request.endpoint == 'auth.login' %}active{% endif %}"
-                               {% if request.endpoint == 'auth.login' %}aria-current="page"{% endif %}>Login</a>
+                               {% if request.endpoint == 'auth.login' %}aria-current="page"{% endif %}>Log in</a>
                         </li>
                         <li>
                             <a href="{{ url_for('auth.register') }}"
                                class="nav-signup-btn {% if request.endpoint == 'auth.register' %}active{% endif %}"
-                               {% if request.endpoint == 'auth.register' %}aria-current="page"{% endif %}>Sign Up</a>
+                               {% if request.endpoint == 'auth.register' %}aria-current="page"{% endif %}>Sign up</a>
                         </li>
                     {% endif %}
 
@@ -200,10 +250,12 @@
                 </div>
             </div>
             <ul class="footer-links">
-                <li><a href="{{ url_for('destination_list') }}">Explore</a></li>
-                <li><a href="{{ url_for('public.collections_index') }}">Collections</a></li>
-                <li><a href="{{ url_for('budget_compare') }}">Budgets</a></li>
-                <li><a href="{{ url_for('trip_list') }}">Trip Planner</a></li>
+                {% if is_authenticated or is_admin or not login_required_for_catalog %}
+                    <li><a href="{{ url_for('destination_list') }}">Explore</a></li>
+                    <li><a href="{{ url_for('public.collections_index') }}">Collections</a></li>
+                    <li><a href="{{ url_for('budget_compare') }}">Budgets</a></li>
+                    <li><a href="{{ url_for('trip_list') }}">Trip Planner</a></li>
+                {% endif %}
                 <li><a href="{{ url_for('public.privacy_policy') }}">Privacy</a></li>
                 <li><a href="{{ url_for('public.terms_of_service') }}">Terms</a></li>
             </ul>

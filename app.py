@@ -24,7 +24,7 @@ from services.auth_helpers import ensure_csrf_token, get_current_user, is_admin_
 from services.oauth_service import init_oauth
 from services.rate_limit import _MEM_BUCKETS as _LOGIN_ATTEMPTS
 from services.security import apply_security_headers, is_safe_redirect_url, is_valid_http_url
-from blueprints.public import budget_compare, destination_detail, destination_list, home, public_bp
+from blueprints.public import budget_compare, destination_detail, destination_list, discover, home, public_bp
 from blueprints.auth import auth_bp
 from blueprints.account import account_bp
 from blueprints.trips import (
@@ -260,6 +260,7 @@ def create_app():
             'admin_username': session.get('admin_username', '') if admin_active else '',
             'admin_role': session.get('admin_role', '') if admin_active else '',
             'admin_configured': is_admin_configured(),
+            'login_required_for_catalog': bool(flask_app.config.get('LOGIN_REQUIRED_FOR_CATALOG', True)),
             'allowed_categories': ALLOWED_CATEGORIES,
             'canonical_url': canonical,
             'app_base_url': base_url,
@@ -306,6 +307,7 @@ def create_app():
 
     # Register existing canonical endpoints with original names to preserve all url_for() contracts
     flask_app.add_url_rule('/', endpoint='home', view_func=home)
+    flask_app.add_url_rule('/discover', endpoint='discover', view_func=discover)
     flask_app.add_url_rule('/destinations', endpoint='destination_list', view_func=destination_list)
     flask_app.add_url_rule('/destinations/<int:destination_id>', endpoint='destination_detail', view_func=destination_detail)
     flask_app.add_url_rule('/budgets', endpoint='budget_compare', view_func=budget_compare)

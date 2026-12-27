@@ -105,7 +105,13 @@ Fill in:
    - In GitHub Settings → Developer Settings → **OAuth Apps** → New OAuth App.
    - Authorization Callback URL: `<APP_BASE_URL>/auth/github/callback`.
    - Set `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` (and optionally `GITHUB_REDIRECT_URI`).
-6. **SMTP Email Delivery (Optional in dev — required for live verification/reset emails):**
+6. **Catalog Sign-In Gate (`LOGIN_REQUIRED_FOR_CATALOG`):**
+   - Defaults to `1` (`True`): guests see the public landing page on `/`, while `/discover`, `/destinations`, `/budgets`, `/collections`, and `/trips` require signing in (or a valid administrator session).
+   - Because `REQUIRE_EMAIL_VERIFICATION` also defaults to `1`, choose one option so newly registered users can actually sign in:
+     - **Real email (recommended / required for `APP_ENV=production`):** Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM_EMAIL`, `SMTP_FROM_NAME`, and `SMTP_USE_TLS=1` in `.env` (never commit `.env` or write credentials into code).
+     - **Local demo only (non-production):** Set `REQUIRE_EMAIL_VERIFICATION=0` in `.env` so local demo accounts can sign in immediately without SMTP while honestly remaining marked unverified.
+   - To restore public guest browsing of the catalog, set `LOGIN_REQUIRED_FOR_CATALOG=0`.
+7. **SMTP Email Delivery (Optional in dev — required for live verification/reset emails):**
    - Set `SMTP_HOST`, `SMTP_PORT` (`587` TLS / `465` SSL), `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM_EMAIL`, `SMTP_FROM_NAME`, `SMTP_USE_TLS=1`.
    - Note: While SMTP is unconfigured in local dev, accounts remain pending-verification honestly (no fake email claims).
 
