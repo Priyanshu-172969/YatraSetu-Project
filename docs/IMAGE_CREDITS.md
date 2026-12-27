@@ -1,38 +1,18 @@
-# YatraSetu — Temple Heritage Image Credits & Licensing
+# YatraSetu — Phase 1 Temple Heritage Image Credits & Licensing
 
-- **Active temple catalog:** 91 verified temples (`70` Phase 1 Northern India + `21` retained national temples)
-- **Verified unique local photographs:** 90 / 91
+- **Active Phase 1 catalogue:** 70 verified Northern Indian temples
+- **Verified unique local photographs:** 69 / 70
 - **Pending authorized photograph (renders clean fallback card):** ID `101` — Bhadrakali Temple, Kurukshetra (no unambiguously verified Kurukshetra exterior photo found under an open license on Wikimedia Commons; unrelated photos strictly rejected)
+- **Future-phase archive:** 21 verified national temple image entries preserved in `data/future_phases/future_phase_image_metadata.json` (image files retained on disk for Phases 2–4).
 - **Optimization:** All cataloged photos include local `400px` and `800px` WebP responsive variants (`static/images/destinations/variants.json`), keeping originals intact.
 - **Licensing policy:** Permissive reuse licenses only (CC0, Public Domain, GODL-India, CC BY, CC BY-SA). Strictly zero NC/ND or watermarked stock images.
 
 | ID | Temple | Filename | Creator / Attribution | License | Source |
 | --- | --- | --- | --- | --- | --- |
-| 5 | Kailasa Temple, Ellora | `05-ellora-caves.jpg` | Shishirdasika | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File%3AEllora%20Cave%2016%20Kailasa%20Temple.jpg) |
-| 6 | Konark Sun Temple | `06-konark-sun-temple.jpg` | Subham9423 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File%3AKonarka%20Temple.jpg) |
-| 7 | Virupaksha & Vitthala Temple Complex, Hampi | `07-hampi.jpg` | iMahesh | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File%3AWide%20angle%20of%20Galigopuram%20of%20Virupaksha%20Temple%2C%20Hampi%20%2804%29%20%28cropped%29.jpg) |
-| 8 | Khajuraho Group of Temples | `08-khajuraho.jpg` | PLBechly | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File%3A1%20Khajuraho.jpg) |
-| 11 | Mahabodhi Temple Complex | `11-mahabodhi-temple.jpg` | Bpilgrim | [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File%3AMahabodhitemple.jpg) |
 | 15 | Kedarnath Temple | `15-kedarnath-temple.jpg` | Shivam Kumar 766 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File%3AKedarnath%20Temple%20in%20Rainy%20season.jpg) |
 | 16 | Shri Mata Vaishno Devi Shrine | `16-vaishno-devi.jpg` | Yatin. 123 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File%3ASnowfall%20in%20Vaishno%20Devi.jpg) |
-| 17 | Tirumala Venkateswara Temple | `17-tirumala-temple.jpg` | Nikhilb239 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File%3ATirumala%20090615.jpg) |
-| 18 | Jagannath Temple | `18-jagannath-temple.jpg` | Prachites | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File%3AShri%20Jagannath%20temple.jpg) |
-| 19 | Ramanathaswamy Temple | `19-ramanathaswamy-temple.jpg` | Ssriram mt | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File%3ARamanathaswamy%20temple7.JPG) |
 | 20 | Kashi Vishwanath Temple | `20-kashi-vishwanath-temple.jpg` | Architkumar1234 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File%3AKashi%20Vishwanath.jpg) |
-| 34 | Meenakshi Amman Temple | `34-meenakshi-amman-temple.jpg` | Jim Evans | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Sri_Meenakshi_Devasthanam_Temple_(east-exposure).jpg) |
-| 35 | Shore Temple, Mahabalipuram | `35-mahabalipuram-shore-temple.jpg` | Vyacheslav Argenberg | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Mamallapuram,_Mahabalipuram,_Shore_Temple,_India.jpg) |
-| 50 | Elephanta Shiva Cave Temple (Gharapuri) | `50-elephanta-caves.jpg` | Vyacheslav Argenberg | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Elephanta_Caves,_India,_Shiva.jpg) |
-| 51 | Brihadisvara Temple, Thanjavur | `51-brihadisvara-temple.jpg` | Nandhinikandhasamy | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Vimana_of_the_Brihadisvara_Temple,_Thanjavur,_Tamil_Nadu,_India_(2016).jpg) |
-| 57 | Pattadakal Temple Complex | `57-pattadakal.jpg` | Nithin bolar k | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Pattadakal_000.JPG) |
-| 59 | Kakatiya Rudreshwara (Ramappa) Temple | `59-ramappa-temple.jpg` | Nirav Lad | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ramappa_Temple_(Human_Scale).jpg) |
-| 60 | Chennakesava Temple, Belur | `60-chennakesava-belur.jpg` | Ms Sarah Welch | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:12th-century_Belur_Hindu_temples_complex,_exterior.jpg) |
-| 65 | Maluti Temples | `65-maluti-temples.jpg` | AMITABHA GUPTA | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Some_clusters_of_temples_in_the_village_of_Maluti_at_Dumka_district_in_Jharkhand_State.jpg) |
-| 68 | Bishnupur Terracotta Temples | `68-bishnupur-temples.jpg` | Jonoikobangali | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Rasmancha_Arnab_Dutta_2011.JPG) |
-| 69 | Chaturbhuj & Ram Raja Temples, Orchha | `69-orchha-complex.jpg` | Ms Sarah Welch | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:0121321_16th_to_18th_century_Bundela_Chhatris,_Orchha,_Madhya_Pradesh_003.jpg) |
-| 71 | Unakoti Rock-Cut Shiva Shrine Complex | `71-unakoti.jpg` | Barunghosh | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Unakoti_3.jpg) |
 | 72 | Martand Sun Temple | `72-martand-sun-temple.jpg` | Goutam1962 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ruins_of_The_Martand_Sun_Temple_02.jpg) |
-| 73 | Veerabhadra Temple, Lepakshi | `73-lepakshi-temple.jpg` | Magentic Manifestations | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Veerabhadra_Temple_Tower.JPG) |
-| 76 | Badami Cave Temples | `76-badami-caves.jpg` | Ms Sarah Welch | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:6th_-_7th_century_Badami_cave_temples_layout_exterior_annotated.jpg) |
 | 81 | Shri Ram Janmabhoomi Mandir | `81-shri-ram-janmabhoomi-mandir.jpg` | Prime Minister's Office | [GODL-India](https://data.gov.in/sites/default/files/Gazette_Notification_OGDL.pdf) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Shri_Ram_Janambhoomi_Mandir,_Ayodhya_Dham.jpg) |
 | 82 | Banke Bihari Temple | `82-banke-bihari-temple.jpg` | Kridha20 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Banke_Bihari_Vrindavan.jpg) |
 | 83 | Radha Raman Temple | `83-radha-raman-temple.jpg` | Kridha20 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Radha_Raman_Temple_2.jpg) |

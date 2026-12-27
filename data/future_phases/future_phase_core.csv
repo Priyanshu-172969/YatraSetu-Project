@@ -1,0 +1,22 @@
+destination_id,place_name,locality_city,district,state_ut,category,phase,region_group,temple_tradition
+5,"Kailasa Temple, Ellora","Ellora, near Chhatrapati Sambhajinagar (Aurangabad)",Chhatrapati Sambhajinagar,Maharashtra,Rock-Cut & Cave Temple,Pending Regional Expansion,Western India (Pending),Hindu - Shaiva
+6,Konark Sun Temple,Konark,Puri,Odisha,Sun Temple,Pending Regional Expansion,Eastern India (Pending),Hindu - Saura (Sun)
+7,"Virupaksha & Vitthala Temple Complex, Hampi",Hampi,Vijayanagara,Karnataka,Temple Complex,Phase 3: Southern India,Southern India,Hindu - Shaiva & Vaishnava
+8,Khajuraho Group of Temples,Khajuraho,Chhatarpur,Madhya Pradesh,Temple Complex,Phase 2: Central & Northeast,Central India,Hindu & Jain
+11,Mahabodhi Temple Complex,Bodh Gaya,Gaya,Bihar,Buddhist Temple,Pending Regional Expansion,Eastern India (Pending),Buddhist
+17,Tirumala Venkateswara Temple,Tirumala,Tirupati,Andhra Pradesh,Vaishnava Temple,Phase 3: Southern India,Southern India,Hindu - Vaishnava
+18,Jagannath Temple,Puri,Puri,Odisha,Vaishnava Temple,Pending Regional Expansion,Eastern India (Pending),Hindu - Vaishnava (Char Dham)
+19,Ramanathaswamy Temple,Rameswaram,Ramanathapuram,Tamil Nadu,Shaiva Temple,Phase 3: Southern India,Southern India,Hindu - Shaiva (Jyotirlinga)
+34,Meenakshi Amman Temple,Madurai,Madurai,Tamil Nadu,Shakta & Devi Temple,Phase 3: Southern India,Southern India,Hindu - Shakta & Shaiva
+35,"Shore Temple, Mahabalipuram",Mamallapuram,Chengalpattu,Tamil Nadu,Temple Complex,Phase 3: Southern India,Southern India,Hindu - Shaiva & Vaishnava
+50,Elephanta Shiva Cave Temple (Gharapuri),Gharapuri Island,Raigad,Maharashtra,Rock-Cut & Cave Temple,Pending Regional Expansion,Western India (Pending),Hindu - Shaiva
+51,"Brihadisvara Temple, Thanjavur",Thanjavur,Thanjavur,Tamil Nadu,Shaiva Temple,Phase 3: Southern India,Southern India,Hindu - Shaiva
+57,Pattadakal Temple Complex,Pattadakal,Bagalkot,Karnataka,Temple Complex,Phase 3: Southern India,Southern India,Hindu & Jain
+59,Kakatiya Rudreshwara (Ramappa) Temple,Palampet,Mulugu,Telangana,Shaiva Temple,Phase 3: Southern India,Southern India,Hindu - Shaiva
+60,"Chennakesava Temple, Belur",Belur,Hassan,Karnataka,Vaishnava Temple,Phase 3: Southern India,Southern India,Hindu - Vaishnava
+65,Maluti Temples,Maluti,Dumka,Jharkhand,Temple Complex,Pending Regional Expansion,Eastern India (Pending),Hindu - Shakta / Terracotta
+68,Bishnupur Terracotta Temples,Bishnupur,Bankura,West Bengal,Temple Complex,Pending Regional Expansion,West Bengal (Pending),Hindu - Vaishnava / Terracotta
+69,"Chaturbhuj & Ram Raja Temples, Orchha",Orchha,Niwari,Madhya Pradesh,Temple Complex,Phase 2: Central & Northeast,Central India,Hindu - Vaishnava
+71,Unakoti Rock-Cut Shiva Shrine Complex,"Unakoti Range, near Kailashahar",Unakoti,Tripura,Rock-Cut & Cave Temple,Phase 2: Central & Northeast,Northeast India,Hindu - Shaiva
+73,"Veerabhadra Temple, Lepakshi",Lepakshi,Sri Sathya Sai,Andhra Pradesh,Shaiva Temple,Phase 3: Southern India,Southern India,Hindu - Shaiva
+76,Badami Cave Temples,Badami,Bagalkot,Karnataka,Rock-Cut & Cave Temple,Phase 3: Southern India,Southern India,Hindu & Jain

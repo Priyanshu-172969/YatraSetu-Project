@@ -1,0 +1,212 @@
+[
+  {
+    "destination_id": 5,
+    "place_name": "Kailasa Temple, Ellora",
+    "filename": "05-ellora-caves.jpg",
+    "artist": "Shishirdasika",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File%3AEllora%20Cave%2016%20Kailasa%20Temple.jpg",
+    "file_size_kb": 382.6
+  },
+  {
+    "destination_id": 6,
+    "place_name": "Konark Sun Temple",
+    "filename": "06-konark-sun-temple.jpg",
+    "artist": "Subham9423",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File%3AKonarka%20Temple.jpg",
+    "file_size_kb": 399.5
+  },
+  {
+    "destination_id": 7,
+    "place_name": "Virupaksha & Vitthala Temple Complex, Hampi",
+    "filename": "07-hampi.jpg",
+    "artist": "iMahesh",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File%3AWide%20angle%20of%20Galigopuram%20of%20Virupaksha%20Temple%2C%20Hampi%20%2804%29%20%28cropped%29.jpg",
+    "file_size_kb": 224.3
+  },
+  {
+    "destination_id": 8,
+    "place_name": "Khajuraho Group of Temples",
+    "filename": "08-khajuraho.jpg",
+    "artist": "PLBechly",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File%3A1%20Khajuraho.jpg",
+    "file_size_kb": 302.6
+  },
+  {
+    "destination_id": 11,
+    "place_name": "Mahabodhi Temple Complex",
+    "filename": "11-mahabodhi-temple.jpg",
+    "artist": "Bpilgrim",
+    "license": "CC BY-SA 2.5",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.5",
+    "source_url": "https://commons.wikimedia.org/wiki/File%3AMahabodhitemple.jpg",
+    "file_size_kb": 652.7
+  },
+  {
+    "destination_id": 17,
+    "place_name": "Tirumala Venkateswara Temple",
+    "filename": "17-tirumala-temple.jpg",
+    "artist": "Nikhilb239",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File%3ATirumala%20090615.jpg",
+    "file_size_kb": 394.3
+  },
+  {
+    "destination_id": 18,
+    "place_name": "Jagannath Temple",
+    "filename": "18-jagannath-temple.jpg",
+    "artist": "Prachites",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File%3AShri%20Jagannath%20temple.jpg",
+    "file_size_kb": 342.8
+  },
+  {
+    "destination_id": 19,
+    "place_name": "Ramanathaswamy Temple",
+    "filename": "19-ramanathaswamy-temple.jpg",
+    "artist": "Ssriram mt",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File%3ARamanathaswamy%20temple7.JPG",
+    "file_size_kb": 482.5
+  },
+  {
+    "destination_id": 34,
+    "place_name": "Meenakshi Amman Temple",
+    "filename": "34-meenakshi-amman-temple.jpg",
+    "artist": "Jim Evans",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Sri_Meenakshi_Devasthanam_Temple_(east-exposure).jpg",
+    "file_size_kb": 327.6
+  },
+  {
+    "destination_id": 35,
+    "place_name": "Shore Temple, Mahabalipuram",
+    "filename": "35-mahabalipuram-shore-temple.jpg",
+    "artist": "Vyacheslav Argenberg",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Mamallapuram,_Mahabalipuram,_Shore_Temple,_India.jpg",
+    "file_size_kb": 292.7
+  },
+  {
+    "destination_id": 50,
+    "place_name": "Elephanta Shiva Cave Temple (Gharapuri)",
+    "filename": "50-elephanta-caves.jpg",
+    "artist": "Vyacheslav Argenberg",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Elephanta_Caves,_India,_Shiva.jpg",
+    "file_size_kb": 204.5
+  },
+  {
+    "destination_id": 51,
+    "place_name": "Brihadisvara Temple, Thanjavur",
+    "filename": "51-brihadisvara-temple.jpg",
+    "artist": "Nandhinikandhasamy",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Vimana_of_the_Brihadisvara_Temple,_Thanjavur,_Tamil_Nadu,_India_(2016).jpg",
+    "file_size_kb": 143.4
+  },
+  {
+    "destination_id": 57,
+    "place_name": "Pattadakal Temple Complex",
+    "filename": "57-pattadakal.jpg",
+    "artist": "Nithin bolar k",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Pattadakal_000.JPG",
+    "file_size_kb": 267.9
+  },
+  {
+    "destination_id": 59,
+    "place_name": "Kakatiya Rudreshwara (Ramappa) Temple",
+    "filename": "59-ramappa-temple.jpg",
+    "artist": "Nirav Lad",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Ramappa_Temple_(Human_Scale).jpg",
+    "file_size_kb": 356.7
+  },
+  {
+    "destination_id": 60,
+    "place_name": "Chennakesava Temple, Belur",
+    "filename": "60-chennakesava-belur.jpg",
+    "artist": "Ms Sarah Welch",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:12th-century_Belur_Hindu_temples_complex,_exterior.jpg",
+    "file_size_kb": 303.6
+  },
+  {
+    "destination_id": 65,
+    "place_name": "Maluti Temples",
+    "filename": "65-maluti-temples.jpg",
+    "artist": "AMITABHA GUPTA",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Some_clusters_of_temples_in_the_village_of_Maluti_at_Dumka_district_in_Jharkhand_State.jpg",
+    "file_size_kb": 277.7
+  },
+  {
+    "destination_id": 68,
+    "place_name": "Bishnupur Terracotta Temples",
+    "filename": "68-bishnupur-temples.jpg",
+    "artist": "Jonoikobangali",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Rasmancha_Arnab_Dutta_2011.JPG",
+    "file_size_kb": 171.1
+  },
+  {
+    "destination_id": 69,
+    "place_name": "Chaturbhuj & Ram Raja Temples, Orchha",
+    "filename": "69-orchha-complex.jpg",
+    "artist": "Ms Sarah Welch",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source_url": "https://commons.wikimedia.org/wiki/File:0121321_16th_to_18th_century_Bundela_Chhatris,_Orchha,_Madhya_Pradesh_003.jpg",
+    "file_size_kb": 207.5
+  },
+  {
+    "destination_id": 71,
+    "place_name": "Unakoti Rock-Cut Shiva Shrine Complex",
+    "filename": "71-unakoti.jpg",
+    "artist": "Barunghosh",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Unakoti_3.jpg",
+    "file_size_kb": 631.6
+  },
+  {
+    "destination_id": 73,
+    "place_name": "Veerabhadra Temple, Lepakshi",
+    "filename": "73-lepakshi-temple.jpg",
+    "artist": "Magentic Manifestations",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Veerabhadra_Temple_Tower.JPG",
+    "file_size_kb": 484.5
+  },
+  {
+    "destination_id": 76,
+    "place_name": "Badami Cave Temples",
+    "filename": "76-badami-caves.jpg",
+    "artist": "Ms Sarah Welch",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:6th_-_7th_century_Badami_cave_temples_layout_exterior_annotated.jpg",
+    "file_size_kb": 375.3
+  }
+]

@@ -1,32 +1,32 @@
 """
-services/catalog_service.py - Bharat Temple Heritage Discovery Metadata
-All groupings, collections, and FAQs are grounded strictly in verified active temple records.
+services/catalog_service.py - Bharat Temple Heritage Discovery Metadata (Phase 1: Northern India)
+All groupings, curated collections, and FAQs reference strictly the 70 active Phase 1 IDs.
 """
 
 REGION_MAP = {
-    'Northern India (Phase 1)': {
+    'Phase 1: Northern India': {
         'slug': 'north',
         'phase': 'Phase 1: Northern India',
         'summary': '70 verified temples across UP, Delhi, Punjab, Haryana, Rajasthan, Himachal Pradesh, Uttarakhand & Jammu and Kashmir (West Bengal excluded).',
         'states': ['Chandigarh', 'Delhi', 'Haryana', 'Himachal Pradesh', 'Jammu and Kashmir', 'Ladakh', 'Punjab', 'Rajasthan', 'Uttar Pradesh', 'Uttarakhand'],
     },
-    'Central & Northeast (Phase 2)': {
-        'slug': 'central-northeast',
-        'phase': 'Phase 2: Central & Northeast',
-        'summary': 'Retained Chandela, Bundela & Shaivite rock-cut temple complexes in Madhya Pradesh and Tripura.',
-        'states': ['Arunachal Pradesh', 'Assam', 'Chhattisgarh', 'Madhya Pradesh', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Tripura'],
+    'Phase 2: Central, Northeast & Islands': {
+        'slug': 'central-northeast-islands',
+        'phase': 'Phase 2: Central, Northeast & Islands',
+        'summary': 'Planned future regional expansion covering Central India, Northeast India, Maharashtra, Andaman & Nicobar Islands, and Lakshadweep.',
+        'states': ['Andaman and Nicobar Islands', 'Arunachal Pradesh', 'Assam', 'Chhattisgarh', 'Dadra and Nagar Haveli and Daman and Diu', 'Lakshadweep', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Sikkim', 'Tripura'],
     },
-    'Southern India (Phase 3)': {
+    'Phase 3: Southern India': {
         'slug': 'south',
         'phase': 'Phase 3: Southern India',
-        'summary': 'Retained Chola, Pallava, Vijayanagara, Hoysala, Chalukya & Kakatiya stone temples across Tamil Nadu, Karnataka, Andhra Pradesh & Telangana.',
+        'summary': 'Planned future regional expansion covering Andhra Pradesh, Karnataka, Kerala, Puducherry, Tamil Nadu, and Telangana.',
         'states': ['Andhra Pradesh', 'Karnataka', 'Kerala', 'Puducherry', 'Tamil Nadu', 'Telangana'],
     },
-    'Eastern & Western India (Pending)': {
-        'slug': 'pending',
-        'phase': 'Pending Regional Expansion',
-        'summary': 'Retained national temples across Odisha, Bihar, Jharkhand, West Bengal & Maharashtra held outside Phase 1–3 regional expansion.',
-        'states': ['Bihar', 'Goa', 'Gujarat', 'Jharkhand', 'Maharashtra', 'Odisha', 'Sikkim', 'West Bengal'],
+    'Phase 4: Miscellaneous & West Bengal': {
+        'slug': 'east-west-bengal',
+        'phase': 'Phase 4: Miscellaneous & West Bengal',
+        'summary': 'Planned future regional expansion covering West Bengal, Odisha, Bihar, Jharkhand, Gujarat, and Goa.',
+        'states': ['Bihar', 'Goa', 'Gujarat', 'Jharkhand', 'Odisha', 'West Bengal'],
     },
 }
 
@@ -56,35 +56,35 @@ CURATED_COLLECTIONS = [
         'category_hint': 'Vaishnava Temple',
     },
     {
-        'slug': 'jain-sun-architectural-marvels',
-        'title': 'Jain Marble, Sun & Gupta Temples',
-        'eyebrow': 'Architectural Engineering',
-        'summary': 'Translucent marble ceilings at Dilwara and Ranakpur, ancient Sun temples at Martand, Osian, Katarmal & Konark, plus Gupta brick/stone pioneers.',
-        'destination_ids': [6, 72, 90, 92, 107, 108, 111, 118, 134],
+        'slug': 'jain-sun-gupta-marvels',
+        'title': 'Jain Marble, Ancient Sun & Gupta Temples',
+        'eyebrow': 'Phase 1 • Architectural Engineering',
+        'summary': 'Translucent marble ceilings at Dilwara and Ranakpur, ancient Sun temples at Martand, Osian, and Katarmal, plus Gupta stone and brick pioneers.',
+        'destination_ids': [72, 90, 92, 107, 108, 111, 118, 134],
         'category_hint': 'Jain Temple',
     },
     {
-        'slug': 'rock-cut-monolithic-temples',
-        'title': 'Rock-Cut & Monolithic Wonders',
-        'eyebrow': 'Structural Mastery',
-        'summary': 'Top-down basalt and sandstone monoliths from Masrur in the Himalayas to Ellora, Elephanta, Badami, and Unakoti.',
-        'destination_ids': [5, 50, 71, 76, 99, 119, 144],
-        'category_hint': 'Rock-Cut & Cave Temple',
-    },
-    {
-        'slug': 'southern-temple-treasures',
-        'title': 'Southern Dravidian, Hoysala & Chalukya Temples',
-        'eyebrow': 'Phase 3 • Retained National',
-        'summary': 'Monumental Chola, Pallava, Vijayanagara, Nayaka, Hoysala, and Kakatiya stone temples retained from the national inventory.',
-        'destination_ids': [7, 17, 19, 34, 35, 51, 57, 59, 60, 73, 76],
+        'slug': 'himalayan-char-dham-timber',
+        'title': 'Himalayan Char Dham & Kath-Kuni Temples',
+        'eyebrow': 'Phase 1 • Mountain Architecture',
+        'summary': 'High-altitude Char Dham shrines alongside earthquake-resilient Kath-Kuni deodar timber, pagoda, and monolithic Himalayan stone complexes.',
+        'destination_ids': [15, 119, 121, 122, 123, 127, 128, 129, 130, 131, 132, 136],
         'category_hint': 'Temple Complex',
     },
     {
-        'slug': 'central-east-national-temples',
-        'title': 'Central, Eastern & Terracotta Temples',
-        'eyebrow': 'Phase 2 & Pending Regional',
-        'summary': 'Khajuraho, Orchha, Konark, Jagannath Puri, Mahabodhi, Maluti, Unakoti, and Bishnupur terracotta shrines retained outside Phase 1.',
-        'destination_ids': [6, 8, 11, 18, 65, 68, 69, 71],
+        'slug': 'kashmir-stone-heritage',
+        'title': 'Stone, Spring & Cave Shrines of Jammu & Kashmir',
+        'eyebrow': 'Phase 1 • Kashmiri & Dogra Heritage',
+        'summary': 'Karkota and Utpala ashlar limestone ruins at Martand, Avantipora, Naranag, and Pandrethan alongside Vaishno Devi, Shankaracharya, and Amarnath.',
+        'destination_ids': [16, 72, 140, 141, 142, 143, 144, 145, 146],
+        'category_hint': 'Temple Complex',
+    },
+    {
+        'slug': 'rajasthan-maru-gurjara',
+        'title': 'Maru-Gurjara, Bhumija & Desert Temples of Rajasthan',
+        'eyebrow': 'Phase 1 • Rajasthan Heritage',
+        'summary': 'Pushkar Brahma temple, Mewar shrines, Osian oasis ruins, Kiradu, Harshnath, Menal, Bhand Deora, and marble Jain architectural marvels.',
+        'destination_ids': [103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118],
         'category_hint': 'Temple Complex',
     },
 ]
@@ -95,12 +95,12 @@ FAQS = [
         'a': 'YatraSetu exclusively catalogs verified temples, rock-cut shrines, and temple complexes across Hindu, Jain, Buddhist, and syncretic traditions. Non-temple heritage sites (forts, palaces, national parks, beaches, lakes, stupas, memorials, and unrelated religious monuments) are excluded and logged in docs/TEMPLE_EXCLUSIONS.md.',
     },
     {
-        'q': 'How is the national database organised into phases?',
-        'a': 'Phase 1 covers exactly 70 verified temples across Northern India (UP, Delhi, Punjab, Haryana, Rajasthan, Himachal Pradesh, Uttarakhand, and Jammu & Kashmir — excluding West Bengal). Qualifying existing temples from Central, Northeast, Southern, Eastern, and Western India (including Bishnupur in West Bengal) remain preserved in the national inventory under their respective phases.',
+        'q': 'What is included in the active Phase 1 catalogue?',
+        'a': 'Phase 1 actively presents exactly 70 verified Northern Indian temples across Uttar Pradesh, Delhi, Punjab, Haryana, Rajasthan, Himachal Pradesh, Uttarakhand, and Jammu & Kashmir (West Bengal is excluded from Phase 1). Researched templates and archives for Central/Northeast/Islands (Phase 2), Southern India (Phase 3), and Miscellaneous & West Bengal (Phase 4) are preserved separately for future regional expansion.',
     },
     {
         'q': 'Are entry fees, darshan timings, and budgets live quotations?',
-        'a': 'No. Published entry notes and timings reflect official portals or state tourism references and explicitly indicate where local confirmation is needed. Indicative budgets are preserved only for the 14 retained temples with previously researched 3-hub estimates — no fares are ever fabricated.',
+        'a': 'No. Published entry notes and timings reflect official portals or state tourism references and explicitly indicate where local confirmation is needed. Indicative budgets are preserved only for the 3 Phase 1 temples with previously researched 3-hub estimates (Kedarnath, Vaishno Devi, Kashi Vishwanath) — no fares are ever fabricated.',
     },
     {
         'q': 'Where do the temple histories and photographs come from?',
@@ -115,7 +115,7 @@ def get_region_for_state(state_ut):
     for region_name, info in REGION_MAP.items():
         if state_ut in info['states']:
             return region_name
-    return 'Eastern & Western India (Pending)'
+    return 'Phase 4: Miscellaneous & West Bengal'
 
 
 def get_collection_by_slug(slug):

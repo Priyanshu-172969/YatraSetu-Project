@@ -502,6 +502,44 @@ def normalize_legacy_labels(cursor):
     return True, stats, None
 
 
+def reconcile_out_of_scope_destinations(cursor, active_ids):
+    """
+    Safely deactivates (is_active = 0) any pre-existing destination_core rows outside the
+    active CSV whitelist, preserving historical destination_ids and user foreign keys
+    (saved_destinations, trip_plan_destinations), while cleaning outdated details/budgets
+    for deactivated rows. Never touches unrelated user tables.
+    """
+    stats = {'deactivated': 0, 'details_cleaned': 0, 'budgets_cleaned': 0}
+    if not active_ids:
+        return stats
+    placeholders = ','.join(['%s'] * len(active_ids))
+    sorted_ids = sorted(active_ids)
+    cursor.execute(
+        f"SELECT destination_id FROM destination_core WHERE destination_id NOT IN ({placeholders})",
+        tuple(sorted_ids),
+    )
+    out_ids = [int(r['destination_id']) for r in (cursor.fetchall() or []) if isinstance(r, dict) and 'destination_id' in r]
+    if not out_ids:
+        return stats
+
+    out_ph = ','.join(['%s'] * len(out_ids))
+    cursor.execute(
+        f"""
+        UPDATE destination_core
+        SET is_active = 0,
+            exclusion_reason = COALESCE(exclusion_reason, 'Archived outside active Phase 1 Northern India catalogue')
+        WHERE destination_id IN ({out_ph}) AND is_active = 1
+        """,
+        tuple(out_ids),
+    )
+    stats['deactivated'] = cursor.rowcount
+    cursor.execute(f"DELETE FROM budget_estimates WHERE destination_id IN ({out_ph})", tuple(out_ids))
+    stats['budgets_cleaned'] = cursor.rowcount
+    cursor.execute(f"DELETE FROM destination_details WHERE destination_id IN ({out_ph})", tuple(out_ids))
+    stats['details_cleaned'] = cursor.rowcount
+    return stats
+
+
 def import_all_data(base_dir='.', dry_run=False):
     """
     Executes the validated, atomic import into MySQL.
@@ -543,6 +581,7 @@ def import_all_data(base_dir='.', dry_run=False):
         'core': {'inserted': 0, 'skipped': 0, 'rejected': 0},
         'details': {'inserted': 0, 'skipped': 0, 'rejected': 0},
         'budget': {'inserted': 0, 'skipped': 0, 'rejected': 0},
+        'reconciled': {'deactivated': 0, 'details_cleaned': 0, 'budgets_cleaned': 0},
         'conflicts': [],
         'normalization': {'budget_updated': 0, 'trips_updated': 0}
     }
@@ -556,6 +595,12 @@ def import_all_data(base_dir='.', dry_run=False):
         if norm_stats['budget_updated'] > 0 or norm_stats['trips_updated'] > 0:
             print(f"[OK] Normalized legacy origin labels: {norm_stats['budget_updated']} budget rows, {norm_stats['trips_updated']} trip plans.")
         stats['normalization'] = norm_stats
+
+        # Step 2: Safely deactivate out-of-scope records on pre-existing DBs (preserving user FKs)
+        active_id_set = {int(r['destination_id']) for r in datasets['core']}
+        stats['reconciled'] = reconcile_out_of_scope_destinations(cursor, active_id_set)
+        if stats['reconciled']['deactivated'] or stats['reconciled']['budgets_cleaned'] or stats['reconciled']['details_cleaned']:
+            print(f"[OK] Reconciled out-of-scope rows: {stats['reconciled']}")
 
         # Step 3: Import destination_core
         print("\n[*] Processing destination_core...")

@@ -35,8 +35,8 @@ class TestCatalogGateAndLanding(unittest.TestCase):
 
     def _sample_rows(self):
         return [
-            {'destination_id': i, 'place_name': f'Place {i}', 'state_ut': 'Rajasthan'}
-            for i in (1, 2, 3, 4, 5, 6, 7, 8, 14, 28, 31, 35, 38, 61)
+            {'destination_id': i, 'place_name': f'Place {i}', 'state_ut': 'Uttar Pradesh'}
+            for i in (15, 16, 20, 72, 81, 82, 83, 84, 90, 103, 108, 119, 129, 141)
         ]
 
     def test_every_gated_route_redirects_guest_with_exact_next(self):

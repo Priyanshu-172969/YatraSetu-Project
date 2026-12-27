@@ -39,7 +39,7 @@ class TestImagesAndFilters(unittest.TestCase):
             reader = csv.DictReader(f)
             csv_records = list(reader)
 
-        self.assertEqual(len(csv_records), 91, "destination_core.csv must contain exactly 91 temple records")
+        self.assertEqual(len(csv_records), 70, "destination_core.csv must contain exactly 70 Phase 1 temple records")
 
         for row in csv_records:
             dest_id = int(row['destination_id'])

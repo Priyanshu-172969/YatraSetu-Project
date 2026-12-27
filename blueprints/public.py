@@ -72,7 +72,7 @@ def home():
         get_img = current_app.jinja_env.globals.get('get_destination_image')
         by_id = {int(r['destination_id']): r for r in rows if isinstance(r, dict) and 'destination_id' in r}
 
-        preferred_orbit = [20, 15, 81, 108, 119, 129, 141, 6, 51, 34, 5, 59]
+        preferred_orbit = [20, 15, 81, 108, 119, 129, 141, 72, 90, 103]
         orbit_picks = []
         for oid in preferred_orbit:
             row = by_id.get(oid)
@@ -148,7 +148,7 @@ def home():
             orbit_picks=orbit_picks,
             preview_destinations=preview_destinations,
             landing_faqs=landing_faqs,
-            feature_ids={'discover': 51, 'budgets': 20, 'trips': 108},
+            feature_ids={'discover': 81, 'budgets': 20, 'trips': 108},
         )
     except DatabaseConnectionError as e:
         _safe_db_msg(e)
@@ -200,7 +200,7 @@ def discover():
             GROUP BY state_ut
             ORDER BY state_ut ASC
         """)
-        regions = _compute_region_counts(state_counts)
+        regions = [r for r in _compute_region_counts(state_counts) if r['dest_count'] > 0]
 
         # Build collection previews with real DB destinations where available
         preview_rows = fetch_all("""
@@ -230,7 +230,7 @@ def discover():
         """)
         orbit_picks = []
         get_img = current_app.jinja_env.globals.get('get_destination_image')
-        preferred_ids = [20, 15, 81, 108, 119, 129, 141, 6, 51, 34, 5, 59]
+        preferred_ids = [20, 15, 81, 108, 119, 129, 141, 72, 90, 103]
         by_orbit_id = {int(r['destination_id']): r for r in orbit_candidates if isinstance(r, dict) and 'destination_id' in r}
         for oid in preferred_ids:
             row = by_orbit_id.get(oid)
@@ -353,7 +353,7 @@ def destination_list():
             destinations=destinations,
             states=states,
             categories=categories,
-            region_options=[{'slug': m['slug'], 'name': n} for n, m in REGION_MAP.items()],
+            region_options=[{'slug': m['slug'], 'name': n} for n, m in REGION_MAP.items() if any(st in states for st in m['states'])],
             search_query=search_query,
             selected_state=selected_state,
             selected_category=selected_category,

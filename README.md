@@ -1,17 +1,19 @@
-# YatraSetu V3: Indian Destination Explorer & Personalized Trip Planner
+# YatraSetu: Bharat Temple Heritage Platform (Phase 1 — Northern India)
 
 > **Tagline:** Explore India. Plan Better. Travel Further.  
 > **Stack:** Python 3.13 (Flask 3.1 Blueprints), MySQL Community Server 8.0+, Authlib (OAuth 2.0/OIDC), Jinja2, Vanilla CSS3, Vanilla JavaScript  
-> **Branch:** `v2-complete-redesign`  
-> **Status:** Post-commit CI fix, registration zero-enumeration fix, and documentation updates applied locally (uncommitted, awaiting user review)
+> **Branch:** `v2-complete-redesign`
 
 ---
 
-## 1. What YatraSetu V3 Delivers
+## 1. What YatraSetu Delivers
 
-YatraSetu V3 transforms the V2 academic DBMS prototype into a cohesive, multi-user Indian travel discovery and personalized trip-planning platform while preserving every existing destination, detail profile, photograph, attribution, and 8-component budget estimate.
+YatraSetu transforms the original prototype into a dedicated **Temple Heritage Platform of Bharat**, beginning with a strict **Phase 1: Northern India** active catalogue while preserving future-phase research and excluded non-temple archives separately.
 
-- **Expanded Public Catalog:** **80 curated Indian destinations** across **33 States & Union Territories** (adding Haryana, Jharkhand, Tripura, Chandigarh, and Dadra and Nagar Haveli and Daman and Diu — including 16 underrated historical/cultural/archaeological sites), **10 controlled categories**, verified Wikimedia Commons photos with full licence attribution in `docs/IMAGE_CREDITS.md`, and **150 preserved indicative budget estimates** (IDs 1–50 × 3 departure hubs: New Delhi, Kolkata, Bengaluru — zero fabricated fares for IDs 51–80). See [docs/NEW_30_DESTINATIONS_RESEARCH.md](docs/NEW_30_DESTINATIONS_RESEARCH.md).
+- **Active Phase 1 Temple Catalog:** **70 verified Northern Indian temples** (`IDs 15, 16, 20, 72, 81–146`) across **8 States/UTs** (Uttar Pradesh, Delhi, Punjab, Haryana, Rajasthan, Himachal Pradesh, Uttarakhand, Jammu & Kashmir; West Bengal excluded from Phase 1), **69 / 70 verified Wikimedia Commons photos** with `400px`/`800px` WebP variants documented in [docs/IMAGE_CREDITS.md](docs/IMAGE_CREDITS.md) (ID `101` Bhadrakali Temple, Kurukshetra renders an honest fallback card pending an authorized exterior photo), and **9 preserved indicative budget routes** for the 3 budgeted Phase 1 shrines (`15` Kedarnath, `16` Vaishno Devi, `20` Kashi Vishwanath — zero fabricated fares for the other 67 temples).
+- **Separate Non-Destructive Archives:**
+  - `data/future_phases/`: **21 future-phase temples** (Phase 2 Central/Northeast/Islands, Phase 3 Southern India, Phase 4 West Bengal & Miscellaneous), **21 researched details**, **33 budget rows**, and **21 image metadata/variant entries** retained for later regional expansions.
+  - `data/excluded_destinations.csv`, `data/excluded_budget_estimates.csv`, and [docs/TEMPLE_EXCLUSIONS.md](docs/TEMPLE_EXCLUSIONS.md): **55 excluded/borderline non-temple records** and **108 archived budget rows**.
 - **Dark-Toned Bottle Green, Bone & Vermillion Heritage Identity:**
   - Full-bleed dark Bottle Green (`#0a1b13` / `#0e241a` / `#122e21`) editorial atmosphere, crisp Bone typography/hairlines (`#f5f0e3` / `#eae2ce`), and restrained Vermillion focal accents (`#be3518` / `#f37252`) — WCAG AA verified.
   - **Original Reelipse-Inspired Destination Orbit** (`#destinationOrbit`): interactive photograph-led elliptical orbit with pointer drag, touch swipe, Prev/Next buttons, `ArrowLeft`/`ArrowRight` keyboard controls, explicit Pause/Resume toggle, hover/focus pause, and `prefers-reduced-motion` support (zero external animation libraries).
@@ -68,7 +70,7 @@ sql/
   data_dictionary.md
 ```
 
-**Tables:** `destination_core` (80), `destination_details` (80), `budget_estimates` (150, `CHECK`-enforced 8-component sum), `users`, `oauth_accounts`, `auth_tokens`, `saved_destinations`, `trip_plans` (nullable `user_id` FK preserving legacy trips), `trip_plan_destinations`, `rate_limits`.
+**Tables:** `destination_core` (70 active Phase 1 rows), `destination_details` (70 rows), `budget_estimates` (9 preserved Phase 1 rows, `CHECK`-enforced 8-component sum), `users`, `oauth_accounts`, `auth_tokens`, `saved_destinations`, `trip_plans` (nullable `user_id` FK preserving legacy trips), `trip_plan_destinations`, `rate_limits`.
 
 See **[docs/er_diagram_and_normalization.md](docs/er_diagram_and_normalization.md)** and **[sql/data_dictionary.md](sql/data_dictionary.md)**.
 

@@ -1,10 +1,12 @@
 # YatraSetu Temple Heritage Transformation: Exclusion & Review Log
 
 - **Original catalog records inspected (union across `main`, `v2-complete-redesign`, `frontend-premium`):** 80
-- **Qualifying existing temples retained (stable IDs preserved):** 25
+- **Qualifying existing temples retained (stable IDs preserved):** 25 (4 in active **Phase 1: Northern India**; 21 separated into `data/future_phases/` for regional Phase 2–4 expansion)
 - **Borderline records held for review (soft-deactivated, not deleted from backups):** 7
 - **Clearly non-temple records excluded (archived):** 48
 - **Preserved historical budget rows archived to `data/excluded_budget_estimates.csv`:** 108
+
+> **Note on Future-Phase Temples (`data/future_phases/`):** The 21 qualifying temples outside Northern India (IDs `5, 6, 7, 8, 11, 17, 18, 19, 34, 35, 50, 51, 57, 59, 60, 65, 68, 69, 71, 73, 76`) are **not** exclusions. Under the Phase 1 Northern India launch scope, their core records, researched details, 33 budget estimates, image metadata, and responsive variants are archived in `data/future_phases/` (`future_phase_core.csv`, `future_phase_details.csv`, `future_phase_budgets.csv`, `future_phase_image_metadata.json`, `future_phase_variants.json`) for future regional releases.
 
 ## Borderline Cases (Review List)
 
