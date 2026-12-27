@@ -688,5 +688,575 @@
     "license_url": "https://creativecommons.org/licenses/by/3.0",
     "source_url": "https://commons.wikimedia.org/wiki/File:Pandrethan_Shiva_Temple,_Srinagar,_Jammu_and_Kashmir,_India_(1981).jpg",
     "file_size_kb": 563.3
+  },
+  {
+    "destination_id": 147,
+    "place_name": "Bhojeshwar Temple, Bhojpur",
+    "filename": "147-bhojeshwar-temple-bhojpur.jpg",
+    "artist": "Bernard Gagnon",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Shiva_Temple,_Bhojpur_01.jpg",
+    "file_size_kb": 229.5
+  },
+  {
+    "destination_id": 148,
+    "place_name": "Chausath Yogini Temple, Mitaoli",
+    "filename": "148-chausath-yogini-mitaoli.jpg",
+    "artist": "Suyash Dwivedi",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Chausath_Yogini_Temple,_Mitaoli,_Morena_006.jpg",
+    "file_size_kb": 300.4
+  },
+  {
+    "destination_id": 149,
+    "place_name": "Bateshwar Temple Group, Morena",
+    "filename": "149-bateshwar-temple-group-morena.jpg",
+    "artist": "Varun Shiv Kapur from New Delhi, India",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Bateshwar_Temples_(15695822503).jpg",
+    "file_size_kb": 285.6
+  },
+  {
+    "destination_id": 150,
+    "place_name": "Teli ka Mandir, Gwalior",
+    "filename": "150-teli-ka-mandir-gwalior.jpg",
+    "artist": "Sanchari5491",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Teli_Ka_Mandir,_Gwalior_Fort.JPG",
+    "file_size_kb": 508.1
+  },
+  {
+    "destination_id": 151,
+    "place_name": "Sas Bahu Temples, Gwalior",
+    "filename": "151-sas-bahu-temples-gwalior.jpg",
+    "artist": "No machine-readable author provided. Airunp assumed (based on copyright claims).",
+    "license": "CC BY-SA 2.5",
+    "license_url": "https://creativecommons.org/licenses/by-sa/2.5",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Sas_Bahu_Temple.jpg",
+    "file_size_kb": 315.4
+  },
+  {
+    "destination_id": 152,
+    "place_name": "Chausath Yogini Temple, Bhedaghat",
+    "filename": "152-chausath-yogini-bhedaghat.jpg",
+    "artist": "Abhishek Roy",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Chausath-Yogini_shrine_near_BhedaGhat.JPG",
+    "file_size_kb": 325.8
+  },
+  {
+    "destination_id": 153,
+    "place_name": "Gauri Shankar Temple, Bhedaghat",
+    "filename": "153-gauri-shankar-bhedaghat.jpg",
+    "artist": "Ms Sarah Welch",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source_url": "https://commons.wikimedia.org/wiki/File:0010322_Chausath_Yogini_Temple_and_Gowri_Shankar_Temple,_Bhedaghat_Madhya_Pradesh_022.jpg",
+    "file_size_kb": 417.8
+  },
+  {
+    "destination_id": 154,
+    "place_name": "Udayeshwar Temple, Udaipur, Vidisha",
+    "filename": "154-udayeshwar-temple-udaipur-vidisha.jpg",
+    "artist": "Udaydongre1",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Udayeshwara_Temple.jpg",
+    "file_size_kb": 424.1
+  },
+  {
+    "destination_id": 155,
+    "place_name": "Maladevi Temple, Gyaraspur",
+    "filename": "155-maladevi-temple-gyaraspur.jpg",
+    "artist": "Itsmalay~commonswiki",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Maladevi_Temple_Gyaraspur_facade.jpg",
+    "file_size_kb": 163.2
+  },
+  {
+    "destination_id": 156,
+    "place_name": "Gadarmal Temple, Badoh",
+    "filename": "156-gadarmal-temple-badoh.jpg",
+    "artist": "Itsmalay~commonswiki",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Gadarmal_Temple_Badoh.jpg",
+    "file_size_kb": 401.2
+  },
+  {
+    "destination_id": 158,
+    "place_name": "Neelkanth Temple, Mandu",
+    "filename": "158-neelkanth-temple-mandu.jpg",
+    "artist": "Abhishek Harne",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Neelkantheshwar_mahadev.jpg",
+    "file_size_kb": 258.0
+  },
+  {
+    "destination_id": 159,
+    "place_name": "Bhoramdeo Temple, Kawardha",
+    "filename": "159-bhoramdeo-temple-kawardha.jpg",
+    "artist": "Pankaj Oudhia",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Bhoramdeo_Temple,_Kawardha.jpg",
+    "file_size_kb": 467.8
+  },
+  {
+    "destination_id": 160,
+    "place_name": "Madwa Mahal, Bhoramdeo",
+    "filename": "160-madwa-mahal-bhoramdeo.jpg",
+    "artist": "Ms Sarah Welch",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:14th_century_Madwa_Mahal_temple_1,_Kawardha,_Chhattisgarh.jpg",
+    "file_size_kb": 655.5
+  },
+  {
+    "destination_id": 162,
+    "place_name": "Lakshman Temple, Sirpur",
+    "filename": "162-lakshman-temple-sirpur.jpg",
+    "artist": "Ms Sarah Welch",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:7th_century_amorous_couples_in_kama_mithuna_and_Vishnu_avatar_reliefs,_Lakshmana_Hindu_temple,_Sirpur_Chhattisgarh_India_1.jpg",
+    "file_size_kb": 585.4
+  },
+  {
+    "destination_id": 163,
+    "place_name": "Surang Tila, Sirpur",
+    "filename": "163-surang-tila-sirpur.jpg",
+    "artist": "Ms Sarah Welch",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:7th_-_9th_century_Surang_tila_mandapa_before_shrines,_Sirpur_monuments_Chhattisgarh.jpg",
+    "file_size_kb": 439.8
+  },
+  {
+    "destination_id": 165,
+    "place_name": "Devrani-Jethani Temple Complex, Tala",
+    "filename": "165-devrani-jethani-tala.jpg",
+    "artist": "Ms Sarah Welch",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source_url": "https://commons.wikimedia.org/wiki/File:0010822_6th_century_Tala_Devrani_Mandir_Shed_Chattisgarh_118.jpg",
+    "file_size_kb": 597.5
+  },
+  {
+    "destination_id": 166,
+    "place_name": "Rajiv Lochan Temple, Rajim",
+    "filename": "166-rajiv-lochan-rajim.jpg",
+    "artist": "Ms Sarah Welch",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:6th_to_7th_century_Rajivalochan_Vishnu_Temple,_Rajim,_Chhattisgarh_-_58.jpg",
+    "file_size_kb": 320.4
+  },
+  {
+    "destination_id": 167,
+    "place_name": "Danteshwari Temple, Dantewada",
+    "filename": "167-danteshwari-temple-dantewada.jpg",
+    "artist": "Ratnesh1948",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Danteswari_Temple_0034.jpg",
+    "file_size_kb": 213.3
+  },
+  {
+    "destination_id": 168,
+    "place_name": "Mahamaya Temple, Ratanpur",
+    "filename": "168-mahamaya-temple-ratanpur.jpg",
+    "artist": "Ms Sarah Welch",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source_url": "https://commons.wikimedia.org/wiki/File:0010722_11th_century_Ratanpur_Mahamaya_Temple_Chhattisgarh_002.jpg",
+    "file_size_kb": 461.1
+  },
+  {
+    "destination_id": 169,
+    "place_name": "Trimbakeshwar Temple, Nashik",
+    "filename": "169-trimbakeshwar-temple-nashik.jpg",
+    "artist": "Abhideo21",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Trimbakeshwar_Temple-Nashik-Maharashtra-1.jpg",
+    "file_size_kb": 287.6
+  },
+  {
+    "destination_id": 170,
+    "place_name": "Bhimashankar Temple, Pune",
+    "filename": "170-bhimashankar-temple-pune.jpg",
+    "artist": "Madhusudana_reddy_Singana",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Bhima_Shankar,_Maharashtra.jpg",
+    "file_size_kb": 271.7
+  },
+  {
+    "destination_id": 171,
+    "place_name": "Grishneshwar Temple, Verul",
+    "filename": "171-grishneshwar-temple-verul.jpg",
+    "artist": "Rashmi.parab",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Grishneshwar_temple_in_Aurangabad_district.jpg",
+    "file_size_kb": 389.0
+  },
+  {
+    "destination_id": 172,
+    "place_name": "Aundha Nagnath Temple, Hingoli",
+    "filename": "172-aundha-nagnath-hingoli.jpg",
+    "artist": "vijay chennupati from sydney, australia",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Aundha_Nagnath_Shiva_Temple_Jyotirlinga_Maharashtra_India.jpg",
+    "file_size_kb": 752.3
+  },
+  {
+    "destination_id": 173,
+    "place_name": "Parli Vaijnath Temple, Beed",
+    "filename": "173-parli-vaijnath-beed.jpg",
+    "artist": "J.M.Garg",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Parli_Vaijnath_Temple_in_AP_W_IMG_7914.jpg",
+    "file_size_kb": 64.9
+  },
+  {
+    "destination_id": 174,
+    "place_name": "Mahalaxmi Ambabai Temple, Kolhapur",
+    "filename": "174-mahalaxmi-ambabai-kolhapur.jpg",
+    "artist": "Lovelitjadhav",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Mahalaxmi_Temple,_Kolhapur.jpg",
+    "file_size_kb": 341.8
+  },
+  {
+    "destination_id": 175,
+    "place_name": "Tulja Bhavani Temple, Tuljapur",
+    "filename": "175-tulja-bhavani-tuljapur.jpg",
+    "artist": "Kiran891",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Raje_Shahaji_Mahadwar_of_Tulja_Bhavani_Temple.jpg",
+    "file_size_kb": 292.1
+  },
+  {
+    "destination_id": 176,
+    "place_name": "Saptashrungi Devi Temple, Vani",
+    "filename": "176-saptashrungi-devi-vani.jpg",
+    "artist": "AmitUdeshi",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Goddess_Saptashrungi_Devi_Temple1.jpg",
+    "file_size_kb": 240.9
+  },
+  {
+    "destination_id": 177,
+    "place_name": "Kalaram Temple, Nashik",
+    "filename": "177-kalaram-temple-nashik.jpg",
+    "artist": "Pradeep717",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Kalaram_Temple_Nashik_Corner_View.jpg",
+    "file_size_kb": 326.2
+  },
+  {
+    "destination_id": 178,
+    "place_name": "Gondeshwar Temple, Sinnar",
+    "filename": "178-gondeshwar-temple-sinnar.jpg",
+    "artist": "Pathfinder123",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Gondeshwar_temple.jpg",
+    "file_size_kb": 301.8
+  },
+  {
+    "destination_id": 179,
+    "place_name": "Amruteshwar Temple, Ratanwadi",
+    "filename": "179-amruteshwar-temple-ratanwadi.jpg",
+    "artist": "Nitin Darekar",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Amruteshwar_Temple_Entrance_Ratangad.JPG",
+    "file_size_kb": 391.3
+  },
+  {
+    "destination_id": 180,
+    "place_name": "Pataleshwar Cave Temple, Pune",
+    "filename": "180-pataleshwar-cave-pune.jpg",
+    "artist": "Photograph by Mukul Hinge",
+    "license": "Public domain",
+    "license_url": "",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Pataleshwar_cave_temple.JPG",
+    "file_size_kb": 281.7
+  },
+  {
+    "destination_id": 181,
+    "place_name": "Kopeshwar Temple, Khidrapur",
+    "filename": "181-kopeshwar-temple-khidrapur.jpg",
+    "artist": "Shailesh.patil",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:KhidrapurTemple.JPG",
+    "file_size_kb": 272.6
+  },
+  {
+    "destination_id": 182,
+    "place_name": "Ambarnath Shiv Temple, Ambarnath",
+    "filename": "182-ambarnath-shiv-temple.jpg",
+    "artist": "Suyash Dwivedi",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Shiv_Mandir,_Ambarnath_in_January_2024_(11).jpg",
+    "file_size_kb": 308.4
+  },
+  {
+    "destination_id": 183,
+    "place_name": "Jyotiba Temple, Wadi Ratnagiri",
+    "filename": "183-jyotiba-temple-kolhapur.jpg",
+    "artist": "Nilesh2 str at en.wikipedia",
+    "license": "CC BY-SA 3.0",
+    "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Jyotiba1.jpg",
+    "file_size_kb": 173.6
+  },
+  {
+    "destination_id": 184,
+    "place_name": "Renuka Devi Temple, Mahur",
+    "filename": "184-renuka-devi-mahur.jpg",
+    "artist": "V.narsikar",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Renukadevi_mahur.JPG",
+    "file_size_kb": 513.4
+  },
+  {
+    "destination_id": 186,
+    "place_name": "Siddhivinayak Temple, Mumbai",
+    "filename": "186-siddhivinayak-temple-mumbai.jpg",
+    "artist": "Darwininan",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Shree_Siddhivinayak_Temple_Mumbai.jpg",
+    "file_size_kb": 440.1
+  },
+  {
+    "destination_id": 187,
+    "place_name": "Sri Vetrimalai Murugan Temple, Port Blair",
+    "filename": "187-sri-vetrimalai-murugan-port-blair.jpg",
+    "artist": "Andaman tourism",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Sri-vetrimalai-murugan-temple-port-blair-tourism-entry-fee-timings-holidays-reviews-header.jpg",
+    "file_size_kb": 161.3
+  },
+  {
+    "destination_id": 191,
+    "place_name": "Kamakhya Temple, Guwahati",
+    "filename": "191-kamakhya-temple-guwahati.jpg",
+    "artist": "Devkmaravi",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Kamakhya_Temple_-_DEV_8829.jpg",
+    "file_size_kb": 345.7
+  },
+  {
+    "destination_id": 192,
+    "place_name": "Hayagriva Madhava Temple, Hajo",
+    "filename": "192-hayagriva-madhava-hajo.jpg",
+    "artist": "ComparingQuantities",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Hagriva_Madhava_Temple_side_view2.jpg",
+    "file_size_kb": 658.7
+  },
+  {
+    "destination_id": 193,
+    "place_name": "Navagraha Temple, Guwahati",
+    "filename": "193-navagraha-temple-guwahati.jpg",
+    "artist": "অজয় দাস",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Navagraha_Temple,_Guwahati_01.jpg",
+    "file_size_kb": 686.0
+  },
+  {
+    "destination_id": 194,
+    "place_name": "Sukreswar Temple, Guwahati",
+    "filename": "194-sukreswar-temple-guwahati.jpg",
+    "artist": "Donvikro",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Sukreswar_Temple_Ghat.jpg",
+    "file_size_kb": 456.4
+  },
+  {
+    "destination_id": 195,
+    "place_name": "Ugratara Temple, Guwahati",
+    "filename": "195-ugratara-temple-guwahati.jpg",
+    "artist": "D. Konwar User:dkonwar",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Sri_Sri_Ugratara_Devalaya.jpg",
+    "file_size_kb": 342.3
+  },
+  {
+    "destination_id": 196,
+    "place_name": "Umananda Temple, Peacock Island",
+    "filename": "196-umananda-temple-peacock-island.jpg",
+    "artist": "Extreminatethejuice",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Chandrasekhar_Temple,_Umananda.jpg",
+    "file_size_kb": 102.1
+  },
+  {
+    "destination_id": 197,
+    "place_name": "Dirgheswari Temple, North Guwahati",
+    "filename": "197-dirgheswari-temple-north-guwahati.jpg",
+    "artist": "Lachitbarphukan",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Dirgheswari_Temple.jpg",
+    "file_size_kb": 330.4
+  },
+  {
+    "destination_id": 198,
+    "place_name": "Aswaklanta Temple, North Guwahati",
+    "filename": "198-aswaklanta-temple-north-guwahati.jpg",
+    "artist": "Gitartha.bordoloi",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Ashwaklanta_temple_in_North_Guwahati.jpg",
+    "file_size_kb": 538.2
+  },
+  {
+    "destination_id": 199,
+    "place_name": "Doul Govinda Temple, North Guwahati",
+    "filename": "199-doul-govinda-north-guwahati.jpg",
+    "artist": "Bhaskarbhagawati",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Doul_Govinda_Temple,_Kamrup.jpg",
+    "file_size_kb": 425.1
+  },
+  {
+    "destination_id": 200,
+    "place_name": "Negheriting Shiva Doul, Golaghat",
+    "filename": "200-negheriting-shiva-doul-golaghat.jpg",
+    "artist": "Anupom sarmah",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:%E0%A6%A8%E0%A7%87%E0%A6%98%E0%A7%87%E0%A7%B0%E0%A6%BF%E0%A6%9F%E0%A6%BF%E0%A6%82_%E0%A6%A6%27%E0%A6%B2%E0%A7%B0_%E0%A6%8F%E0%A6%95_%E0%A6%A6%E0%A7%83%E0%A6%B6%E0%A7%8D%E0%A6%AF_%E0%A6%B8%E0%A6%A8%E0%A7%8D%E0%A6%AE%E0%A7%81%E0%A6%96%E0%A7%B0_%E0%A6%AA%E0%A7%B0%E0%A6%BE,_A_frontside_view_of_Negheriting_Dol,_one_of_the_most_ancient_temple_of_Lord_Siva_since_pre_ahom_era.JPG",
+    "file_size_kb": 529.1
+  },
+  {
+    "destination_id": 201,
+    "place_name": "Sivadol Temple Complex, Sivasagar",
+    "filename": "201-sivadol-temple-sivasagar.jpg",
+    "artist": "Aniruddha Buragohain",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Siva_Dol.JPG",
+    "file_size_kb": 349.0
+  },
+  {
+    "destination_id": 202,
+    "place_name": "Malinithan Temple Complex, Likabali",
+    "filename": "202-malinithan-temple-likabali.jpg",
+    "artist": "XaxaBaba",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Malini_Than_temple_complex.jpg",
+    "file_size_kb": 127.1
+  },
+  {
+    "destination_id": 204,
+    "place_name": "Nartiang Durga Temple, West Jaintia Hills",
+    "filename": "204-nartiang-durga-temple.jpg",
+    "artist": "Oliver walsher",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Nartiang_Durga_temple.jpg",
+    "file_size_kb": 116.3
+  },
+  {
+    "destination_id": 206,
+    "place_name": "Shree Shree Govindajee Temple, Imphal",
+    "filename": "206-shree-govindajee-imphal.jpg",
+    "artist": "Bimal thongam",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:FB7A9290.jpg",
+    "file_size_kb": 320.3
+  },
+  {
+    "destination_id": 211,
+    "place_name": "Kirateshwar Mahadev Temple, Legship",
+    "filename": "211-kirateshwar-mahadev-legship.jpg",
+    "artist": "Bhattaraibinod3",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Legship_shiva_temple.jpg",
+    "file_size_kb": 105.4
+  },
+  {
+    "destination_id": 212,
+    "place_name": "Siddhesvara Dham (Solophok Char Dham), Namchi",
+    "filename": "212-siddhesvara-dham-namchi.jpg",
+    "artist": "Nazmul Ahmed",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Siddhesvara_Dham.jpg",
+    "file_size_kb": 206.7
+  },
+  {
+    "destination_id": 213,
+    "place_name": "Tripura Sundari Temple, Matabari",
+    "filename": "213-tripura-sundari-matabari.jpg",
+    "artist": "No machine-readable author provided. Soman assumed (based on copyright claims).",
+    "license": "CC BY-SA 3.0",
+    "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Tripura_Sundari_Temple,_Udaipur.jpg",
+    "file_size_kb": 154.0
+  },
+  {
+    "destination_id": 214,
+    "place_name": "Chaturdasha Devata Temple, Old Agartala",
+    "filename": "214-chaturdasha-devata-old-agartala.jpg",
+    "artist": "ARKA SENGUPTA",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:CHATURDASH_DEVTA_TEMPLE,TRIPURA.jpg",
+    "file_size_kb": 227.0
+  },
+  {
+    "destination_id": 215,
+    "place_name": "Kasba Kali Temple, Kamalasagar",
+    "filename": "215-kasba-kali-kamalasagar.jpg",
+    "artist": "শক্তিশেল",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Kamalasagar.jpg",
+    "file_size_kb": 327.9
+  },
+  {
+    "destination_id": 216,
+    "place_name": "Bhubaneswari Temple, Udaipur, Tripura",
+    "filename": "216-bhubaneswari-temple-udaipur-tripura.jpg",
+    "artist": "Sanjibroy56",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Bhubaneswari_Temple_.Rajnagar,Udaipur.South_Tripura.jpg",
+    "file_size_kb": 300.1
   }
 ]

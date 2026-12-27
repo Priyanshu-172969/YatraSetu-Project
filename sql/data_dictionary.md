@@ -5,26 +5,29 @@ No destructive statements exist in `sql/schema.sql` or `sql/migrations/v3_001_mu
 
 ---
 
-## 1. `destination_core` (Public Temple Heritage Catalog — 70 active Phase 1 Northern India rows)
+## 1. `destination_core` (Public Temple Heritage Catalog — 140 active rows: Phase 1 + Phase 2)
 | Column | Type | Null | Key / Constraint | Description |
 |---|---|---|---|---|
-| `destination_id` | `INT` | NO | PK, AUTO_INCREMENT | Stable temple identifier (Phase 1 whitelist: `15, 16, 20, 72, 81–146`) |
+| `destination_id` | `INT` | NO | PK, AUTO_INCREMENT | Permanent internal temple primary key (Phase 1: `15, 16, 20, 72, 81–146`; Phase 2: `147–216`; never renumbered) |
+| `serial_no` | `INT` | YES | UNIQUE (`uq_destination_core_serial_no`), CHECK | Public sequential catalogue number (`1–70` Phase 1; `71–140` Phase 2; `NULL` allowed solely for `is_active = 0` archived rows) |
 | `place_name` | `VARCHAR(150)` | NO | — | Official temple name |
 | `locality_city` | `VARCHAR(150)` | NO | — | City or locality |
 | `district` | `VARCHAR(100)` | NO | — | Administrative district |
-| `state_ut` | `VARCHAR(100)` | NO | — | Phase 1 State/UT (`UP, Delhi, Punjab, Haryana, Rajasthan, HP, Uttarakhand, J&K`) |
+| `state_ut` | `VARCHAR(100)` | NO | — | State/UT across Phase 1 (Northern India) and Phase 2 (MP, CG, MH, A&N Islands, Northeast) |
 | `category` | `VARCHAR(100)` | NO | — | Temple architectural/devotional category |
-| `is_active` | `TINYINT(1)` | NO | Default `1`, indexed | Active flag (`1` = active Phase 1; `0` = archived out-of-scope / future phase) |
-| `phase` | `VARCHAR(50)` | NO | Indexed with `is_active` | Geographical phase (`Phase 1: Northern India`) |
-| `region_group` | `VARCHAR(60)` | NO | Indexed with `is_active` | Regional grouping (`Northern India`) |
+| `is_active` | `TINYINT(1)` | NO | Default `1`, indexed | Active flag (`1` = active Phases 1 & 2; `0` = archived out-of-scope / future phase) |
+| `phase` | `VARCHAR(80)` | NO | Indexed with `is_active` | Geographical phase (`Phase 1: Northern India` or `Phase 2: Central, Maharashtra, Islands & Northeast`) |
+| `region_group` | `VARCHAR(80)` | NO | Indexed with `is_active` | Regional grouping (`Northern India`, `Central India`, `Maharashtra`, `Andaman and Nicobar Islands`, `Northeast India`) |
 | `temple_tradition` | `VARCHAR(80)` | YES | Indexed | Religious/architectural tradition |
 | `exclusion_reason` | `VARCHAR(500)` | YES | — | Archival explanation for `is_active = 0` legacy rows |
 
-## 2. `destination_details` (1:1 Companion — 70 active Phase 1 rows)
+`CHECK (chk_active_serial_no)`: `is_active = 0 OR (serial_no IS NOT NULL AND serial_no >= 1)`.
+
+## 2. `destination_details` (1:1 Companion — 140 active rows)
 - `destination_id` (`INT`, PK & FK → `destination_core.destination_id`, `ON DELETE CASCADE`)
 - `description`, `best_time_to_visit`, `how_to_reach`, `major_attractions`, `entry_fee_text`, `opening_hours_text`, `primary_official_source_url`, `supporting_source_urls`, `local_languages`
 
-## 3. `budget_estimates` (1:N — 9 preserved Phase 1 rows for IDs 15, 16, 20)
+## 3. `budget_estimates` (1:N — 9 preserved Phase 1 rows for IDs 15, 16, 20; 0 fabricated Phase 2 fares)
 - Surrogate PK: `budget_id`; Natural candidate key: `UNIQUE (destination_id, starting_city)` (`uq_dest_start_city`)
 - FK: `destination_id` → `destination_core.destination_id` (`ON DELETE CASCADE`)
 - 8 cost components (`DECIMAL(10,2)`): `long_distance_round_trip_cost_inr`, `onward_transport_cost_inr`, `local_transport_cost_inr`, `accommodation_cost_inr`, `food_and_water_cost_inr`, `entry_and_mandatory_fees_inr`, `other_essential_cost_inr`, `contingency_cost_inr`

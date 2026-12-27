@@ -103,6 +103,11 @@ def ensure_check_constraints(cursor, db_name):
             'chk_users_session_version',
             'CHECK (session_version >= 1)'
         ),
+        (
+            'destination_core',
+            'chk_active_serial_no',
+            'CHECK (is_active = 0 OR (serial_no IS NOT NULL AND serial_no >= 1))'
+        ),
     ]
 
     cursor.execute("""
@@ -121,6 +126,14 @@ def ensure_check_constraints(cursor, db_name):
     for table_name, constraint_name, check_expr in desired_checks:
         if table_name not in existing_tables:
             continue
+        if constraint_name == 'chk_active_serial_no':
+            cursor.execute("""
+                SELECT COUNT(*) FROM information_schema.COLUMNS
+                WHERE TABLE_SCHEMA = %s AND TABLE_NAME = 'destination_core' AND COLUMN_NAME = 'serial_no'
+            """, (db_name,))
+            if cursor.fetchone()[0] == 0:
+                print("[*] Deferring chk_active_serial_no until migrate_db.py adds destination_core.serial_no.")
+                continue
         if constraint_name not in existing_checks:
             cursor.execute(
                 f"ALTER TABLE `{table_name}` ADD CONSTRAINT `{constraint_name}` {check_expr};"

@@ -39,6 +39,18 @@ def _column_exists(cursor, db_name, table_name, column_name):
     return cursor.fetchone()[0] > 0
 
 
+def _column_max_length(cursor, db_name, table_name, column_name):
+    cursor.execute("""
+        SELECT CHARACTER_MAXIMUM_LENGTH FROM information_schema.COLUMNS
+        WHERE TABLE_SCHEMA = %s AND TABLE_NAME = %s AND COLUMN_NAME = %s
+    """, (db_name, table_name, column_name))
+    row = cursor.fetchone()
+    return row[0] if row and row[0] is not None else 0
+
+
+PHASE1_ORDERED_IDS = (15, 16, 20, 72, *range(81, 147))
+
+
 def _index_exists(cursor, db_name, table_name, index_name):
     cursor.execute("""
         SELECT COUNT(*) FROM information_schema.STATISTICS
@@ -66,12 +78,13 @@ def _snapshot_counts(cursor, existing_tables):
 
 
 def migrate_destination_core_temple_fields(cursor, db_name, dry_run=False):
-    """Safely adds non-destructive Bharat Temple Heritage columns & indexes to destination_core."""
+    """Safely adds non-destructive Bharat Temple Heritage & serial_no columns/indexes to destination_core."""
     actions = []
     col_defs = [
+        ('serial_no', "INT NULL AFTER `destination_id`"),
         ('is_active', "TINYINT(1) NOT NULL DEFAULT 1"),
-        ('phase', "VARCHAR(50) NOT NULL DEFAULT 'Phase 1: Northern India'"),
-        ('region_group', "VARCHAR(60) NOT NULL DEFAULT 'Northern India'"),
+        ('phase', "VARCHAR(80) NOT NULL DEFAULT 'Phase 1: Northern India'"),
+        ('region_group', "VARCHAR(80) NOT NULL DEFAULT 'Northern India'"),
         ('temple_tradition', "VARCHAR(80) NULL"),
         ('exclusion_reason', "VARCHAR(500) NULL"),
     ]
@@ -83,6 +96,64 @@ def migrate_destination_core_temple_fields(cursor, db_name, dry_run=False):
                 print(f"[OK] Added column destination_core.{col}.")
         else:
             print(f"[OK] Column destination_core.{col} already exists.")
+
+    # Additive widening for longer Phase 2 labels (never shrinks or truncates data)
+    for col, target_len, default_sql in (
+        ('phase', 80, "DEFAULT 'Phase 1: Northern India'"),
+        ('region_group', 80, "DEFAULT 'Northern India'"),
+    ):
+        cur_len = _column_max_length(cursor, db_name, 'destination_core', col)
+        if 0 < cur_len < target_len:
+            actions.append(f"MODIFY COLUMN destination_core.{col} VARCHAR({target_len}) NOT NULL {default_sql}")
+            if not dry_run:
+                cursor.execute(
+                    f"ALTER TABLE `destination_core` MODIFY COLUMN `{col}` VARCHAR({target_len}) NOT NULL {default_sql};"
+                )
+                print(f"[OK] Widened column destination_core.{col} from VARCHAR({cur_len}) to VARCHAR({target_len}).")
+
+    # Safe idempotent backfill of Phase 1 serial_no (1..70) for active rows lacking serial_no.
+    # Never modifies destination_id or overwrites an already-assigned serial_no.
+    if _column_exists(cursor, db_name, 'destination_core', 'serial_no'):
+        cursor.execute("""
+            SELECT destination_id, serial_no, is_active
+            FROM `destination_core`
+            ORDER BY destination_id ASC
+        """)
+        existing_rows = cursor.fetchall()
+        used_serials = {int(r[1]) for r in existing_rows if r[1] is not None}
+        active_missing = {int(r[0]) for r in existing_rows if int(r[2]) == 1 and r[1] is None}
+        backfill_pairs = []
+        for idx, did in enumerate(PHASE1_ORDERED_IDS, start=1):
+            if did in active_missing and idx not in used_serials:
+                backfill_pairs.append((idx, did))
+                used_serials.add(idx)
+                active_missing.discard(did)
+        # If any other active pre-existing rows remain without serial_no, append consecutively
+        next_sn = max(used_serials) + 1 if used_serials else 1
+        for did in sorted(active_missing):
+            backfill_pairs.append((next_sn, did))
+            used_serials.add(next_sn)
+            next_sn += 1
+        if backfill_pairs:
+            actions.append(f"BACKFILL destination_core.serial_no for {len(backfill_pairs)} active row(s)")
+            if not dry_run:
+                for sn, did in backfill_pairs:
+                    cursor.execute(
+                        "UPDATE `destination_core` SET `serial_no` = %s WHERE `destination_id` = %s AND `serial_no` IS NULL",
+                        (sn, did),
+                    )
+                print(f"[OK] Backfilled serial_no for {len(backfill_pairs)} active destination(s) without altering destination_id.")
+
+    # Ensure unique index on serial_no (allows multiple NULLs for inactive archived rows)
+    if not _index_exists(cursor, db_name, 'destination_core', 'uq_destination_core_serial_no'):
+        actions.append("ADD UNIQUE INDEX uq_destination_core_serial_no ON destination_core(serial_no)")
+        if not dry_run:
+            cursor.execute(
+                "ALTER TABLE `destination_core` ADD CONSTRAINT `uq_destination_core_serial_no` UNIQUE (`serial_no`);"
+            )
+            print("[OK] Added UNIQUE constraint uq_destination_core_serial_no on destination_core(serial_no).")
+    else:
+        print("[OK] Unique index uq_destination_core_serial_no already exists.")
 
     idx_defs = [
         ('idx_dest_active_phase', '`is_active`, `phase`'),
@@ -171,18 +242,24 @@ def run_migration(mode='dry-run'):
                 'destination_core' in existing_tables
                 and all(
                     _column_exists(cursor, db_name, 'destination_core', c)
-                    for c in ('is_active', 'phase', 'region_group', 'temple_tradition', 'exclusion_reason')
+                    for c in ('serial_no', 'is_active', 'phase', 'region_group', 'temple_tradition', 'exclusion_reason')
                 )
+                and _index_exists(cursor, db_name, 'destination_core', 'uq_destination_core_serial_no')
             )
+            missing_serials = 0
+            if temple_cols_ok:
+                cursor.execute("SELECT COUNT(*) FROM `destination_core` WHERE `is_active` = 1 AND `serial_no` IS NULL")
+                missing_serials = cursor.fetchone()[0]
             legacy_count = 0
             if trip_ok:
                 cursor.execute("SELECT COUNT(*) FROM `trip_plans` WHERE `user_id` IS NULL")
                 legacy_count = cursor.fetchone()[0]
             print(f"[*] Missing tables: {missing_tables}")
             print(f"[*] trip_plans ownership column/index/FK ready: {trip_ok}")
-            print(f"[*] destination_core temple heritage columns ready: {temple_cols_ok}")
+            print(f"[*] destination_core temple heritage & serial_no ready: {temple_cols_ok}")
+            print(f"[*] Active destinations missing serial_no: {missing_serials}")
             print(f"[*] Legacy unassigned trips (user_id IS NULL): {legacy_count}")
-            ok = (len(missing_tables) == 0 and trip_ok and temple_cols_ok)
+            ok = (len(missing_tables) == 0 and trip_ok and temple_cols_ok and missing_serials == 0)
             print("[OK] Schema verification PASSED." if ok else "[FAIL] Schema verification incomplete.")
             return ok
 

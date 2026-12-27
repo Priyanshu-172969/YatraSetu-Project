@@ -23,15 +23,32 @@ from urllib.parse import urlparse
 from db import get_db_connection, DatabaseConnectionError
 
 EXPECTED_CORE_COLUMNS = [
-    'destination_id', 'place_name', 'locality_city', 'district', 'state_ut', 'category',
+    'serial_no', 'destination_id', 'place_name', 'locality_city', 'district', 'state_ut', 'category',
     'phase', 'region_group', 'temple_tradition',
 ]
 
 ALLOWED_PHASES = {
     'Phase 1: Northern India',
+    'Phase 2: Central, Maharashtra, Islands & Northeast',
     'Phase 2: Central & Northeast',
     'Phase 3: Southern India',
     'Pending Regional Expansion',
+}
+
+PHASE_2_STATES = {
+    'Madhya Pradesh',
+    'Chhattisgarh',
+    'Maharashtra',
+    'Andaman and Nicobar Islands',
+    'Lakshadweep',
+    'Arunachal Pradesh',
+    'Assam',
+    'Manipur',
+    'Meghalaya',
+    'Mizoram',
+    'Nagaland',
+    'Tripura',
+    'Sikkim',
 }
 
 EXPECTED_DETAILS_COLUMNS = [
@@ -177,10 +194,23 @@ def validate_all_datasets(base_dir='.'):
 
     # 2. Validate destination_core
     core_ids = set()
+    serial_nos_seen = set()
     place_names_seen = set()
+    phase1_serials = []
+    phase2_serials = []
     for row_num, row in core_rows:
+        sn_str = row.get('serial_no', '')
+        sn = None
+        if not sn_str or not sn_str.isascii() or not sn_str.isdigit() or int(sn_str) <= 0:
+            all_errors.append(f"destination_core.csv (Row {row_num}): Invalid or missing serial_no '{sn_str}'")
+        else:
+            sn = int(sn_str)
+            if sn in serial_nos_seen:
+                all_errors.append(f"destination_core.csv (Row {row_num}): Duplicate serial_no '{sn}'")
+            serial_nos_seen.add(sn)
+
         d_id_str = row.get('destination_id')
-        if not d_id_str or not d_id_str.isdigit() or int(d_id_str) <= 0:
+        if not d_id_str or not d_id_str.isascii() or not d_id_str.isdigit() or int(d_id_str) <= 0:
             all_errors.append(f"destination_core.csv (Row {row_num}): Invalid or missing destination_id '{d_id_str}'")
             continue
         d_id = int(d_id_str)
@@ -198,10 +228,21 @@ def validate_all_datasets(base_dir='.'):
                 f"destination_core.csv (Row {row_num}): Unrecognized phase '{phase_val}'. "
                 f"Allowed: {sorted(ALLOWED_PHASES)}"
             )
-        if phase_val == 'Phase 1: Northern India' and row.get('state_ut', '').strip().lower() == 'west bengal':
-            all_errors.append(
-                f"destination_core.csv (Row {row_num}): West Bengal must not be assigned to Phase 1: Northern India."
-            )
+        state_val = row.get('state_ut', '').strip()
+        if phase_val == 'Phase 1: Northern India':
+            if state_val.lower() == 'west bengal':
+                all_errors.append(
+                    f"destination_core.csv (Row {row_num}): West Bengal must not be assigned to Phase 1: Northern India."
+                )
+            if sn is not None:
+                phase1_serials.append(sn)
+        elif phase_val == 'Phase 2: Central, Maharashtra, Islands & Northeast':
+            if state_val and state_val not in PHASE_2_STATES:
+                all_errors.append(
+                    f"destination_core.csv (Row {row_num}): State/UT '{state_val}' is outside Phase 2 geographical scope."
+                )
+            if sn is not None:
+                phase2_serials.append(sn)
 
         pname_key = row.get('place_name', '').lower()
         if pname_key:
@@ -214,6 +255,20 @@ def validate_all_datasets(base_dir='.'):
             all_errors.append(
                 f"destination_core.csv (Row {row_num}): Unrecognized category '{cat}'. "
                 f"Allowed: {sorted(ALLOWED_CATEGORIES)}"
+            )
+
+    if core_rows and len(serial_nos_seen) == len(core_rows):
+        expected_seq = list(range(1, len(core_rows) + 1))
+        if sorted(serial_nos_seen) != expected_seq:
+            all_errors.append(
+                f"destination_core.csv: serial_no must be strictly consecutive 1..{len(core_rows)} with no gaps."
+            )
+    if phase1_serials and phase2_serials:
+        if sorted(phase1_serials) != list(range(1, 71)):
+            all_errors.append("destination_core.csv: Phase 1 serial_no range must be exactly 1..70.")
+        if sorted(phase2_serials) != list(range(71, 71 + len(phase2_serials))):
+            all_errors.append(
+                f"destination_core.csv: Phase 2 serial_no range must be consecutive starting at 71 (expected 71..{70 + len(phase2_serials)})."
             )
 
     # 3. Validate destination_details
@@ -527,8 +582,9 @@ def reconcile_out_of_scope_destinations(cursor, active_ids):
         f"""
         UPDATE destination_core
         SET is_active = 0,
-            exclusion_reason = COALESCE(exclusion_reason, 'Archived outside active Phase 1 Northern India catalogue')
-        WHERE destination_id IN ({out_ph}) AND is_active = 1
+            serial_no = NULL,
+            exclusion_reason = COALESCE(exclusion_reason, 'Archived outside active temple heritage catalogue')
+        WHERE destination_id IN ({out_ph}) AND (is_active = 1 OR serial_no IS NOT NULL)
         """,
         tuple(out_ids),
     )
@@ -606,14 +662,18 @@ def import_all_data(base_dir='.', dry_run=False):
         print("\n[*] Processing destination_core...")
         for row in datasets['core']:
             d_id = int(row['destination_id'])
+            sn = int(row['serial_no'])
             cursor.execute("SELECT * FROM destination_core WHERE destination_id = %s", (d_id,))
             existing = cursor.fetchone()
 
             if existing:
-                diffs = [
+                diffs = []
+                if existing.get('serial_no') is None or int(existing['serial_no']) != sn:
+                    diffs.append('serial_no')
+                diffs.extend(
                     f for f in ['place_name', 'locality_city', 'district', 'state_ut', 'category', 'phase', 'region_group', 'temple_tradition']
                     if (existing.get(f) or '') != (row.get(f) or '')
-                ]
+                )
                 if not diffs:
                     stats['core']['skipped'] += 1
                 else:
@@ -623,9 +683,9 @@ def import_all_data(base_dir='.', dry_run=False):
                     stats['core']['rejected'] += 1
             else:
                 cursor.execute("""
-                    INSERT INTO destination_core (destination_id, place_name, locality_city, district, state_ut, category, is_active, phase, region_group, temple_tradition)
-                    VALUES (%s, %s, %s, %s, %s, %s, 1, %s, %s, %s)
-                """, (d_id, row['place_name'], row['locality_city'], row['district'], row['state_ut'], row['category'], row['phase'], row['region_group'], row['temple_tradition']))
+                    INSERT INTO destination_core (destination_id, serial_no, place_name, locality_city, district, state_ut, category, is_active, phase, region_group, temple_tradition)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, 1, %s, %s, %s)
+                """, (d_id, sn, row['place_name'], row['locality_city'], row['district'], row['state_ut'], row['category'], row['phase'], row['region_group'], row['temple_tradition']))
                 stats['core']['inserted'] += 1
 
         # Step 4: Import destination_details

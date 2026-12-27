@@ -6,7 +6,12 @@
 - **Clearly non-temple records excluded (archived):** 48
 - **Preserved historical budget rows archived to `data/excluded_budget_estimates.csv`:** 108
 
-> **Note on Future-Phase Temples (`data/future_phases/`):** The 21 qualifying temples outside Northern India (IDs `5, 6, 7, 8, 11, 17, 18, 19, 34, 35, 50, 51, 57, 59, 60, 65, 68, 69, 71, 73, 76`) are **not** exclusions. Under the Phase 1 Northern India launch scope, their core records, researched details, 33 budget estimates, image metadata, and responsive variants are archived in `data/future_phases/` (`future_phase_core.csv`, `future_phase_details.csv`, `future_phase_budgets.csv`, `future_phase_image_metadata.json`, `future_phase_variants.json`) for future regional releases.
+> **Note on Future-Phase Temples (`data/future_phases/`):** The 21 qualifying temples outside Phases 1 & 2 (IDs `5, 6, 7, 8, 11, 17, 18, 19, 34, 35, 50, 51, 57, 59, 60, 65, 68, 69, 71, 73, 76`) remain preserved in `data/future_phases/` for future regional releases (not promoted automatically during the 70-name Phase 2 roster expansion).
+>
+> **Note on Phase 2 Regional Audits (Lakshadweep, Nicobar, Mizoram, Nagaland):**
+> - **Lakshadweep:** No standing ancient/historic Hindu, Jain, or Buddhist structural temples exist (historical monuments are medieval mosques such as Ujra Mosque & Andrott Jumah Mosque, alongside excavated Buddhist artifacts; zero mosques misclassified as temples).
+> - **Nicobar Islands:** Car Nicobar has no major historic temple heritage due to protected indigenous tribal demographics; Great Nicobar (Campbell Bay) hosts the modern Kerala-style **Sri Ayyappa Temple** (noted for future island coverage, separate from the four Port Blair roster entries).
+> - **Mizoram & Nagaland:** Mizoram is predominantly Christian with Chakma Theravada Buddhist communities (e.g., Kamalanagar) and early border sculptures (Kolalian/Mamit). Nagaland's ASI-protected Kachari Ruins in Dimapur are medieval fort/pillared ruins (not a standalone temple); the 1947 Dimapur Jain Temple is noted for future Northeast coverage.
 
 ## Borderline Cases (Review List)
 

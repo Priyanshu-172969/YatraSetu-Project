@@ -50,7 +50,7 @@
                 </div>
                 <div class="card-header-bar">
                     <span class="badge {{ dest.category | category_badge }}">{{ dest.category }}</span>
-                    <span class="card-state-label">{{ dest.state_ut }}</span>
+                    <span class="card-state-label tabular-nums">{% if dest.serial_no %}No. {{ "%03d"|format(dest.serial_no) }} &middot; {% endif %}{{ dest.state_ut }}</span>
                 </div>
                 <h2 class="mb-1"><a href="{{ url_for('destination_detail', destination_id=dest.destination_id) }}" class="card-title">{{ dest.place_name }}</a></h2>
                 <div class="card-location">{{ dest | format_location }}</div>

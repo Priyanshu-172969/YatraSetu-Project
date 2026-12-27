@@ -8,20 +8,25 @@
 -- Table 1: destination_core (Public Temple Heritage Catalog)
 CREATE TABLE IF NOT EXISTS destination_core (
     destination_id INT AUTO_INCREMENT,
+    serial_no INT NULL,
     place_name VARCHAR(150) NOT NULL,
     locality_city VARCHAR(150) NOT NULL,
     district VARCHAR(100) NOT NULL,
     state_ut VARCHAR(100) NOT NULL,
     category VARCHAR(100) NOT NULL,
     is_active TINYINT(1) NOT NULL DEFAULT 1,
-    phase VARCHAR(50) NOT NULL DEFAULT 'Phase 1: Northern India',
-    region_group VARCHAR(60) NOT NULL DEFAULT 'Northern India',
+    phase VARCHAR(80) NOT NULL DEFAULT 'Phase 1: Northern India',
+    region_group VARCHAR(80) NOT NULL DEFAULT 'Northern India',
     temple_tradition VARCHAR(80) NULL,
     exclusion_reason VARCHAR(500) NULL,
     PRIMARY KEY (destination_id),
+    CONSTRAINT uq_destination_core_serial_no
+        UNIQUE (serial_no),
     INDEX idx_dest_active_phase (is_active, phase),
     INDEX idx_dest_active_region (is_active, region_group),
-    INDEX idx_dest_tradition (temple_tradition)
+    INDEX idx_dest_tradition (temple_tradition),
+    CONSTRAINT chk_active_serial_no
+        CHECK (is_active = 0 OR (serial_no IS NOT NULL AND serial_no >= 1))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 

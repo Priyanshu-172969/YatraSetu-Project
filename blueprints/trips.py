@@ -118,7 +118,7 @@ def trip_detail(trip_id):
             ORDER BY s.visit_order ASC
         """, (trip_id, user['user_id']))
 
-        all_destinations = fetch_all("SELECT destination_id, place_name, state_ut FROM destination_core WHERE is_active = 1 ORDER BY place_name ASC")
+        all_destinations = fetch_all("SELECT serial_no, destination_id, place_name, state_ut FROM destination_core WHERE is_active = 1 ORDER BY serial_no ASC, destination_id ASC")
         return render_template('trips/detail.html', trip=trip, stops=stops, all_destinations=all_destinations)
     except DatabaseConnectionError:
         current_app.logger.error("Trip detail DB unavailable")

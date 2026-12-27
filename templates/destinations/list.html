@@ -23,7 +23,7 @@
                    id="searchInput"
                    name="q"
                    class="form-control"
-                   placeholder="e.g. Kedarnath, Dilwara, Brihadisvara..."
+                   placeholder="e.g. Kedarnath, Bhojeshwar, Kamakhya..."
                    value="{{ search_query }}"
                    list="destinationSuggestions"
                    autocomplete="off">
@@ -146,7 +146,7 @@
 
                 <div class="card-header-bar">
                     <span class="badge {{ dest.category | category_badge }}">{{ dest.category }}</span>
-                    <span class="card-state-label">{{ dest.state_ut }}</span>
+                    <span class="card-state-label tabular-nums">{% if dest.serial_no %}No. {{ "%03d"|format(dest.serial_no) }} &middot; {% endif %}{{ dest.state_ut }}</span>
                 </div>
 
                 <h2 class="mb-1">

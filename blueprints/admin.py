@@ -128,7 +128,7 @@ def manage_destinations():
         offset = (page - 1) * per_page
 
         destinations = fetch_all(f"""
-            SELECT c.destination_id, c.place_name, c.locality_city, c.district, c.state_ut, c.category,
+            SELECT c.serial_no, c.destination_id, c.place_name, c.locality_city, c.district, c.state_ut, c.category,
                    COUNT(DISTINCT s.trip_id) AS active_trip_count,
                    COUNT(DISTINCT s.stop_id) AS active_trip_stops,
                    MAX(CASE WHEN d.destination_id IS NOT NULL THEN 1 ELSE 0 END) AS has_details,
@@ -138,8 +138,8 @@ def manage_destinations():
             LEFT JOIN budget_estimates b ON c.destination_id = b.destination_id
             LEFT JOIN trip_plan_destinations s ON c.destination_id = s.destination_id
             {where_sql}
-            GROUP BY c.destination_id, c.place_name, c.locality_city, c.district, c.state_ut, c.category
-            ORDER BY c.destination_id ASC
+            GROUP BY c.serial_no, c.destination_id, c.place_name, c.locality_city, c.district, c.state_ut, c.category
+            ORDER BY c.serial_no ASC, c.destination_id ASC
             LIMIT %s OFFSET %s
         """, params + [per_page, offset])
 
@@ -231,10 +231,13 @@ def destination_create():
                         return render_template('destinations/form.html', destination=request.form, is_edit=False)
 
             with get_db_cursor(commit=True) as cursor:
+                cursor.execute("SELECT COALESCE(MAX(serial_no), 0) + 1 AS next_sn FROM destination_core WHERE is_active = 1 FOR UPDATE")
+                next_sn_row = cursor.fetchone()
+                next_sn = int(next_sn_row['next_sn']) if isinstance(next_sn_row, dict) and next_sn_row.get('next_sn') else 1
                 cursor.execute("""
-                    INSERT INTO destination_core (place_name, locality_city, district, state_ut, category)
-                    VALUES (%s, %s, %s, %s, %s)
-                """, (data['place_name'], data['locality_city'], data['district'], data['state_ut'], data['category']))
+                    INSERT INTO destination_core (serial_no, place_name, locality_city, district, state_ut, category)
+                    VALUES (%s, %s, %s, %s, %s, %s)
+                """, (next_sn, data['place_name'], data['locality_city'], data['district'], data['state_ut'], data['category']))
                 dest_id = cursor.lastrowid
                 cursor.execute("""
                     INSERT INTO destination_details (

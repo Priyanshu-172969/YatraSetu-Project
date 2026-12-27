@@ -64,10 +64,10 @@ def home():
             raise DatabaseConnectionError(msg)
 
         rows = fetch_all("""
-            SELECT destination_id, place_name, state_ut
+            SELECT serial_no, destination_id, place_name, state_ut
             FROM destination_core
             WHERE is_active = 1
-            ORDER BY destination_id ASC
+            ORDER BY serial_no ASC, destination_id ASC
         """)
         get_img = current_app.jinja_env.globals.get('get_destination_image')
         by_id = {int(r['destination_id']): r for r in rows if isinstance(r, dict) and 'destination_id' in r}
@@ -174,22 +174,22 @@ def discover():
         }
 
         highlights = fetch_all("""
-            SELECT c.destination_id, c.place_name, c.locality_city, c.state_ut, c.category,
+            SELECT c.serial_no, c.destination_id, c.place_name, c.locality_city, c.state_ut, c.category,
                    d.description
             FROM destination_core c
             LEFT JOIN destination_details d ON c.destination_id = d.destination_id
             WHERE c.is_active = 1
-            ORDER BY c.destination_id ASC
+            ORDER BY c.serial_no ASC, c.destination_id ASC
             LIMIT 6
         """)
 
         discoveries = fetch_all("""
-            SELECT c.destination_id, c.place_name, c.locality_city, c.state_ut, c.category,
+            SELECT c.serial_no, c.destination_id, c.place_name, c.locality_city, c.state_ut, c.category,
                    d.best_time_to_visit, d.description
             FROM destination_core c
             LEFT JOIN destination_details d ON c.destination_id = d.destination_id
             WHERE c.is_active = 1
-            ORDER BY c.destination_id DESC
+            ORDER BY c.serial_no DESC, c.destination_id DESC
             LIMIT 3
         """)
 
@@ -204,10 +204,10 @@ def discover():
 
         # Build collection previews with real DB destinations where available
         preview_rows = fetch_all("""
-            SELECT destination_id, place_name, state_ut, category
+            SELECT serial_no, destination_id, place_name, state_ut, category
             FROM destination_core
             WHERE is_active = 1
-            ORDER BY destination_id ASC
+            ORDER BY serial_no ASC, destination_id ASC
         """)
         by_id = {int(r['destination_id']): r for r in preview_rows if isinstance(r, dict) and 'destination_id' in r}
         collections = []
@@ -223,10 +223,10 @@ def discover():
 
         # Also supply orbit showcase picks (diverse heritage + cultural + underrated photography)
         orbit_candidates = fetch_all("""
-            SELECT c.destination_id, c.place_name, c.locality_city, c.state_ut, c.category
+            SELECT c.serial_no, c.destination_id, c.place_name, c.locality_city, c.state_ut, c.category
             FROM destination_core c
             WHERE c.is_active = 1
-            ORDER BY c.destination_id ASC
+            ORDER BY c.serial_no ASC, c.destination_id ASC
         """)
         orbit_picks = []
         get_img = current_app.jinja_env.globals.get('get_destination_image')
@@ -332,12 +332,12 @@ def destination_list():
         offset = (page - 1) * per_page
 
         dest_query = f"""
-            SELECT c.destination_id, c.place_name, c.locality_city, c.district, c.state_ut, c.category,
+            SELECT c.serial_no, c.destination_id, c.place_name, c.locality_city, c.district, c.state_ut, c.category,
                    d.description
             FROM destination_core c
             LEFT JOIN destination_details d ON c.destination_id = d.destination_id
             {where_sql}
-            ORDER BY c.place_name ASC
+            ORDER BY c.serial_no ASC, c.destination_id ASC
             LIMIT %s OFFSET %s
         """
         destinations = fetch_all(dest_query, params + [per_page, offset])
@@ -374,7 +374,7 @@ def destination_list():
 def destination_detail(destination_id):
     try:
         destination = fetch_one("""
-            SELECT c.destination_id, c.place_name, c.locality_city, c.district, c.state_ut, c.category,
+            SELECT c.serial_no, c.destination_id, c.place_name, c.locality_city, c.district, c.state_ut, c.category,
                    c.phase, c.region_group, c.temple_tradition,
                    d.description, d.best_time_to_visit, d.how_to_reach, d.major_attractions,
                    d.entry_fee_text, d.opening_hours_text, d.primary_official_source_url,
@@ -403,10 +403,10 @@ def destination_detail(destination_id):
 
         # Related destinations in same category (excluding self, limit 3)
         related = fetch_all("""
-            SELECT destination_id, place_name, locality_city, state_ut, category
+            SELECT serial_no, destination_id, place_name, locality_city, state_ut, category
             FROM destination_core
             WHERE is_active = 1 AND category = %s AND destination_id <> %s
-            ORDER BY destination_id ASC
+            ORDER BY serial_no ASC, destination_id ASC
             LIMIT 3
         """, (destination['category'], destination_id))
 
@@ -426,8 +426,8 @@ def destination_detail(destination_id):
 def budget_compare():
     try:
         destinations = fetch_all(
-            "SELECT destination_id, place_name, locality_city, state_ut, category "
-            "FROM destination_core WHERE is_active = 1 ORDER BY place_name ASC"
+            "SELECT serial_no, destination_id, place_name, locality_city, state_ut, category "
+            "FROM destination_core WHERE is_active = 1 ORDER BY serial_no ASC, destination_id ASC"
         )
 
         selected_dest = None
@@ -467,7 +467,7 @@ def budget_compare():
 @catalog_login_required
 def collections_index():
     try:
-        rows = fetch_all("SELECT destination_id, place_name, locality_city, state_ut, category FROM destination_core WHERE is_active = 1 ORDER BY destination_id ASC")
+        rows = fetch_all("SELECT serial_no, destination_id, place_name, locality_city, state_ut, category FROM destination_core WHERE is_active = 1 ORDER BY serial_no ASC, destination_id ASC")
         by_id = {int(r['destination_id']): r for r in rows if isinstance(r, dict) and 'destination_id' in r}
         enriched = []
         for col in CURATED_COLLECTIONS:
@@ -496,12 +496,12 @@ def collection_detail(slug):
         if ids:
             placeholders = ', '.join(['%s'] * len(ids))
             destinations = fetch_all(f"""
-                SELECT c.destination_id, c.place_name, c.locality_city, c.district, c.state_ut, c.category,
+                SELECT c.serial_no, c.destination_id, c.place_name, c.locality_city, c.district, c.state_ut, c.category,
                        d.description, d.best_time_to_visit
                 FROM destination_core c
                 LEFT JOIN destination_details d ON c.destination_id = d.destination_id
                 WHERE c.is_active = 1 AND c.destination_id IN ({placeholders})
-                ORDER BY c.destination_id ASC
+                ORDER BY c.serial_no ASC, c.destination_id ASC
             """, tuple(ids))
         user = get_current_user()
         saved_ids = _get_saved_destination_ids(user)
@@ -568,7 +568,7 @@ def sitemap_xml():
         for col in CURATED_COLLECTIONS:
             urls.append(f"{base}/collections/{col['slug']}")
         try:
-            rows = fetch_all("SELECT destination_id FROM destination_core WHERE is_active = 1 ORDER BY destination_id ASC")
+            rows = fetch_all("SELECT destination_id FROM destination_core WHERE is_active = 1 ORDER BY serial_no ASC, destination_id ASC")
             for r in rows:
                 if isinstance(r, dict) and 'destination_id' in r:
                     urls.append(f"{base}/destinations/{r['destination_id']}")

@@ -62,7 +62,7 @@ def dashboard():
 
         saved_preview = fetch_all("""
             SELECT sd.saved_id, sd.created_at AS saved_at,
-                   c.destination_id, c.place_name, c.locality_city, c.state_ut, c.category
+                   c.serial_no, c.destination_id, c.place_name, c.locality_city, c.state_ut, c.category
             FROM saved_destinations sd
             INNER JOIN destination_core c ON sd.destination_id = c.destination_id
             WHERE sd.user_id = %s
@@ -178,7 +178,7 @@ def saved_places():
 
         saved = fetch_all("""
             SELECT sd.saved_id, sd.created_at AS saved_at,
-                   c.destination_id, c.place_name, c.locality_city, c.district, c.state_ut, c.category,
+                   c.serial_no, c.destination_id, c.place_name, c.locality_city, c.district, c.state_ut, c.category,
                    d.description
             FROM saved_destinations sd
             INNER JOIN destination_core c ON sd.destination_id = c.destination_id

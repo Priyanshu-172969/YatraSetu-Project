@@ -1,4 +1,4 @@
-# YatraSetu: Bharat Temple Heritage Platform (Phase 1 — Northern India)
+# YatraSetu: Bharat Temple Heritage Platform (Phases 1 & 2 — 140 Active Temples)
 
 > **Tagline:** Explore India. Plan Better. Travel Further.  
 > **Stack:** Python 3.13 (Flask 3.1 Blueprints), MySQL Community Server 8.0+, Authlib (OAuth 2.0/OIDC), Jinja2, Vanilla CSS3, Vanilla JavaScript  
@@ -8,11 +8,15 @@
 
 ## 1. What YatraSetu Delivers
 
-YatraSetu transforms the original prototype into a dedicated **Temple Heritage Platform of Bharat**, beginning with a strict **Phase 1: Northern India** active catalogue while preserving future-phase research and excluded non-temple archives separately.
+YatraSetu is a research-backed **Temple Heritage Platform of Bharat** covering **140 active temples** across **Phases 1 & 2** with an independent sequential **`serial_no` (1–140)** catalogue number alongside permanent **`destination_id`** primary keys.
 
-- **Active Phase 1 Temple Catalog:** **70 verified Northern Indian temples** (`IDs 15, 16, 20, 72, 81–146`) across **8 States/UTs** (Uttar Pradesh, Delhi, Punjab, Haryana, Rajasthan, Himachal Pradesh, Uttarakhand, Jammu & Kashmir; West Bengal excluded from Phase 1), **69 / 70 verified Wikimedia Commons photos** with `400px`/`800px` WebP variants documented in [docs/IMAGE_CREDITS.md](docs/IMAGE_CREDITS.md) (ID `101` Bhadrakali Temple, Kurukshetra renders an honest fallback card pending an authorized exterior photo), and **9 preserved indicative budget routes** for the 3 budgeted Phase 1 shrines (`15` Kedarnath, `16` Vaishno Devi, `20` Kashi Vishwanath — zero fabricated fares for the other 67 temples).
+- **Active 140-Temple Catalog (`serial_no` 1–140):**
+  - **Phase 1: Northern India (`serial_no` 1–70, `destination_id` `15, 16, 20, 72, 81–146`):** **70 verified temples** across 8 States/UTs (UP, Delhi, Punjab, Haryana, Rajasthan, Himachal Pradesh, Uttarakhand, Jammu & Kashmir; West Bengal excluded from Phase 1).
+  - **Phase 2: Central, Maharashtra, Islands & Northeast (`serial_no` 71–140, `destination_id` `147–216`):** **70 temples** across Madhya Pradesh (12), Chhattisgarh (10), Maharashtra (18), Andaman & Nicobar Islands (4), Assam (11), Arunachal Pradesh (2), Meghalaya (2), Manipur (5), Sikkim (2), and Tripura (4). Lakshadweep, Nicobar, Mizoram, and Nagaland were independently audited — zero mosques/churches/monasteries were misclassified (see [docs/TEMPLE_EXCLUSIONS.md](docs/TEMPLE_EXCLUSIONS.md)).
+  - **Independent `serial_no` System:** Public sequential numbering (`1–140`, `UNIQUE`, `CHECK` enforced on active rows, `NULL` allowed only for inactive archived rows) orders catalogue views (`ORDER BY serial_no ASC`), while `destination_id` remains unchanged for URLs, saved places, trips, and budget foreign keys.
+  - **Images & Budgets:** **126 / 140** verified Wikimedia Commons photographs with `400px`/`800px` WebP responsive variants documented in [docs/IMAGE_CREDITS.md](docs/IMAGE_CREDITS.md) (**14** pending verified free-licensed high-res photos render clean fallback cards; zero unrelated substitutes). **9** preserved indicative budget routes remain for IDs `15, 16, 20` — zero fabricated fares for unbudgeted temples.
 - **Separate Non-Destructive Archives:**
-  - `data/future_phases/`: **21 future-phase temples** (Phase 2 Central/Northeast/Islands, Phase 3 Southern India, Phase 4 West Bengal & Miscellaneous), **21 researched details**, **33 budget rows**, and **21 image metadata/variant entries** retained for later regional expansions.
+  - `data/future_phases/`: **21 future-phase temples**, **21 researched details**, **33 budget rows**, and **21 image metadata/variant entries** retained for later regional expansions.
   - `data/excluded_destinations.csv`, `data/excluded_budget_estimates.csv`, and [docs/TEMPLE_EXCLUSIONS.md](docs/TEMPLE_EXCLUSIONS.md): **55 excluded/borderline non-temple records** and **108 archived budget rows**.
 - **Dark-Toned Bottle Green, Bone & Vermillion Heritage Identity:**
   - Full-bleed dark Bottle Green (`#0a1b13` / `#0e241a` / `#122e21`) editorial atmosphere, crisp Bone typography/hairlines (`#f5f0e3` / `#eae2ce`), and restrained Vermillion focal accents (`#be3518` / `#f37252`) — WCAG AA verified.

@@ -39,15 +39,16 @@ class TestImagesAndFilters(unittest.TestCase):
             reader = csv.DictReader(f)
             csv_records = list(reader)
 
-        self.assertEqual(len(csv_records), 70, "destination_core.csv must contain exactly 70 Phase 1 temple records")
+        self.assertEqual(len(csv_records), 140, "destination_core.csv must contain exactly 140 active temple records (70 P1 + 70 P2)")
 
+        pending_ids = {101, 157, 161, 164, 185, 188, 189, 190, 203, 205, 207, 208, 209, 210}
         for row in csv_records:
             dest_id = int(row['destination_id'])
             expected_name = row['place_name'].strip()
 
             meta = get_destination_image(dest_id)
-            if dest_id == 101:
-                # Bhadrakali Temple, Kurukshetra awaits an authorized photo (no unrelated images allowed)
+            if dest_id in pending_ids:
+                # Awaits an independently verified high-res free-licensed photo (no unrelated substitutes)
                 continue
             self.assertIsNotNone(
                 meta,

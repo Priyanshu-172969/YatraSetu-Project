@@ -20,7 +20,7 @@
                 <option value="">-- Choose a Destination --</option>
                 {% for d in destinations %}
                     <option value="{{ d.destination_id }}" {% if selected_dest and selected_dest.destination_id == d.destination_id %}selected{% endif %}>
-                        {{ d.place_name }} ({{ d.locality_city }}, {{ d.state_ut }})
+                        {% if d.serial_no %}{{ "%03d"|format(d.serial_no) }}. {% endif %}{{ d.place_name }} ({{ d.locality_city }}, {{ d.state_ut }})
                     </option>
                 {% endfor %}
             </select>

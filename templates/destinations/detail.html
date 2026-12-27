@@ -36,6 +36,9 @@
 <div class="page-header">
     <div>
         <div class="cluster mb-2">
+            {% if destination.serial_no %}
+                <span class="badge badge-default tabular-nums">No. {{ "%03d"|format(destination.serial_no) }}</span>
+            {% endif %}
             <span class="badge {{ destination.category | category_badge }}">{{ destination.category }}</span>
             {% if destination.temple_tradition %}
                 <span class="badge badge-default">{{ destination.temple_tradition }}</span>

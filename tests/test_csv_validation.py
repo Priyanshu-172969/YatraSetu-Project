@@ -44,7 +44,7 @@ class TestCSVValidation(unittest.TestCase):
                 self.assertEqual(headers, expected_cols, f"Mismatch in headers for {os.path.basename(filepath)}")
 
     def test_row_counts(self):
-        """Verifies Phase 1 Northern India dataset counts: 70 temples, 70 details, 9 preserved budgets."""
+        """Verifies Phase 1 + Phase 2 dataset counts: 140 temples, 140 details, 9 preserved budgets."""
         with open(self.core_file, 'r', encoding='utf-8-sig') as f:
             core_count = sum(1 for _ in csv.DictReader(f))
         with open(self.details_file, 'r', encoding='utf-8-sig') as f:
@@ -52,8 +52,8 @@ class TestCSVValidation(unittest.TestCase):
         with open(self.budget_file, 'r', encoding='utf-8-sig') as f:
             budget_count = sum(1 for _ in csv.DictReader(f))
 
-        self.assertEqual(core_count, 70, "destination_core.csv must have 70 Phase 1 temple records")
-        self.assertEqual(details_count, 70, "destination_details.csv must have 70 detail records")
+        self.assertEqual(core_count, 140, "destination_core.csv must have 140 active temple records (70 P1 + 70 P2)")
+        self.assertEqual(details_count, 140, "destination_details.csv must have 140 detail records")
         self.assertEqual(budget_count, 9, "budget_estimates.csv must preserve the 9 Phase 1 budget records")
 
     def test_cross_file_destination_ids(self):
@@ -125,8 +125,8 @@ class TestCSVValidation(unittest.TestCase):
         valid, datasets, errors, warnings = validate_all_datasets(self.base_dir)
         self.assertTrue(valid, f"validate_all_datasets returned False with errors: {errors}")
         self.assertEqual(len(errors), 0)
-        self.assertEqual(len(datasets['core']), 70)
-        self.assertEqual(len(datasets['details']), 70)
+        self.assertEqual(len(datasets['core']), 140)
+        self.assertEqual(len(datasets['details']), 140)
         self.assertEqual(len(datasets['budget']), 9)
         self.assertTrue(any('no indicative budget estimates yet' in w for w in warnings))
 

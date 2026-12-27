@@ -1,19 +1,19 @@
 """
-services/catalog_service.py - Bharat Temple Heritage Discovery Metadata (Phase 1: Northern India)
-All groupings, curated collections, and FAQs reference strictly the 70 active Phase 1 IDs.
+services/catalog_service.py - Bharat Temple Heritage Discovery Metadata (Phases 1 & 2: 140 Active Temples)
+All groupings, curated collections, and FAQs reference strictly active Phase 1 (1..70) and Phase 2 (71..140) IDs.
 """
 
 REGION_MAP = {
     'Phase 1: Northern India': {
         'slug': 'north',
         'phase': 'Phase 1: Northern India',
-        'summary': '70 verified temples across UP, Delhi, Punjab, Haryana, Rajasthan, Himachal Pradesh, Uttarakhand & Jammu and Kashmir (West Bengal excluded).',
+        'summary': '70 verified Northern Indian temples (Serial No. 1–70) across UP, Delhi, Punjab, Haryana, Rajasthan, Himachal Pradesh, Uttarakhand & Jammu and Kashmir (West Bengal excluded).',
         'states': ['Chandigarh', 'Delhi', 'Haryana', 'Himachal Pradesh', 'Jammu and Kashmir', 'Ladakh', 'Punjab', 'Rajasthan', 'Uttar Pradesh', 'Uttarakhand'],
     },
-    'Phase 2: Central, Northeast & Islands': {
+    'Phase 2: Central, Maharashtra, Islands & Northeast': {
         'slug': 'central-northeast-islands',
-        'phase': 'Phase 2: Central, Northeast & Islands',
-        'summary': 'Planned future regional expansion covering Central India, Northeast India, Maharashtra, Andaman & Nicobar Islands, and Lakshadweep.',
+        'phase': 'Phase 2: Central, Maharashtra, Islands & Northeast',
+        'summary': '70 verified temples (Serial No. 71–140) across Madhya Pradesh, Chhattisgarh, Maharashtra, Andaman & Nicobar Islands, Assam, Arunachal Pradesh, Meghalaya, Manipur, Sikkim & Tripura (Lakshadweep, Mizoram & Nagaland audited separately).',
         'states': ['Andaman and Nicobar Islands', 'Arunachal Pradesh', 'Assam', 'Chhattisgarh', 'Dadra and Nagar Haveli and Daman and Diu', 'Lakshadweep', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Sikkim', 'Tripura'],
     },
     'Phase 3: Southern India': {
@@ -32,6 +32,14 @@ REGION_MAP = {
 
 CURATED_COLLECTIONS = [
     {
+        'slug': 'jyotirlingas-north-deccan',
+        'title': 'Sacred Jyotirlingas: Himalaya to Deccan',
+        'eyebrow': 'Phases 1 & 2 • Jyotirlinga Circuit',
+        'summary': 'Seven active Jyotirlinga sanctums spanning Kedarnath and Kashi Vishwanath to all five sacred Jyotirlingas of Maharashtra.',
+        'destination_ids': [15, 20, 169, 170, 171, 172, 173],
+        'category_hint': 'Shaiva Temple',
+    },
+    {
         'slug': 'north-sacred-shiva',
         'title': 'Himalayan & Gangetic Shiva Sanctums',
         'eyebrow': 'Phase 1 • Shaiva Heritage',
@@ -42,10 +50,42 @@ CURATED_COLLECTIONS = [
     {
         'slug': 'shakti-peethas-devi',
         'title': 'Shakti Peethas & Devi Sanctuaries',
-        'eyebrow': 'Phase 1 • Shakta Tradition',
-        'summary': 'Hilltop flames, sacred cave shrines, spring sanctuaries, and living Shakti temples from Vindhyachal to Kangra and Kashmir.',
-        'destination_ids': [16, 87, 88, 93, 95, 96, 98, 101, 102, 109, 110, 114, 121, 124, 125, 126, 127, 130, 131, 138, 142],
+        'eyebrow': 'Phases 1 & 2 • Shakta Tradition',
+        'summary': 'Hilltop flames, cave sanctums, and living Shakti Peethas stretching from Vaishno Devi and Vindhyachal to Dantewada, Kolhapur, Kamakhya, Nartiang, and Tripura Sundari.',
+        'destination_ids': [16, 87, 88, 93, 95, 96, 98, 101, 102, 109, 110, 114, 121, 124, 125, 126, 127, 130, 131, 138, 142, 167, 168, 174, 175, 176, 184, 185, 191, 195, 197, 203, 204, 213, 215, 216],
         'category_hint': 'Shakta & Devi Temple',
+    },
+    {
+        'slug': 'yogini-central-india',
+        'title': 'Central India: Yogini, Bhumija & Brick Marvels',
+        'eyebrow': 'Phase 2 • MP & Chhattisgarh',
+        'summary': 'Circular open-sky Yogini temples, Paramara Bhumija spires, Sirpur brick engineering, Bhoramdeo stone carvings, and Bastar royal Shakti heritage.',
+        'destination_ids': [147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168],
+        'category_hint': 'Temple Complex',
+    },
+    {
+        'slug': 'hemadpanthi-deccan-marvels',
+        'title': 'Hemadpanthi, Basalt & Rock-Cut Maharashtra',
+        'eyebrow': 'Phase 2 • Maharashtra Heritage',
+        'summary': 'Mortarless Yadava and Shilahara basalt temples, the open-sky Swarga Mandapa at Khidrapur, Rashtrakuta rock-cut Pataleshwar, and historic Maratha pilgrimage seats.',
+        'destination_ids': [169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186],
+        'category_hint': 'Shaiva Temple',
+    },
+    {
+        'slug': 'northeast-sacred-heritage',
+        'title': 'Sacred Temples of North Eastern India',
+        'eyebrow': 'Phase 2 • Seven Sisters & Sikkim',
+        'summary': 'Ahom Nilachal domes, Chutia foothill ruins, Jaintia syncretic shrines, Manipuri Vaishnava royal temples, Himalayan river bends, and Manikya char-chala sanctuaries.',
+        'destination_ids': [191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216],
+        'category_hint': 'Temple Complex',
+    },
+    {
+        'slug': 'island-frontier-temples',
+        'title': 'Island Shrines of Andaman & Nicobar',
+        'eyebrow': 'Phase 2 • Bay of Bengal Islands',
+        'summary': 'From the 1926 Ross Island-lineage Vetrimalai Murugan temple to modern living community shrines in Port Blair (Sri Vijaya Puram).',
+        'destination_ids': [187, 188, 189, 190],
+        'category_hint': 'Pilgrimage Shrine',
     },
     {
         'slug': 'vaishnava-braj-ayodhya',
@@ -92,19 +132,23 @@ CURATED_COLLECTIONS = [
 FAQS = [
     {
         'q': 'What qualifies as a destination in the YatraSetu Temple Heritage Platform?',
-        'a': 'YatraSetu exclusively catalogs verified temples, rock-cut shrines, and temple complexes across Hindu, Jain, Buddhist, and syncretic traditions. Non-temple heritage sites (forts, palaces, national parks, beaches, lakes, stupas, memorials, and unrelated religious monuments) are excluded and logged in docs/TEMPLE_EXCLUSIONS.md.',
+        'a': 'YatraSetu exclusively catalogs verified temples, rock-cut shrines, and temple complexes across Hindu, Jain, Buddhist, and syncretic traditions. Non-temple heritage sites (forts, palaces, national parks, beaches, lakes, stupas, mosques, churches, memorials, and unrelated monuments) are excluded and logged in docs/TEMPLE_EXCLUSIONS.md.',
     },
     {
-        'q': 'What is included in the active Phase 1 catalogue?',
-        'a': 'Phase 1 actively presents exactly 70 verified Northern Indian temples across Uttar Pradesh, Delhi, Punjab, Haryana, Rajasthan, Himachal Pradesh, Uttarakhand, and Jammu & Kashmir (West Bengal is excluded from Phase 1). Researched templates and archives for Central/Northeast/Islands (Phase 2), Southern India (Phase 3), and Miscellaneous & West Bengal (Phase 4) are preserved separately for future regional expansion.',
+        'q': 'What is included in the active 140-temple catalogue (Phases 1 & 2)?',
+        'a': 'Phase 1 (Serial No. 1–70) covers 70 Northern Indian temples across UP, Delhi, Punjab, Haryana, Rajasthan, Himachal Pradesh, Uttarakhand, and Jammu & Kashmir (West Bengal excluded). Phase 2 (Serial No. 71–140) adds 70 temples across Madhya Pradesh, Chhattisgarh, Maharashtra, Andaman & Nicobar Islands, Assam, Arunachal Pradesh, Meghalaya, Manipur, Sikkim, and Tripura. Archives for Phases 3 and 4 remain separate.',
+    },
+    {
+        'q': 'How is serial_no different from destination_id?',
+        'a': 'serial_no (1–140) is the public sequential catalogue number used for default browsing order, while destination_id is the permanent internal database primary key preserving saved destinations, trip itineraries, budgets, and stable URLs.',
     },
     {
         'q': 'Are entry fees, darshan timings, and budgets live quotations?',
-        'a': 'No. Published entry notes and timings reflect official portals or state tourism references and explicitly indicate where local confirmation is needed. Indicative budgets are preserved only for the 3 Phase 1 temples with previously researched 3-hub estimates (Kedarnath, Vaishno Devi, Kashi Vishwanath) — no fares are ever fabricated.',
+        'a': 'No. Published entry notes and timings reflect official portals or state tourism references and explicitly indicate where local confirmation is needed. Indicative budgets are preserved only for the 3 temples with previously researched 3-hub estimates (Kedarnath, Vaishno Devi, Kashi Vishwanath) — no fares are ever fabricated.',
     },
     {
         'q': 'Where do the temple histories and photographs come from?',
-        'a': 'Historical and architectural facts prioritize Archaeological Survey of India (ASI), UNESCO, official temple trusts, state tourism departments, and academic/Wikimedia references. Every local photograph credits its actual Wikimedia Commons creator, licence, and source page.',
+        'a': 'Historical and architectural facts prioritize Archaeological Survey of India (ASI), official temple trusts, state tourism departments, and district NIC portals. Every local photograph credits its verified Wikimedia Commons creator, free licence, and source URL; temples without an independently verified free-licensed photograph retain a clean fallback.',
     },
 ]
 

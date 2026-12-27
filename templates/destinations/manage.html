@@ -104,6 +104,7 @@
     <table class="data-table data-table--responsive">
         <thead>
             <tr>
+                <th>S.No</th>
                 <th>ID</th>
                 <th>Destination &amp; Location</th>
                 <th>Category</th>
@@ -117,7 +118,8 @@
                 {% for d in destinations %}
                 {% set has_img = (d.destination_id | destination_image) is not none %}
                 <tr>
-                    <td data-label="ID" class="tabular-nums"><strong>#{{ d.destination_id }}</strong></td>
+                    <td data-label="S.No" class="tabular-nums"><strong>{% if d.serial_no %}{{ d.serial_no }}{% else %}&mdash;{% endif %}</strong></td>
+                    <td data-label="ID" class="tabular-nums">#{{ d.destination_id }}</td>
                     <td data-label="Destination">
                         <div>
                             <a href="{{ url_for('destination_detail', destination_id=d.destination_id) }}" class="card-title">
@@ -174,7 +176,7 @@
                 {% endfor %}
             {% else %}
                 <tr>
-                    <td colspan="6" class="table-cell-empty text-center page-subtitle">
+                    <td colspan="7" class="table-cell-empty text-center page-subtitle">
                         No destination records match your current search or filters.
                     </td>
                 </tr>

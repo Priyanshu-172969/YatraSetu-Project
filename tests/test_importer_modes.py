@@ -29,7 +29,7 @@ class TestImporterAndInitDB(unittest.TestCase):
 
     def _sample_valid_datasets(self):
         core = [{
-            'destination_id': '1', 'place_name': 'Test Temple', 'locality_city': 'Test City',
+            'serial_no': '1', 'destination_id': '1', 'place_name': 'Test Temple', 'locality_city': 'Test City',
             'district': 'Test District', 'state_ut': 'Karnataka', 'category': 'Shaiva Temple',
             'phase': 'Phase 3: Southern India', 'region_group': 'Southern India',
             'temple_tradition': 'Hindu - Shaiva'
@@ -109,7 +109,7 @@ class TestImporterAndInitDB(unittest.TestCase):
             mock_conn.cursor.return_value = mock_cursor
 
             # Simulate existing rows: core & details identical, New Delhi budget differs ONLY in limitations
-            existing_core = dict(core[0], destination_id=1)
+            existing_core = dict(core[0], serial_no=1, destination_id=1)
             existing_details = dict(details[0], destination_id=1)
             existing_budget_delhi = dict(budgets[0], budget_id=1, destination_id=1,
                                          trip_duration_days=3, accommodation_nights=1,
@@ -135,6 +135,25 @@ class TestImporterAndInitDB(unittest.TestCase):
             self.assertTrue(any('limitations' in c for c in stats['conflicts']))
             mock_conn.rollback.assert_called()
             mock_conn.commit.assert_not_called()
+
+    def test_serial_no_duplicate_gap_and_conflict_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            core, details, budgets = self._sample_valid_datasets()
+            core2 = {**core[0], 'serial_no': '3', 'destination_id': '2', 'place_name': 'Second Temple'}
+            det2 = {**details[0], 'destination_id': '2'}
+            self._write_csv(tmp, 'destination_core.csv', EXPECTED_CORE_COLUMNS, [core[0], core2])
+            self._write_csv(tmp, 'destination_details.csv', EXPECTED_DETAILS_COLUMNS, [details[0], det2])
+            self._write_csv(tmp, 'budget_estimates.csv', EXPECTED_BUDGET_COLUMNS, budgets)
+            valid, _, errors, _ = validate_all_datasets(tmp)
+            self.assertFalse(valid)
+            self.assertTrue(any('consecutive' in e for e in errors))
+
+            # Duplicate serial_no rejected
+            core2['serial_no'] = '1'
+            self._write_csv(tmp, 'destination_core.csv', EXPECTED_CORE_COLUMNS, [core[0], core2])
+            valid, _, errors, _ = validate_all_datasets(tmp)
+            self.assertFalse(valid)
+            self.assertTrue(any('Duplicate serial_no' in e for e in errors))
 
     def test_init_db_ignores_hardcoded_db_selection(self):
         sql = """
