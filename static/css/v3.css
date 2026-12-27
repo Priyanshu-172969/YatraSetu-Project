@@ -2059,6 +2059,7 @@ main *,
 
 @media (hover: hover) and (pointer: fine) {
   .filter-chip:hover {
+    background-color: var(--ys-bottle-800);
     border-color: var(--ys-verm-400);
     color: var(--ys-bone-50);
   }
@@ -2179,6 +2180,10 @@ select.form-control {
     box-shadow: var(--shadow-md);
     transform: translateY(-2px);
   }
+}
+
+.card > .badge {
+  align-self: flex-start;
 }
 
 .card-media {
@@ -3683,15 +3688,15 @@ select.form-control {
   .nav-auth-divider {
     display: none;
   }
+}
+
+@media (max-width: 820px) {
   .account-dropdown {
     position: static;
     width: 100%;
     margin-top: 0.4rem;
     box-shadow: none;
   }
-}
-
-@media (max-width: 820px) {
   .site-nav {
     background: var(--ys-abyss);
     border-top: 1px solid var(--line-bone);

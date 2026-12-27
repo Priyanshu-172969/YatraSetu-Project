@@ -174,6 +174,7 @@
         const deleteModal = document.getElementById('deleteConfirmModal');
         const deleteForm = document.getElementById('deleteConfirmForm');
         const deleteItemNameSpan = document.getElementById('deleteItemName');
+        const deleteItemPrompt = document.getElementById('deleteItemPrompt');
         const deleteCancelBtn = document.getElementById('deleteCancelBtn');
         const deleteWarningText = document.getElementById('deleteWarningText');
         const deleteConfirmSubmitBtn = document.getElementById('deleteConfirmSubmitBtn');
@@ -187,6 +188,7 @@
             const isBlocked = trigger.dataset.blocked === 'true';
 
             if (deleteItemNameSpan) deleteItemNameSpan.textContent = itemName;
+            if (deleteItemPrompt) deleteItemPrompt.toggleAttribute('hidden', isBlocked);
             if (deleteWarningText) deleteWarningText.textContent = warningMsg;
             if (modalTitle) modalTitle.textContent = customTitle;
 
@@ -254,8 +256,8 @@
                 const eyeOpen = togglePasswordBtn.querySelector('.icon-eye-open');
                 const eyeClosed = togglePasswordBtn.querySelector('.icon-eye-closed');
                 if (eyeOpen && eyeClosed) {
-                    eyeOpen.hidden = isHidden;
-                    eyeClosed.hidden = !isHidden;
+                    eyeOpen.toggleAttribute('hidden', isHidden);
+                    eyeClosed.toggleAttribute('hidden', !isHidden);
                 }
             });
         }
@@ -315,6 +317,34 @@
 
             if (input.hasAttribute('required') && !raw) {
                 return label + ' is required.';
+            }
+
+            if (raw && input.type === 'email') {
+                const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+                if (!emailRe.test(raw)) {
+                    return 'Enter a valid email address, like name@example.com.';
+                }
+            }
+
+            if (raw && input.hasAttribute('minlength')) {
+                const minLen = parseInt(input.getAttribute('minlength'), 10);
+                if (!Number.isNaN(minLen) && raw.length < minLen) {
+                    return label + ' must be at least ' + minLen + ' characters.';
+                }
+            }
+
+            if (raw && input.hasAttribute('maxlength')) {
+                const maxLen = parseInt(input.getAttribute('maxlength'), 10);
+                if (!Number.isNaN(maxLen) && raw.length > maxLen) {
+                    return label + ' must be no more than ' + maxLen + ' characters.';
+                }
+            }
+
+            if (raw && input.name === 'confirm_password' && input.form) {
+                const pwField = input.form.querySelector('input[name="password"], input[name="new_password"]');
+                if (pwField && input.value !== pwField.value) {
+                    return 'Passwords do not match.';
+                }
             }
 
             if (raw && input.type === 'number') {

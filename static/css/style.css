@@ -1269,8 +1269,9 @@ h1, h2.section-heading, .page-title, .hero-title, .card-title {
 }
 
 .filter-chip:hover {
-  background-color: #fae1d2;
-  border-color: var(--color-accent);
+  background-color: var(--bg-muted);
+  border-color: var(--color-accent-bright);
+  color: var(--color-primary);
 }
 
 .form-grid-2 {
@@ -1583,7 +1584,7 @@ h1, h2.section-heading, .page-title, .hero-title, .card-title {
 }
 
 .data-table tr:hover td {
-  background-color: #fcfaf6;
+  background-color: rgba(234, 226, 206, 0.055);
 }
 
 .table-actions {
@@ -1647,7 +1648,9 @@ h1, h2.section-heading, .page-title, .hero-title, .card-title {
   gap: 1.25rem;
 }
 
-.mobile-only-cta {
+.mobile-only-cta,
+a.mobile-only-cta,
+.btn.mobile-only-cta {
   display: none;
 }
 
@@ -2209,7 +2212,9 @@ h1, h2.section-heading, .page-title, .hero-title, .card-title {
     max-height: none;
     overflow-y: visible;
   }
-  .mobile-only-cta {
+  .mobile-only-cta,
+  a.mobile-only-cta,
+  .btn.mobile-only-cta {
     display: inline-flex;
   }
 }

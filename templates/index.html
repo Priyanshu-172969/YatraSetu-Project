@@ -141,6 +141,7 @@
                 {% set pick_img = pick.destination_id | destination_image %}
                 <a href="{{ url_for('destination_detail', destination_id=pick.destination_id) }}"
                    class="orbit-plate{% if loop.first %} is-active{% endif %}"
+                   draggable="false"
                    data-orbit-item
                    data-index="{{ loop.index0 }}"
                    data-title="{{ pick.place_name }}"
@@ -243,7 +244,7 @@
                 </span>
             </a>
 
-            <a href="{{ url_for('destination_list', category='Religious/Pilgrimage') }}" class="interest-link">
+            <a href="{{ url_for('public.collection_detail', slug='sacred-temple-trails') }}" class="interest-link">
                 <span class="interest-link__icon" aria-hidden="true">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 5h4l-2 4v10H7V11L5 7h4l3-5z"></path><path d="M10 21v-5h4v5"></path></svg>
                 </span>
@@ -253,7 +254,7 @@
                 </span>
             </a>
 
-            <a href="{{ url_for('destination_list', category='Wildlife') }}" class="interest-link">
+            <a href="{{ url_for('public.collection_detail', slug='great-indian-wildlife') }}" class="interest-link">
                 <span class="interest-link__icon" aria-hidden="true">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4 4 6 8 6 12a6 6 0 1 1-12 0c0-4 2-8 6-12z"></path></svg>
                 </span>
@@ -263,7 +264,7 @@
                 </span>
             </a>
 
-            <a href="{{ url_for('destination_list', category='Beach/Coastal') }}" class="interest-link">
+            <a href="{{ url_for('public.collection_detail', slug='coastal-cliffs-islands') }}" class="interest-link">
                 <span class="interest-link__icon" aria-hidden="true">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16c2 0 3-2 5-2s3 2 5 2 3-2 5-2 3 2 5 2"></path><path d="M2 20c2 0 3-2 5-2s3 2 5 2 3-2 5-2 3 2 5 2"></path><circle cx="12" cy="7" r="3"></circle></svg>
                 </span>
@@ -273,7 +274,7 @@
                 </span>
             </a>
 
-            <a href="{{ url_for('destination_list', category='Nature/Lake') }}" class="interest-link">
+            <a href="{{ url_for('public.collection_detail', slug='highland-lakes-falls') }}" class="interest-link">
                 <span class="interest-link__icon" aria-hidden="true">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-8 4 5 3-4 5 7H3z"></path></svg>
                 </span>

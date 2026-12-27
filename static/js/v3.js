@@ -180,8 +180,8 @@
                 const eyeOpen = btn.querySelector('.icon-eye-open');
                 const eyeClosed = btn.querySelector('.icon-eye-closed');
                 if (eyeOpen && eyeClosed) {
-                    eyeOpen.hidden = show;
-                    eyeClosed.hidden = !show;
+                    eyeOpen.toggleAttribute('hidden', show);
+                    eyeClosed.toggleAttribute('hidden', !show);
                 }
             });
         });
@@ -247,29 +247,7 @@
             syncDeleteGuard();
         }
 
-        // 7. Scroll Position Restoration on Explorer Back Navigation (MFM #14)
-        const scrollKey = 'ys_scroll_' + window.location.pathname + window.location.search;
-        if (document.body.getAttribute('data-preserve-scroll') === 'true') {
-            try {
-                const savedY = window.sessionStorage.getItem(scrollKey);
-                if (savedY) {
-                    window.requestAnimationFrame(function () {
-                        window.scrollTo(0, parseInt(savedY, 10) || 0);
-                    });
-                }
-            } catch (e) {
-                // Storage blocked — degrade silently
-            }
-            window.addEventListener('pagehide', function () {
-                try {
-                    window.sessionStorage.setItem(scrollKey, String(window.scrollY || 0));
-                } catch (e) {
-                    // ignore
-                }
-            });
-        }
-
-        // 8. CSP-Safe Progress & Budget Bar Width Hydration
+        // 7. CSP-Safe Progress & Budget Bar Width Hydration
         document.querySelectorAll('[data-bar-width]').forEach(function (el) {
             const raw = parseFloat(el.getAttribute('data-bar-width'));
             if (!Number.isNaN(raw)) {
@@ -420,6 +398,8 @@
                     const currentNearest = Math.round((-angle) / stepAngle);
                     const nextIdx = currentNearest + delta;
                     targetAngle = -nextIdx * stepAngle;
+                    isPaused = true;
+                    syncToggleButton();
                     if (prefersReducedMotion) {
                         angle = targetAngle;
                         targetAngle = null;
@@ -463,6 +443,25 @@
                 orbitStage.addEventListener('focusin', function () { isFocused = true; });
                 orbitStage.addEventListener('focusout', function () { isFocused = false; });
 
+                function endDrag(snapNearest) {
+                    if (!isDragging) return;
+                    isDragging = false;
+                    orbitStage.classList.remove('is-dragging');
+                    if (snapNearest) {
+                        const nearest = Math.round((-angle) / stepAngle);
+                        targetAngle = -nearest * stepAngle;
+                        if (prefersReducedMotion) {
+                            angle = targetAngle;
+                            targetAngle = null;
+                            layoutOrbit();
+                        }
+                    }
+                }
+
+                orbitStage.addEventListener('dragstart', function (e) {
+                    e.preventDefault();
+                });
+
                 orbitStage.addEventListener('pointerdown', function (e) {
                     if (e.button !== undefined && e.button !== 0) return;
                     isDragging = true;
@@ -482,16 +481,15 @@
                 });
 
                 window.addEventListener('pointerup', function () {
-                    if (!isDragging) return;
-                    isDragging = false;
-                    orbitStage.classList.remove('is-dragging');
-                    const nearest = Math.round((-angle) / stepAngle);
-                    targetAngle = -nearest * stepAngle;
-                    if (prefersReducedMotion) {
-                        angle = targetAngle;
-                        targetAngle = null;
-                        layoutOrbit();
-                    }
+                    endDrag(true);
+                });
+
+                window.addEventListener('pointercancel', function () {
+                    endDrag(true);
+                });
+
+                orbitStage.addEventListener('lostpointercapture', function () {
+                    endDrag(true);
                 });
 
                 // Prevent accidental link navigation right after dragging the orbit
