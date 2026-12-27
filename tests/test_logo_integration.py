@@ -85,11 +85,11 @@ class TestLogoIntegration(unittest.TestCase):
 
         self.assertIn('hero-card', html)
         self.assertIn('hero-title', html)
-        self.assertTrue("Explore India's Rich Heritage" in html or "Explore India&#39;s Rich Heritage" in html)
+        self.assertTrue("Sacred" in html and "Temple Heritage" in html)
         self.assertIn('hero-lead', html)
-        self.assertIn('Explore Destinations', html)
+        self.assertIn('Explore Temples', html)
         self.assertIn('Compare City Budgets', html)
-        self.assertIn('Plan Itineraries', html)
+        self.assertIn('Plan Pilgrimage', html)
         self.assertIn('Curated Themes', html)
 
     def test_static_logo_endpoints_return_200(self):

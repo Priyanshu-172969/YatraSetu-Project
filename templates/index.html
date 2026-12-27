@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% from "partials/_media.html" import responsive_img, photo_credit %}
 
-{% block title %}YatraSetu — Explore India. Plan Better. Travel Further.{% endblock %}
-{% block meta_description %}Discover {{ stats.total_destinations }} curated Indian destinations across {{ stats.total_states }} States and UTs, compare 8-component indicative budgets from New Delhi, Kolkata, and Bengaluru, and plan private multi-stop trips.{% endblock %}
+{% block title %}YatraSetu — Temple Heritage of Bharat{% endblock %}
+{% block meta_description %}Explore {{ stats.total_destinations }} verified temples across {{ stats.total_states }} States and UTs of Bharat, with architecture, history, official sources, and private trip planning.{% endblock %}
 {% block body_attrs %} class="page-home"{% endblock %}
 
 {% block structured_data %}
@@ -23,46 +23,46 @@
 {% endblock %}
 
 {% block content %}
-{% set hero_photo = 1 | destination_image %}
+{% set hero_photo = 15 | destination_image %}
 <!-- 1. Full-Bleed Photograph-Led Editorial Hero -->
 <section class="hero-card ed-hero" aria-label="Welcome to YatraSetu">
     {% if hero_photo %}
-        {{ responsive_img(hero_photo, "Taj Mahal rising over reflection gardens in Agra, India", sizes="100vw", css_class="ed-hero__img", lazy=false, fetchpriority="high") }}
+        {{ responsive_img(hero_photo, "Kedarnath Temple framed by Himalayan peaks in Uttarakhand, India", sizes="100vw", css_class="ed-hero__img", lazy=false, fetchpriority="high") }}
     {% endif %}
     <div class="ed-hero__scrim" aria-hidden="true"></div>
 
     <div class="ed-hero__inner">
         <div>
-            <span class="ed-hero__kicker">Explore India &bull; Plan Better &bull; Travel Further</span>
+            <span class="ed-hero__kicker">Temples of Bharat &bull; Architecture &bull; Heritage</span>
             <h1 class="hero-title">
-                Explore India's Rich Heritage &amp; <em>Plan Smarter Journeys</em>
+                Discover Bharat's Sacred <em>Temple Heritage</em>
             </h1>
             <p class="hero-lead">
-                Curated cultural, archaeological, spiritual, wildlife, and coastal destinations backed by official references, itemized 3-city indicative budgets, and private multi-stop itineraries.
+                Research-backed ancient, rock-cut, Jain, Buddhist, Shakti, and Himalayan temples — complete with architectural context, official sources, and private pilgrimage planning.
             </p>
 
-            <form method="GET" action="{{ url_for('destination_list') }}" class="hero-search-form" role="search" aria-label="Search destinations">
-                <label for="heroSearchInput" class="sr-only">Search place, city, or state</label>
+            <form method="GET" action="{{ url_for('destination_list') }}" class="hero-search-form" role="search" aria-label="Search temples">
+                <label for="heroSearchInput" class="sr-only">Search temple, city, or state</label>
                 <input type="text"
                        id="heroSearchInput"
                        name="q"
                        class="hero-search-input"
-                       placeholder="Search Taj Mahal, Hampi, Goa..."
+                       placeholder="Search Kedarnath, Dilwara, Brihadisvara..."
                        autocomplete="off">
                 <button type="submit" class="btn btn-primary btn-pill">Search</button>
             </form>
 
-            <div class="discover-chips" aria-label="Quick category shortcuts">
-                <a href="{{ url_for('destination_list', category='Heritage') }}" class="discover-chip">Heritage</a>
-                <a href="{{ url_for('public.collection_detail', slug='sacred-temple-trails') }}" class="discover-chip">Pilgrimage</a>
-                <a href="{{ url_for('public.collection_detail', slug='great-indian-wildlife') }}" class="discover-chip">Wildlife</a>
-                <a href="{{ url_for('public.collection_detail', slug='coastal-cliffs-islands') }}" class="discover-chip">Coast &amp; Islands</a>
-                <a href="{{ url_for('public.collection_detail', slug='highland-lakes-falls') }}" class="discover-chip">Lakes &amp; Peaks</a>
+            <div class="discover-chips" aria-label="Quick temple categories">
+                <a href="{{ url_for('destination_list', category='Shaiva Temple') }}" class="discover-chip">Shaiva</a>
+                <a href="{{ url_for('destination_list', category='Vaishnava Temple') }}" class="discover-chip">Vaishnava</a>
+                <a href="{{ url_for('destination_list', category='Shakta & Devi Temple') }}" class="discover-chip">Shakti &amp; Devi</a>
+                <a href="{{ url_for('destination_list', category='Jain Temple') }}" class="discover-chip">Jain</a>
+                <a href="{{ url_for('destination_list', category='Rock-Cut & Cave Temple') }}" class="discover-chip">Rock-Cut</a>
             </div>
 
             <div class="hero-actions">
-                <a href="{{ url_for('destination_list') }}" class="btn btn-outline-light btn-pill btn-sm">Explore Destinations</a>
-                <a href="{{ url_for('trip_list') }}" class="hero-quiet-link">Plan Itineraries &rarr;</a>
+                <a href="{{ url_for('destination_list') }}" class="btn btn-outline-light btn-pill btn-sm">Explore Temples</a>
+                <a href="{{ url_for('trip_list') }}" class="hero-quiet-link">Plan Pilgrimage &rarr;</a>
             </div>
         </div>
 
@@ -75,8 +75,8 @@
                      decoding="async">
                 <span>YatraSetu Atlas</span>
             </span>
-            <span>Taj Mahal, Agra &bull; Uttar Pradesh</span>
-            <span class="tabular-nums">{{ stats.total_destinations }} verified places &bull; {{ stats.total_states }} States &amp; UTs</span>
+            <span>Kedarnath Temple &bull; Uttarakhand</span>
+            <span class="tabular-nums">{{ stats.total_destinations }} verified temples &bull; {{ stats.total_states }} States &amp; UTs</span>
             {{ photo_credit(hero_photo, "ed-hero__photo-credit") }}
         </div>
     </div>
@@ -166,53 +166,53 @@
         </div>
 
         <div class="interest-strip">
-            <a href="{{ url_for('destination_list', category='Heritage') }}" class="interest-link">
-                <span class="interest-link__icon" aria-hidden="true">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"></path><path d="M5 21V9l7-4 7 4v12"></path><path d="M9 21v-6h6v6"></path></svg>
-                </span>
-                <span>
-                    <span class="interest-link__title">Heritage &amp; Architecture</span>
-                    <span class="interest-link__desc">Forts, stepwells, caves &amp; UNESCO sites</span>
-                </span>
-            </a>
-
-            <a href="{{ url_for('public.collection_detail', slug='sacred-temple-trails') }}" class="interest-link">
+            <a href="{{ url_for('public.collection_detail', slug='north-sacred-shiva') }}" class="interest-link">
                 <span class="interest-link__icon" aria-hidden="true">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 5h4l-2 4v10H7V11L5 7h4l3-5z"></path><path d="M10 21v-5h4v5"></path></svg>
                 </span>
                 <span>
-                    <span class="interest-link__title">Pilgrimage &amp; Shrines</span>
-                    <span class="interest-link__desc">Historic temples, ghats &amp; monasteries</span>
+                    <span class="interest-link__title">Shiva &amp; Jyotirlingas</span>
+                    <span class="interest-link__desc">Himalayan dhams, Panch Kedar &amp; stone shrines</span>
                 </span>
             </a>
 
-            <a href="{{ url_for('public.collection_detail', slug='great-indian-wildlife') }}" class="interest-link">
+            <a href="{{ url_for('public.collection_detail', slug='shakti-peethas-devi') }}" class="interest-link">
                 <span class="interest-link__icon" aria-hidden="true">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4 4 6 8 6 12a6 6 0 1 1-12 0c0-4 2-8 6-12z"></path></svg>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v10M7 12h10"></path></svg>
                 </span>
                 <span>
-                    <span class="interest-link__title">Wildlife &amp; Reserves</span>
-                    <span class="interest-link__desc">National parks, wetlands &amp; tiger habitats</span>
+                    <span class="interest-link__title">Shakti Peethas &amp; Devi</span>
+                    <span class="interest-link__desc">Kangra, Vindhyachal, Vaishno Devi &amp; Kheer Bhawani</span>
                 </span>
             </a>
 
-            <a href="{{ url_for('public.collection_detail', slug='coastal-cliffs-islands') }}" class="interest-link">
+            <a href="{{ url_for('public.collection_detail', slug='vaishnava-braj-ayodhya') }}" class="interest-link">
                 <span class="interest-link__icon" aria-hidden="true">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16c2 0 3-2 5-2s3 2 5 2 3-2 5-2 3 2 5 2"></path><path d="M2 20c2 0 3-2 5-2s3 2 5 2 3-2 5-2 3 2 5 2"></path><circle cx="12" cy="7" r="3"></circle></svg>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"></path><path d="M5 21V9l7-4 7 4v12"></path><path d="M9 21v-6h6v6"></path></svg>
                 </span>
                 <span>
-                    <span class="interest-link__title">Coastal &amp; Islands</span>
-                    <span class="interest-link__desc">Cliffs, beaches &amp; maritime enclaves</span>
+                    <span class="interest-link__title">Ayodhya &amp; Braj</span>
+                    <span class="interest-link__desc">Ram Mandir, Vrindavan, Badrinath &amp; Pushkar</span>
                 </span>
             </a>
 
-            <a href="{{ url_for('public.collection_detail', slug='highland-lakes-falls') }}" class="interest-link">
+            <a href="{{ url_for('public.collection_detail', slug='jain-sun-architectural-marvels') }}" class="interest-link">
+                <span class="interest-link__icon" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path></svg>
+                </span>
+                <span>
+                    <span class="interest-link__title">Jain &amp; Sun Temples</span>
+                    <span class="interest-link__desc">Dilwara, Ranakpur, Martand, Katarmal &amp; Konark</span>
+                </span>
+            </a>
+
+            <a href="{{ url_for('public.collection_detail', slug='rock-cut-monolithic-temples') }}" class="interest-link">
                 <span class="interest-link__icon" aria-hidden="true">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-8 4 5 3-4 5 7H3z"></path></svg>
                 </span>
                 <span>
-                    <span class="interest-link__title">Lakes, Peaks &amp; Falls</span>
-                    <span class="interest-link__desc">Highland valleys &amp; plunge waterfalls</span>
+                    <span class="interest-link__title">Rock-Cut &amp; Monoliths</span>
+                    <span class="interest-link__desc">Masrur, Ellora Kailasa, Elephanta &amp; Badami</span>
                 </span>
             </a>
         </div>

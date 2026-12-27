@@ -39,21 +39,20 @@ class TestImagesAndFilters(unittest.TestCase):
             reader = csv.DictReader(f)
             csv_records = list(reader)
 
-        self.assertEqual(len(csv_records), 80, "destination_core.csv must contain exactly 80 records")
+        self.assertEqual(len(csv_records), 91, "destination_core.csv must contain exactly 91 temple records")
 
         for row in csv_records:
             dest_id = int(row['destination_id'])
             expected_name = row['place_name'].strip()
 
             meta = get_destination_image(dest_id)
-            if dest_id <= 50:
-                self.assertIsNotNone(
-                    meta,
-                    f"Missing image mapping for original destination_id={dest_id} ('{expected_name}')"
-                )
-            elif meta is None:
-                # Newly added destinations without a verified free photo use the graceful fallback card
+            if dest_id == 101:
+                # Bhadrakali Temple, Kurukshetra awaits an authorized photo (no unrelated images allowed)
                 continue
+            self.assertIsNotNone(
+                meta,
+                f"Missing image mapping for destination_id={dest_id} ('{expected_name}')"
+            )
 
             # Strict place_name match against authoritative CSV
             self.assertEqual(
@@ -76,16 +75,11 @@ class TestImagesAndFilters(unittest.TestCase):
             )
 
             # License verification: strictly NO NoDerivatives (ND) and NO NonCommercial (NC)
+            import re as _re
             lic = meta.get('license', '').upper()
-            self.assertNotIn(
-                'ND',
-                lic,
-                f"Destination ID {dest_id} ('{expected_name}') has prohibited ND license: {meta.get('license')}"
-            )
-            self.assertNotIn(
-                'NC',
-                lic,
-                f"Destination ID {dest_id} ('{expected_name}') has prohibited NC license: {meta.get('license')}"
+            self.assertIsNone(
+                _re.search(r'\b(ND|NC)\b|NON-?COMMERCIAL|NO\s*DERIV', lic),
+                f"Destination ID {dest_id} ('{expected_name}') has prohibited license: {meta.get('license')}"
             )
 
             # Provenance and attribution
@@ -111,21 +105,21 @@ class TestImagesAndFilters(unittest.TestCase):
         Verifies that cards display local image tags when an image exists,
         and display .card-media-fallback when an image is absent.
         """
-        # Test valid destination (ID 1 - Taj Mahal)
-        meta_taj = get_destination_image(1)
-        self.assertIsNotNone(meta_taj)
-        self.assertEqual(meta_taj['filename'], '01-taj-mahal.jpg')
+        # Test valid retained temple (ID 15 - Kedarnath Temple)
+        meta_kedar = get_destination_image(15)
+        self.assertIsNotNone(meta_kedar)
+        self.assertEqual(meta_kedar['filename'], '15-kedarnath-temple.jpg')
 
         # Mock destination list with one with image and one without
         mock_destinations = [
             {
-                'destination_id': 1,
-                'place_name': 'Taj Mahal',
-                'locality_city': 'Agra',
-                'district': 'Agra',
-                'state_ut': 'Uttar Pradesh',
-                'category': 'Heritage',
-                'description': 'Iconic ivory-white marble mausoleum'
+                'destination_id': 15,
+                'place_name': 'Kedarnath Temple',
+                'locality_city': 'Kedarnath',
+                'district': 'Rudraprayag',
+                'state_ut': 'Uttarakhand',
+                'category': 'Shaiva Temple',
+                'description': 'High Himalayan Jyotirlinga stone temple'
             },
             {
                 'destination_id': 999,
@@ -133,7 +127,7 @@ class TestImagesAndFilters(unittest.TestCase):
                 'locality_city': 'Nowhere',
                 'district': 'District',
                 'state_ut': 'State',
-                'category': 'Cultural',
+                'category': 'Temple Complex',
                 'description': 'A new destination without an image file yet'
             }
         ]
@@ -144,9 +138,9 @@ class TestImagesAndFilters(unittest.TestCase):
                 self.assertEqual(res.status_code, 200)
                 html = res.data.decode('utf-8')
                 
-                # Should render 01-taj-mahal.jpg for ID 1
-                self.assertIn('01-taj-mahal.jpg', html)
-                self.assertIn('alt="Taj Mahal"', html)
+                # Should render 15-kedarnath-temple.jpg for ID 15
+                self.assertIn('15-kedarnath-temple.jpg', html)
+                self.assertIn('alt="Kedarnath Temple"', html)
                 
                 # Should render fallback for ID 999
                 self.assertIn('card-media-fallback', html)
@@ -157,28 +151,29 @@ class TestImagesAndFilters(unittest.TestCase):
         and renders cleanly without hero media when image is absent.
         """
         mock_detail_with_img = {
-            'destination_id': 2,
-            'place_name': 'Qutb Minar',
-            'locality_city': 'Mehrauli',
-            'district': 'South Delhi',
-            'state_ut': 'Delhi',
-            'category': 'Heritage',
-            'historical_significance': 'Victory tower built in 1192',
-            'unesco_world_heritage': 1,
+            'destination_id': 20,
+            'place_name': 'Kashi Vishwanath Temple',
+            'locality_city': 'Varanasi',
+            'district': 'Varanasi',
+            'state_ut': 'Uttar Pradesh',
+            'category': 'Shaiva Temple',
+            'phase': 'Phase 1: Northern India',
+            'region_group': 'Northern India',
+            'temple_tradition': 'Hindu - Shaiva (Jyotirlinga)',
             'best_time_to_visit': 'Oct - Mar',
-            'visiting_hours': 'Sunrise to sunset',
-            'entry_fee_inr': 50,
-            'official_tourism_url': 'https://delhitourism.gov.in',
-            'supporting_source_urls': 'https://asi.nic.in'
+            'opening_hours_text': 'Daily',
+            'entry_fee_text': 'Free general entry',
+            'primary_official_source_url': 'https://shrikashivishwanath.org',
+            'supporting_source_urls': 'https://uptourism.gov.in'
         }
 
         with patch('app.fetch_one', return_value=mock_detail_with_img):
             with patch('app.fetch_all', return_value=[]):
-                res = self.client.get('/destinations/2')
+                res = self.client.get('/destinations/20')
                 self.assertEqual(res.status_code, 200)
                 html = res.data.decode('utf-8')
                 self.assertIn('detail-hero-media', html)
-                self.assertIn('02-qutb-minar.jpg', html)
+                self.assertIn('20-kashi-vishwanath-temple.jpg', html)
                 self.assertIn('detail-img-credit', html)
 
         # Mock destination without image (ID 999)

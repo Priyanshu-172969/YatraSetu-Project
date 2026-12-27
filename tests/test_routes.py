@@ -67,7 +67,7 @@ class TestFlaskRoutes(unittest.TestCase):
         with patch('app.check_db_connection', return_value=(True, "Connected")):
             with patch('app.fetch_one', side_effect=mock_fetch_one):
                 with patch('app.fetch_all', return_value=mock_highlights):
-                    response = self.client.get('/')
+                    response = self.client.get('/discover')
                     self.assertEqual(response.status_code, 200)
                     self.assertIn(b"YatraSetu", response.data)
                     self.assertIn(b"Taj Mahal", response.data)

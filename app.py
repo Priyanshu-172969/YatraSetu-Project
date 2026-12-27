@@ -53,16 +53,18 @@ from blueprints.admin import (
 
 
 ALLOWED_CATEGORIES = [
+    'Shaiva Temple',
+    'Vaishnava Temple',
+    'Shakta & Devi Temple',
+    'Sun Temple',
+    'Jain Temple',
+    'Buddhist Temple',
+    'Rock-Cut & Cave Temple',
+    'Temple Complex',
+    'Brahma Temple',
+    'Pilgrimage Shrine',
     'Heritage',
     'Religious/Pilgrimage',
-    'Cultural',
-    'Wildlife',
-    'Wildlife/Nature',
-    'Nature/Mountain',
-    'Nature/Lake',
-    'Nature/Waterfall',
-    'Beach/Nature',
-    'Beach/Coastal',
 ]
 
 
@@ -205,10 +207,16 @@ def category_badge(category):
     if not category:
         return 'badge-default'
     cat_lower = str(category).lower()
-    if 'heritage' in cat_lower:
-        return 'badge-heritage'
-    if 'religio' in cat_lower or 'pilgrim' in cat_lower:
+    if 'shakta' in cat_lower or 'devi' in cat_lower or 'religio' in cat_lower or 'pilgrim' in cat_lower:
         return 'badge-religious'
+    if 'shaiva' in cat_lower or 'sun' in cat_lower or 'heritage' in cat_lower or 'complex' in cat_lower:
+        return 'badge-heritage'
+    if 'vaishnava' in cat_lower or 'brahma' in cat_lower:
+        return 'badge-cultural'
+    if 'rock-cut' in cat_lower or 'cave' in cat_lower:
+        return 'badge-nature'
+    if 'jain' in cat_lower or 'buddhist' in cat_lower:
+        return 'badge-beach'
     if 'wildlife' in cat_lower:
         return 'badge-wildlife'
     if 'beach' in cat_lower or 'coastal' in cat_lower:
@@ -301,7 +309,7 @@ def create_app():
             catalog_total = cache['val']
         elif not flask_app.config.get('TESTING'):
             try:
-                row = fetch_one("SELECT COUNT(*) AS c FROM destination_core")
+                row = fetch_one("SELECT COUNT(*) AS c FROM destination_core WHERE is_active = 1")
                 if row and 'c' in row:
                     catalog_total = int(row['c'])
                     cache['val'] = catalog_total

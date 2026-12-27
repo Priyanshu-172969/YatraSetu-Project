@@ -23,8 +23,16 @@ from urllib.parse import urlparse
 from db import get_db_connection, DatabaseConnectionError
 
 EXPECTED_CORE_COLUMNS = [
-    'destination_id', 'place_name', 'locality_city', 'district', 'state_ut', 'category'
+    'destination_id', 'place_name', 'locality_city', 'district', 'state_ut', 'category',
+    'phase', 'region_group', 'temple_tradition',
 ]
+
+ALLOWED_PHASES = {
+    'Phase 1: Northern India',
+    'Phase 2: Central & Northeast',
+    'Phase 3: Southern India',
+    'Pending Regional Expansion',
+}
 
 EXPECTED_DETAILS_COLUMNS = [
     'destination_id', 'description', 'best_time_to_visit', 'how_to_reach',
@@ -58,6 +66,17 @@ COST_COMPONENTS = [
 EXPECTED_STARTING_CITIES = {'New Delhi', 'Kolkata', 'Bengaluru'}
 
 ALLOWED_CATEGORIES = {
+    'Shaiva Temple',
+    'Vaishnava Temple',
+    'Shakta & Devi Temple',
+    'Sun Temple',
+    'Jain Temple',
+    'Buddhist Temple',
+    'Rock-Cut & Cave Temple',
+    'Temple Complex',
+    'Brahma Temple',
+    'Pilgrimage Shrine',
+    # Legacy categories retained for backward compatibility with older snapshots/fixtures
     'Heritage',
     'Religious/Pilgrimage',
     'Cultural',
@@ -169,9 +188,20 @@ def validate_all_datasets(base_dir='.'):
             all_errors.append(f"destination_core.csv (Row {row_num}): Duplicate destination_id '{d_id}'")
         core_ids.add(d_id)
 
-        for field in ['place_name', 'locality_city', 'district', 'state_ut', 'category']:
+        for field in ['place_name', 'locality_city', 'district', 'state_ut', 'category', 'phase', 'region_group', 'temple_tradition']:
             if not row.get(field):
                 all_errors.append(f"destination_core.csv (Row {row_num}): Missing required field '{field}'")
+
+        phase_val = row.get('phase', '')
+        if phase_val and phase_val not in ALLOWED_PHASES:
+            all_errors.append(
+                f"destination_core.csv (Row {row_num}): Unrecognized phase '{phase_val}'. "
+                f"Allowed: {sorted(ALLOWED_PHASES)}"
+            )
+        if phase_val == 'Phase 1: Northern India' and row.get('state_ut', '').strip().lower() == 'west bengal':
+            all_errors.append(
+                f"destination_core.csv (Row {row_num}): West Bengal must not be assigned to Phase 1: Northern India."
+            )
 
         pname_key = row.get('place_name', '').lower()
         if pname_key:
@@ -536,7 +566,7 @@ def import_all_data(base_dir='.', dry_run=False):
 
             if existing:
                 diffs = [
-                    f for f in ['place_name', 'locality_city', 'district', 'state_ut', 'category']
+                    f for f in ['place_name', 'locality_city', 'district', 'state_ut', 'category', 'phase', 'region_group', 'temple_tradition']
                     if (existing.get(f) or '') != (row.get(f) or '')
                 ]
                 if not diffs:
@@ -548,9 +578,9 @@ def import_all_data(base_dir='.', dry_run=False):
                     stats['core']['rejected'] += 1
             else:
                 cursor.execute("""
-                    INSERT INTO destination_core (destination_id, place_name, locality_city, district, state_ut, category)
-                    VALUES (%s, %s, %s, %s, %s, %s)
-                """, (d_id, row['place_name'], row['locality_city'], row['district'], row['state_ut'], row['category']))
+                    INSERT INTO destination_core (destination_id, place_name, locality_city, district, state_ut, category, is_active, phase, region_group, temple_tradition)
+                    VALUES (%s, %s, %s, %s, %s, %s, 1, %s, %s, %s)
+                """, (d_id, row['place_name'], row['locality_city'], row['district'], row['state_ut'], row['category'], row['phase'], row['region_group'], row['temple_tradition']))
                 stats['core']['inserted'] += 1
 
         # Step 4: Import destination_details

@@ -118,7 +118,7 @@ def trip_detail(trip_id):
             ORDER BY s.visit_order ASC
         """, (trip_id, user['user_id']))
 
-        all_destinations = fetch_all("SELECT destination_id, place_name, state_ut FROM destination_core ORDER BY place_name ASC")
+        all_destinations = fetch_all("SELECT destination_id, place_name, state_ut FROM destination_core WHERE is_active = 1 ORDER BY place_name ASC")
         return render_template('trips/detail.html', trip=trip, stops=stops, all_destinations=all_destinations)
     except DatabaseConnectionError:
         current_app.logger.error("Trip detail DB unavailable")
@@ -233,7 +233,7 @@ def trip_add_stop(trip_id):
 
         try:
             dest_id = int(dest_id_raw)
-            dest = fetch_one("SELECT destination_id FROM destination_core WHERE destination_id = %s", (dest_id,))
+            dest = fetch_one("SELECT destination_id FROM destination_core WHERE destination_id = %s AND is_active = 1", (dest_id,))
             if not dest:
                 flash("Selected destination does not exist.", "error")
                 return redirect(url_for('trip_detail', trip_id=trip_id))
@@ -345,7 +345,7 @@ def trip_update_stop(trip_id, stop_id):
 def trip_add_stop_from_dest(destination_id):
     user = get_current_user()
     try:
-        dest = fetch_one("SELECT destination_id FROM destination_core WHERE destination_id = %s", (destination_id,))
+        dest = fetch_one("SELECT destination_id FROM destination_core WHERE destination_id = %s AND is_active = 1", (destination_id,))
         if not dest:
             abort(404)
 

@@ -37,6 +37,12 @@
     <div>
         <div class="cluster mb-2">
             <span class="badge {{ destination.category | category_badge }}">{{ destination.category }}</span>
+            {% if destination.temple_tradition %}
+                <span class="badge badge-default">{{ destination.temple_tradition }}</span>
+            {% endif %}
+            {% if destination.phase %}
+                <span class="badge badge-cultural">{{ destination.phase }}</span>
+            {% endif %}
             <span class="card-state-label">{{ destination.state_ut }}</span>
         </div>
         <h1 class="page-title">{{ destination.place_name }}</h1>

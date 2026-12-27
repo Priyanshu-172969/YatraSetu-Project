@@ -137,7 +137,7 @@ class TestPart1BugFixes(unittest.TestCase):
 
     def test_webp_variants_and_srcset_metadata(self):
         """Item 9: 400px and 800px WebP thumbnails exist and are exposed via get_destination_image."""
-        meta = get_destination_image(1)
+        meta = get_destination_image(15)
         self.assertIsNotNone(meta)
         self.assertTrue(meta.get('w400_path', '').endswith('-400.webp'))
         self.assertTrue(meta.get('w800_path', '').endswith('-800.webp'))
@@ -150,7 +150,7 @@ class TestPart1BugFixes(unittest.TestCase):
     def test_landing_and_discover_render_srcset_and_photo_credits(self):
         """Items 8 & 9: both / and /discover render srcset and photographer credits."""
         mock_dest = [
-            {'destination_id': 1, 'place_name': 'Taj Mahal', 'state_ut': 'Uttar Pradesh', 'locality_city': 'Agra', 'district': 'Agra', 'category': 'Heritage', 'description': 'Marble mausoleum.', 'best_time_to_visit': 'Oct-Mar'},
+            {'destination_id': 15, 'place_name': 'Kedarnath Temple', 'state_ut': 'Uttarakhand', 'locality_city': 'Kedarnath', 'district': 'Rudraprayag', 'category': 'Shaiva Temple', 'description': 'Himalayan Jyotirlinga.', 'best_time_to_visit': 'May-Oct'},
         ]
         app.config['LOGIN_REQUIRED_FOR_CATALOG'] = True
         with patch('blueprints.public.fetch_all', side_effect=[mock_dest, mock_dest]):

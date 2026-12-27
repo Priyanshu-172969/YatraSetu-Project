@@ -211,7 +211,7 @@ def toggle_saved(destination_id):
     )
 
     try:
-        dest = fetch_one("SELECT destination_id, place_name FROM destination_core WHERE destination_id = %s", (destination_id,))
+        dest = fetch_one("SELECT destination_id, place_name FROM destination_core WHERE destination_id = %s AND is_active = 1", (destination_id,))
         if not dest:
             if wants_json:
                 return jsonify({'ok': False, 'error': 'Destination not found.'}), 404

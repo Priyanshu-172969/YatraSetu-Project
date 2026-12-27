@@ -1,0 +1,56 @@
+destination_id,place_name,locality_city,state_ut,previous_category,status,reason
+1,Taj Mahal,Agra,Uttar Pradesh,Heritage,Excluded (Non-Temple),"Mughal mausoleum (tomb), not a temple."
+2,Qutb Minar,"Mehrauli, New Delhi",Delhi,Heritage,Excluded (Non-Temple),"Victory tower (minar) and historic mosque complex, not a temple."
+3,Amber Fort,"Amer, Jaipur",Rajasthan,Heritage,Excluded (Non-Temple),"Royal hill fort and palace complex, not a temple."
+4,Ajanta Caves,"Ajanta, near Chhatrapati Sambhajinagar (Aurangabad)",Maharashtra,Heritage,Borderline Review,Ajanta Caves are predominantly Buddhist rock-cut monastic viharas alongside chaityagriha prayer halls; flagged for review rather than mixing monastic complexes with standalone temple destinations.
+9,Sanchi Stupa,Sanchi,Madhya Pradesh,Heritage,Excluded (Non-Temple),"Buddhist stupa relic mound, explicitly excluded from standalone temple scope."
+10,Golden Temple (Sri Harmandir Sahib),Amritsar,Punjab,Religious/Pilgrimage,Borderline Review,"Sri Harmandir Sahib (Golden Temple) is the holiest Sikh Gurdwara, not a Hindu, Jain, or Buddhist temple; excluded out of respect for its distinct religious identity."
+12,Nalanda Mahavihara,Nalanda,Bihar,Heritage,Excluded (Non-Temple),"Ancient monastic university archaeological site, not a temple."
+13,Santiniketan,Bolpur,West Bengal,Cultural,Excluded (Non-Temple),"Cultural and educational university town, not a temple."
+14,Jaisalmer Fort,Jaisalmer,Rajasthan,Heritage,Excluded (Non-Temple),"Living desert fort complex, not a temple."
+21,Kaziranga National Park,Kohora/Bokakhat,Assam,Wildlife,Excluded (Non-Temple),National park / wildlife sanctuary.
+22,Sundarbans National Park,Sundarbans delta; access via designated gateways,West Bengal,Wildlife/Nature,Excluded (Non-Temple),National park / mangrove reserve.
+23,Ranthambore National Park,Sawai Madhopur,Rajasthan,Wildlife,Excluded (Non-Temple),National park / tiger reserve.
+24,Keoladeo National Park,Bharatpur,Rajasthan,Wildlife/Nature,Excluded (Non-Temple),National park / wetland bird sanctuary.
+25,Eravikulam National Park,Near Munnar,Kerala,Wildlife/Nature,Excluded (Non-Temple),National park / wildlife sanctuary.
+26,Valley of Flowers National Park,Via Govindghat and Ghangaria,Uttarakhand,Nature/Mountain,Excluded (Non-Temple),National park / alpine valley.
+27,Radhanagar Beach,Swaraj Dweep (Havelock Island),Andaman and Nicobar Islands,Beach/Nature,Excluded (Non-Temple),Beach / coastal natural site.
+28,Dal Lake,Srinagar,Jammu and Kashmir,Nature/Lake,Excluded (Non-Temple),Natural lake.
+29,Nohkalikai Falls,Sohra (Cherrapunji),Meghalaya,Nature/Waterfall,Excluded (Non-Temple),Natural waterfall.
+30,Calangute Beach,Calangute,Goa,Beach/Coastal,Excluded (Non-Temple),Beach / coastal natural site.
+31,Rani ki Vav,Patan,Gujarat,Heritage,Excluded (Non-Temple),"Subterranean stepwell (vav), explicitly excluded."
+32,Gir National Park,Sasan Gir,Gujarat,Wildlife,Excluded (Non-Temple),National park / wildlife sanctuary.
+33,Charminar,Hyderabad,Telangana,Heritage,Excluded (Non-Temple),"Historic gateway monument and mosque, not a temple."
+36,Mysore Palace,Mysuru,Karnataka,Heritage,Excluded (Non-Temple),"Royal palace, not a temple."
+37,Jog Falls,Sagara,Karnataka,Nature/Waterfall,Excluded (Non-Temple),Natural waterfall.
+38,Pangong Tso,Spangmik,Ladakh,Nature/Lake,Excluded (Non-Temple),High-altitude natural lake.
+39,Spiti Valley (Key Monastery),Kaza,Himachal Pradesh,Nature/Mountain,Borderline Review,Key Monastery (Spiti Valley) is a Tibetan Buddhist gompa/monastery rather than a standalone temple destination.
+40,Great Himalayan National Park,Sainj and Tirthan Valleys,Himachal Pradesh,Wildlife/Nature,Excluded (Non-Temple),National park / wildlife sanctuary.
+41,Tawang Monastery,Tawang,Arunachal Pradesh,Religious/Pilgrimage,Borderline Review,"Tawang Monastery is a Tibetan Buddhist monastic complex (gompa), excluded under the non-temple monastery scope rule."
+42,Loktak Lake,Moirang,Manipur,Nature/Lake,Excluded (Non-Temple),Freshwater natural lake.
+43,Chitrakote Falls,Chitrakoot (Lohandiguda),Chhattisgarh,Nature/Waterfall,Excluded (Non-Temple),Natural waterfall.
+44,Bhimbetka Rock Shelters,Obaidullaganj,Madhya Pradesh,Heritage,Excluded (Non-Temple),Prehistoric rock shelters and cave art site.
+45,Bandhavgarh National Park,Tala,Madhya Pradesh,Wildlife,Excluded (Non-Temple),National park / tiger reserve.
+46,Jim Corbett National Park,Ramnagar,Uttarakhand,Wildlife,Excluded (Non-Temple),National park / tiger reserve.
+47,Varkala Beach,Varkala,Kerala,Beach/Coastal,Excluded (Non-Temple),Beach / cliff coastal site.
+48,White Town (French Quarter),Puducherry,Puducherry,Cultural,Excluded (Non-Temple),Colonial urban heritage quarter.
+49,Tsomgo Lake (Changu Lake),East Sikkim (near Gangtok),Sikkim,Nature/Lake,Excluded (Non-Temple),High-altitude glacial lake.
+52,Fatehpur Sikri,Fatehpur Sikri,Uttar Pradesh,Heritage,Excluded (Non-Temple),"Mughal imperial palace and city complex, not a temple."
+53,Red Fort Complex,Old Delhi,Delhi,Heritage,Excluded (Non-Temple),"Mughal fortress complex, not a temple."
+54,Humayun's Tomb,"Nizamuddin East, New Delhi",Delhi,Heritage,Excluded (Non-Temple),"Mughal mausoleum (tomb), not a temple."
+55,Basilica of Bom Jesus,Old Goa,Goa,Heritage,Excluded (Non-Temple),"Christian basilica church, outside temple heritage scope."
+56,Champaner-Pavagadh Archaeological Park,Champaner,Gujarat,Heritage,Borderline Review,Champaner-Pavagadh Archaeological Park is predominantly an Islamic/city/fortress UNESCO park; Kalika Mata Shakti Peetha on Pavagadh hill may be added separately in Western India expansion.
+58,Dholavira,Khadir Bet,Gujarat,Heritage,Excluded (Non-Temple),"Harappan archaeological city settlement, not a temple."
+61,Moidams of Charaideo,Charaideo,Assam,Heritage,Excluded (Non-Temple),"Ahom royal burial mounds (tumuli), not a temple."
+62,Chittorgarh Fort,Chittorgarh,Rajasthan,Heritage,Excluded (Non-Temple),"Historic hill fort complex, not a temple."
+63,Rakhigarhi Archaeological Site,Rakhigarhi,Haryana,Heritage,Excluded (Non-Temple),"Harappan archaeological settlement, not a temple."
+64,Cellular Jail National Memorial,Sri Vijaya Puram (Port Blair),Andaman and Nicobar Islands,Heritage,Excluded (Non-Temple),"Colonial prison national memorial, not a temple."
+66,Kumbhalgarh Fort,Kumbhalgarh,Rajasthan,Heritage,Excluded (Non-Temple),"Historic hill fort, not a temple."
+67,Victoria Memorial Hall,Kolkata,West Bengal,Cultural,Excluded (Non-Temple),"Memorial hall and museum, not a temple."
+70,Mandu (Mandavgarh),Mandu,Madhya Pradesh,Heritage,Excluded (Non-Temple),"Fortified medieval palace city, not a temple."
+74,Udayagiri and Khandagiri Caves,Bhubaneswar,Odisha,Heritage,Borderline Review,Udayagiri and Khandagiri Caves are primarily Jain monastic rock-cut residential caves rather than structural/monolithic temples.
+75,Golconda Fort,"Golconda, Hyderabad",Telangana,Heritage,Excluded (Non-Temple),"Historic citadel fortress, not a temple."
+77,Vikramashila Mahavihara,"Antichak, near Kahalgaon",Bihar,Heritage,Excluded (Non-Temple),"Ancient monastic university ruin, not a temple."
+78,Chandigarh Capitol Complex,"Sector 1, Chandigarh",Chandigarh,Cultural,Excluded (Non-Temple),"Modernist civic capitol complex, not a temple."
+79,Diu Fort,Diu,Dadra and Nagar Haveli and Daman and Diu,Heritage,Excluded (Non-Temple),"Portuguese coastal fort, not a temple."
+80,Ancient Buddhist Site of Sarnath,"Sarnath, Varanasi",Uttar Pradesh,Religious/Pilgrimage,Borderline Review,Ancient Buddhist Site of Sarnath consists predominantly of Dhamek Stupa and monastic ruins rather than a standalone temple complex.

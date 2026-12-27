@@ -1,81 +1,92 @@
-destination_id,place_name,locality_city,district,state_ut,category
-1,Taj Mahal,Agra,Agra,Uttar Pradesh,Heritage
-2,Qutb Minar,"Mehrauli, New Delhi",South Delhi,Delhi,Heritage
-3,Amber Fort,"Amer, Jaipur",Jaipur,Rajasthan,Heritage
-4,Ajanta Caves,"Ajanta, near Chhatrapati Sambhajinagar (Aurangabad)",Chhatrapati Sambhajinagar,Maharashtra,Heritage
-5,Ellora Caves,"Ellora, near Chhatrapati Sambhajinagar (Aurangabad)",Chhatrapati Sambhajinagar,Maharashtra,Heritage
-6,Konark Sun Temple,Konark,Puri,Odisha,Heritage
-7,Hampi Group of Monuments,Hampi,Vijayanagara,Karnataka,Heritage
-8,Khajuraho Group of Monuments,Khajuraho,Chhatarpur,Madhya Pradesh,Heritage
-9,Sanchi Stupa,Sanchi,Raisen,Madhya Pradesh,Heritage
-10,Golden Temple (Sri Harmandir Sahib),Amritsar,Amritsar,Punjab,Religious/Pilgrimage
-11,Mahabodhi Temple Complex,Bodh Gaya,Gaya,Bihar,Religious/Pilgrimage
-12,Nalanda Mahavihara,Nalanda,Nalanda,Bihar,Heritage
-13,Santiniketan,Bolpur,Birbhum,West Bengal,Cultural
-14,Jaisalmer Fort,Jaisalmer,Jaisalmer,Rajasthan,Heritage
-15,Kedarnath Temple,"Kedarnath, via Gaurikund",Rudraprayag,Uttarakhand,Religious/Pilgrimage
-16,Shri Mata Vaishno Devi Shrine,Katra,Reasi,Jammu and Kashmir,Religious/Pilgrimage
-17,Tirumala Venkateswara Temple,Tirumala,Tirupati,Andhra Pradesh,Religious/Pilgrimage
-18,Jagannath Temple,Puri,Puri,Odisha,Religious/Pilgrimage
-19,Ramanathaswamy Temple,Rameswaram,Ramanathapuram,Tamil Nadu,Religious/Pilgrimage
-20,Kashi Vishwanath Temple,Varanasi,Varanasi,Uttar Pradesh,Religious/Pilgrimage
-21,Kaziranga National Park,Kohora/Bokakhat,Golaghat and adjoining districts,Assam,Wildlife
-22,Sundarbans National Park,Sundarbans delta; access via designated gateways,South 24 Parganas,West Bengal,Wildlife/Nature
-23,Ranthambore National Park,Sawai Madhopur,Sawai Madhopur,Rajasthan,Wildlife
-24,Keoladeo National Park,Bharatpur,Bharatpur,Rajasthan,Wildlife/Nature
-25,Eravikulam National Park,Near Munnar,Idukki,Kerala,Wildlife/Nature
-26,Valley of Flowers National Park,Via Govindghat and Ghangaria,Chamoli,Uttarakhand,Nature/Mountain
-27,Radhanagar Beach,Swaraj Dweep (Havelock Island),South Andaman,Andaman and Nicobar Islands,Beach/Nature
-28,Dal Lake,Srinagar,Srinagar,Jammu and Kashmir,Nature/Lake
-29,Nohkalikai Falls,Sohra (Cherrapunji),East Khasi Hills,Meghalaya,Nature/Waterfall
-30,Calangute Beach,Calangute,North Goa,Goa,Beach/Coastal
-31,Rani ki Vav,Patan,Patan,Gujarat,Heritage
-32,Gir National Park,Sasan Gir,Junagadh,Gujarat,Wildlife
-33,Charminar,Hyderabad,Hyderabad,Telangana,Heritage
-34,Meenakshi Amman Temple,Madurai,Madurai,Tamil Nadu,Religious/Pilgrimage
-35,Group of Monuments at Mahabalipuram,Mamallapuram,Chengalpattu,Tamil Nadu,Heritage
-36,Mysore Palace,Mysuru,Mysuru,Karnataka,Heritage
-37,Jog Falls,Sagara,Shivamogga,Karnataka,Nature/Waterfall
-38,Pangong Tso,Spangmik,Leh,Ladakh,Nature/Lake
-39,Spiti Valley (Key Monastery),Kaza,Lahaul and Spiti,Himachal Pradesh,Nature/Mountain
-40,Great Himalayan National Park,Sainj and Tirthan Valleys,Kullu,Himachal Pradesh,Wildlife/Nature
-41,Tawang Monastery,Tawang,Tawang,Arunachal Pradesh,Religious/Pilgrimage
-42,Loktak Lake,Moirang,Bishnupur,Manipur,Nature/Lake
-43,Chitrakote Falls,Chitrakoot (Lohandiguda),Bastar,Chhattisgarh,Nature/Waterfall
-44,Bhimbetka Rock Shelters,Obaidullaganj,Raisen,Madhya Pradesh,Heritage
-45,Bandhavgarh National Park,Tala,Umaria,Madhya Pradesh,Wildlife
-46,Jim Corbett National Park,Ramnagar,Nainital,Uttarakhand,Wildlife
-47,Varkala Beach,Varkala,Thiruvananthapuram,Kerala,Beach/Coastal
-48,White Town (French Quarter),Puducherry,Puducherry,Puducherry,Cultural
-49,Tsomgo Lake (Changu Lake),East Sikkim (near Gangtok),Gangtok,Sikkim,Nature/Lake
-50,Elephanta Caves,Gharapuri Island,Raigad,Maharashtra,Heritage
-51,"Brihadisvara Temple, Thanjavur",Thanjavur,Thanjavur,Tamil Nadu,Religious/Pilgrimage
-52,Fatehpur Sikri,Fatehpur Sikri,Agra,Uttar Pradesh,Heritage
-53,Red Fort Complex,Old Delhi,Central Delhi,Delhi,Heritage
-54,Humayun's Tomb,"Nizamuddin East, New Delhi",South East Delhi,Delhi,Heritage
-55,Basilica of Bom Jesus,Old Goa,North Goa,Goa,Heritage
-56,Champaner-Pavagadh Archaeological Park,Champaner,Panchmahal,Gujarat,Heritage
-57,Pattadakal Group of Monuments,Pattadakal,Bagalkot,Karnataka,Heritage
-58,Dholavira,Khadir Bet,Kutch,Gujarat,Heritage
-59,Kakatiya Rudreshwara (Ramappa) Temple,Palampet,Mulugu,Telangana,Heritage
-60,"Chennakesava Temple, Belur",Belur,Hassan,Karnataka,Heritage
-61,Moidams of Charaideo,Charaideo,Charaideo,Assam,Heritage
-62,Chittorgarh Fort,Chittorgarh,Chittorgarh,Rajasthan,Heritage
-63,Rakhigarhi Archaeological Site,Rakhigarhi,Hisar,Haryana,Heritage
-64,Cellular Jail National Memorial,Sri Vijaya Puram (Port Blair),South Andaman,Andaman and Nicobar Islands,Heritage
-65,Maluti Temples,Maluti,Dumka,Jharkhand,Religious/Pilgrimage
-66,Kumbhalgarh Fort,Kumbhalgarh,Rajsamand,Rajasthan,Heritage
-67,Victoria Memorial Hall,Kolkata,Kolkata,West Bengal,Cultural
-68,Bishnupur Terracotta Temples,Bishnupur,Bankura,West Bengal,Heritage
-69,Orchha Heritage Complex,Orchha,Niwari,Madhya Pradesh,Heritage
-70,Mandu (Mandavgarh),Mandu,Dhar,Madhya Pradesh,Heritage
-71,Unakoti Rock-Cut Reliefs,"Unakoti Range, near Kailashahar",Unakoti,Tripura,Religious/Pilgrimage
-72,Martand Sun Temple,"Mattan, near Anantnag",Anantnag,Jammu and Kashmir,Heritage
-73,"Veerabhadra Temple, Lepakshi",Lepakshi,Sri Sathya Sai,Andhra Pradesh,Religious/Pilgrimage
-74,Udayagiri and Khandagiri Caves,Bhubaneswar,Khordha,Odisha,Heritage
-75,Golconda Fort,"Golconda, Hyderabad",Hyderabad,Telangana,Heritage
-76,Badami Cave Temples,Badami,Bagalkot,Karnataka,Heritage
-77,Vikramashila Mahavihara,"Antichak, near Kahalgaon",Bhagalpur,Bihar,Heritage
-78,Chandigarh Capitol Complex,"Sector 1, Chandigarh",Chandigarh,Chandigarh,Cultural
-79,Diu Fort,Diu,Diu,Dadra and Nagar Haveli and Daman and Diu,Heritage
-80,Ancient Buddhist Site of Sarnath,"Sarnath, Varanasi",Varanasi,Uttar Pradesh,Religious/Pilgrimage
+﻿destination_id,place_name,locality_city,district,state_ut,category,phase,region_group,temple_tradition
+5,"Kailasa Temple, Ellora","Ellora, near Chhatrapati Sambhajinagar (Aurangabad)",Chhatrapati Sambhajinagar,Maharashtra,Rock-Cut & Cave Temple,Pending Regional Expansion,Western India (Pending),Hindu - Shaiva
+6,Konark Sun Temple,Konark,Puri,Odisha,Sun Temple,Pending Regional Expansion,Eastern India (Pending),Hindu - Saura (Sun)
+7,"Virupaksha & Vitthala Temple Complex, Hampi",Hampi,Vijayanagara,Karnataka,Temple Complex,Phase 3: Southern India,Southern India,Hindu - Shaiva & Vaishnava
+8,Khajuraho Group of Temples,Khajuraho,Chhatarpur,Madhya Pradesh,Temple Complex,Phase 2: Central & Northeast,Central India,Hindu & Jain
+11,Mahabodhi Temple Complex,Bodh Gaya,Gaya,Bihar,Buddhist Temple,Pending Regional Expansion,Eastern India (Pending),Buddhist
+15,Kedarnath Temple,"Kedarnath, via Gaurikund",Rudraprayag,Uttarakhand,Shaiva Temple,Phase 1: Northern India,Northern India,Hindu - Shaiva (Jyotirlinga)
+16,Shri Mata Vaishno Devi Shrine,Katra,Reasi,Jammu and Kashmir,Shakta & Devi Temple,Phase 1: Northern India,Northern India,Hindu - Shakta
+17,Tirumala Venkateswara Temple,Tirumala,Tirupati,Andhra Pradesh,Vaishnava Temple,Phase 3: Southern India,Southern India,Hindu - Vaishnava
+18,Jagannath Temple,Puri,Puri,Odisha,Vaishnava Temple,Pending Regional Expansion,Eastern India (Pending),Hindu - Vaishnava (Char Dham)
+19,Ramanathaswamy Temple,Rameswaram,Ramanathapuram,Tamil Nadu,Shaiva Temple,Phase 3: Southern India,Southern India,Hindu - Shaiva (Jyotirlinga)
+20,Kashi Vishwanath Temple,Varanasi,Varanasi,Uttar Pradesh,Shaiva Temple,Phase 1: Northern India,Northern India,Hindu - Shaiva (Jyotirlinga)
+34,Meenakshi Amman Temple,Madurai,Madurai,Tamil Nadu,Shakta & Devi Temple,Phase 3: Southern India,Southern India,Hindu - Shakta & Shaiva
+35,"Shore Temple, Mahabalipuram",Mamallapuram,Chengalpattu,Tamil Nadu,Temple Complex,Phase 3: Southern India,Southern India,Hindu - Shaiva & Vaishnava
+50,Elephanta Shiva Cave Temple (Gharapuri),Gharapuri Island,Raigad,Maharashtra,Rock-Cut & Cave Temple,Pending Regional Expansion,Western India (Pending),Hindu - Shaiva
+51,"Brihadisvara Temple, Thanjavur",Thanjavur,Thanjavur,Tamil Nadu,Shaiva Temple,Phase 3: Southern India,Southern India,Hindu - Shaiva
+57,Pattadakal Temple Complex,Pattadakal,Bagalkot,Karnataka,Temple Complex,Phase 3: Southern India,Southern India,Hindu & Jain
+59,Kakatiya Rudreshwara (Ramappa) Temple,Palampet,Mulugu,Telangana,Shaiva Temple,Phase 3: Southern India,Southern India,Hindu - Shaiva
+60,"Chennakesava Temple, Belur",Belur,Hassan,Karnataka,Vaishnava Temple,Phase 3: Southern India,Southern India,Hindu - Vaishnava
+65,Maluti Temples,Maluti,Dumka,Jharkhand,Temple Complex,Pending Regional Expansion,Eastern India (Pending),Hindu - Shakta / Terracotta
+68,Bishnupur Terracotta Temples,Bishnupur,Bankura,West Bengal,Temple Complex,Pending Regional Expansion,West Bengal (Pending),Hindu - Vaishnava / Terracotta
+69,"Chaturbhuj & Ram Raja Temples, Orchha",Orchha,Niwari,Madhya Pradesh,Temple Complex,Phase 2: Central & Northeast,Central India,Hindu - Vaishnava
+71,Unakoti Rock-Cut Shiva Shrine Complex,"Unakoti Range, near Kailashahar",Unakoti,Tripura,Rock-Cut & Cave Temple,Phase 2: Central & Northeast,Northeast India,Hindu - Shaiva
+72,Martand Sun Temple,"Mattan, near Anantnag",Anantnag,Jammu and Kashmir,Sun Temple,Phase 1: Northern India,Northern India,Hindu - Saura (Sun)
+73,"Veerabhadra Temple, Lepakshi",Lepakshi,Sri Sathya Sai,Andhra Pradesh,Shaiva Temple,Phase 3: Southern India,Southern India,Hindu - Shaiva
+76,Badami Cave Temples,Badami,Bagalkot,Karnataka,Rock-Cut & Cave Temple,Phase 3: Southern India,Southern India,Hindu & Jain
+81,Shri Ram Janmabhoomi Mandir,Ayodhya,Ayodhya,Uttar Pradesh,Vaishnava Temple,Phase 1: Northern India,Northern India,Hindu - Vaishnava
+82,Banke Bihari Temple,Vrindavan,Mathura,Uttar Pradesh,Vaishnava Temple,Phase 1: Northern India,Northern India,Hindu - Vaishnava
+83,Radha Raman Temple,Vrindavan,Mathura,Uttar Pradesh,Vaishnava Temple,Phase 1: Northern India,Northern India,Hindu - Vaishnava
+84,Rangji Temple,Vrindavan,Mathura,Uttar Pradesh,Vaishnava Temple,Phase 1: Northern India,Northern India,Hindu - Vaishnava
+85,"Dwarkadhish Temple, Mathura",Mathura,Mathura,Uttar Pradesh,Vaishnava Temple,Phase 1: Northern India,Northern India,Hindu - Vaishnava
+86,Sankat Mochan Hanuman Temple,Varanasi,Varanasi,Uttar Pradesh,Pilgrimage Shrine,Phase 1: Northern India,Northern India,Hindu - Vaishnava / Bhakta
+87,Durga Kund Temple,Varanasi,Varanasi,Uttar Pradesh,Shakta & Devi Temple,Phase 1: Northern India,Northern India,Hindu - Shakta
+88,Vindhyavasini Devi Temple,Vindhyachal,Mirzapur,Uttar Pradesh,Shakta & Devi Temple,Phase 1: Northern India,Northern India,Hindu - Shakta
+89,Gorakhnath Temple,Gorakhpur,Gorakhpur,Uttar Pradesh,Pilgrimage Shrine,Phase 1: Northern India,Northern India,Hindu - Nath / Shaiva
+90,"Dashavatara Temple, Deogarh",Deogarh,Lalitpur,Uttar Pradesh,Vaishnava Temple,Phase 1: Northern India,Northern India,Hindu - Vaishnava
+91,"Bateshwar Temple Complex, Agra",Bateshwar,Agra,Uttar Pradesh,Temple Complex,Phase 1: Northern India,Northern India,Hindu - Shaiva
+92,Bhitargaon Temple,Bhitargaon,Kanpur Nagar,Uttar Pradesh,Temple Complex,Phase 1: Northern India,Northern India,Hindu - Smarta / Multi-Deity
+93,"Lalita Devi Temple, Naimisharanya",Naimisharanya,Sitapur,Uttar Pradesh,Shakta & Devi Temple,Phase 1: Northern India,Northern India,Hindu - Shakta
+94,"Swaminarayan Akshardham Temple, Delhi",New Delhi,East Delhi,Delhi,Vaishnava Temple,Phase 1: Northern India,Northern India,Hindu - Swaminarayan / Vaishnava
+95,Chhatarpur Temple,Chhatarpur,South Delhi,Delhi,Shakta & Devi Temple,Phase 1: Northern India,Northern India,Hindu - Shakta
+96,Yogmaya Temple,Mehrauli,South Delhi,Delhi,Shakta & Devi Temple,Phase 1: Northern India,Northern India,Hindu - Shakta
+97,"Gauri Shankar Temple, Delhi",Chandni Chowk,Central Delhi,Delhi,Shaiva Temple,Phase 1: Northern India,Northern India,Hindu - Shaiva
+98,Durgiana Temple,Amritsar,Amritsar,Punjab,Shakta & Devi Temple,Phase 1: Northern India,Northern India,Hindu - Shakta
+99,"Mukteshwar Mahadev Temple, Shahpur Kandi","Doongh, Shahpur Kandi",Pathankot,Punjab,Rock-Cut & Cave Temple,Phase 1: Northern India,Northern India,Hindu - Shaiva
+100,Sthaneshwar Mahadev Temple,"Thanesar, Kurukshetra",Kurukshetra,Haryana,Shaiva Temple,Phase 1: Northern India,Northern India,Hindu - Shaiva
+101,"Bhadrakali Temple, Kurukshetra","Thanesar, Kurukshetra",Kurukshetra,Haryana,Shakta & Devi Temple,Phase 1: Northern India,Northern India,Hindu - Shakta
+102,"Mansa Devi Temple, Panchkula","Bilaspur, Panchkula",Panchkula,Haryana,Shakta & Devi Temple,Phase 1: Northern India,Northern India,Hindu - Shakta
+103,"Brahma Temple, Pushkar",Pushkar,Ajmer,Rajasthan,Brahma Temple,Phase 1: Northern India,Northern India,Hindu - Brahma
+104,Eklingji Temple,Kailashpuri,Udaipur,Rajasthan,Shaiva Temple,Phase 1: Northern India,Northern India,Hindu - Shaiva
+105,"Jagdish Temple, Udaipur",Udaipur,Udaipur,Rajasthan,Vaishnava Temple,Phase 1: Northern India,Northern India,Hindu - Vaishnava
+106,"Shrinathji Temple, Nathdwara",Nathdwara,Rajsamand,Rajasthan,Vaishnava Temple,Phase 1: Northern India,Northern India,Hindu - Vaishnava (Pushtimarg)
+107,Dilwara Jain Temples,Mount Abu,Sirohi,Rajasthan,Jain Temple,Phase 1: Northern India,Northern India,Jain - Svetambara
+108,Ranakpur Jain Temple,Ranakpur,Pali,Rajasthan,Jain Temple,Phase 1: Northern India,Northern India,Jain - Svetambara
+109,Karni Mata Temple,Deshnoke,Bikaner,Rajasthan,Shakta & Devi Temple,Phase 1: Northern India,Northern India,Hindu - Shakta / Charan
+110,"Sachiya Mata Temple, Osian",Osian,Jodhpur,Rajasthan,Shakta & Devi Temple,Phase 1: Northern India,Northern India,Hindu - Shakta / Jain Kuldevi
+111,"Sun Temple, Osian",Osian,Jodhpur,Rajasthan,Sun Temple,Phase 1: Northern India,Northern India,Hindu - Saura (Sun)
+112,Kiradu Temple Complex,"Hathma, Barmer",Barmer,Rajasthan,Temple Complex,Phase 1: Northern India,Northern India,Hindu - Shaiva
+113,Harshnath Temple,Harsh,Sikar,Rajasthan,Shaiva Temple,Phase 1: Northern India,Northern India,Hindu - Shaiva
+114,"Ambika Mata Temple, Jagat",Jagat,Udaipur,Rajasthan,Shakta & Devi Temple,Phase 1: Northern India,Northern India,Hindu - Shakta
+115,Menal Mahanaleshwar Temple Complex,Menal,Chittorgarh,Rajasthan,Temple Complex,Phase 1: Northern India,Northern India,Hindu - Shaiva
+116,Ramgarh Bhand Deora Temple,Ramgarh,Baran,Rajasthan,Shaiva Temple,Phase 1: Northern India,Northern India,Hindu - Shaiva
+117,"Neelkanth Mahadev Temple, Alwar",Rajorgarh (Paranagar),Alwar,Rajasthan,Shaiva Temple,Phase 1: Northern India,Northern India,Hindu - Shaiva
+118,Rishabhdev Kesariyaji Temple,Rishabhdeo (Dhulev),Udaipur,Rajasthan,Jain Temple,Phase 1: Northern India,Northern India,Jain - Svetambara & Syncretic
+119,Masrur Rock-Cut Temple Complex,Masrur,Kangra,Himachal Pradesh,Rock-Cut & Cave Temple,Phase 1: Northern India,Northern India,Hindu - Smarta / Multi-Deity
+120,"Baijnath Shiva Temple, Kangra",Baijnath,Kangra,Himachal Pradesh,Shaiva Temple,Phase 1: Northern India,Northern India,Hindu - Shaiva
+121,Hidimba Devi Temple,Manali,Kullu,Himachal Pradesh,Shakta & Devi Temple,Phase 1: Northern India,Northern India,Hindu - Shakta
+122,"Lakshmi Narayan Temple, Chamba",Chamba,Chamba,Himachal Pradesh,Temple Complex,Phase 1: Northern India,Northern India,Hindu - Vaishnava & Shaiva
+123,"Chaurasi Temple Complex, Bharmour",Bharmour,Chamba,Himachal Pradesh,Temple Complex,Phase 1: Northern India,Northern India,Hindu - Shaiva & Shakta
+124,Jwalamukhi Temple,Jwalamukhi,Kangra,Himachal Pradesh,Shakta & Devi Temple,Phase 1: Northern India,Northern India,Hindu - Shakta
+125,"Bajreshwari Devi Temple, Kangra",Kangra,Kangra,Himachal Pradesh,Shakta & Devi Temple,Phase 1: Northern India,Northern India,Hindu - Shakta
+126,"Naina Devi Temple, Bilaspur",Naina Devi,Bilaspur,Himachal Pradesh,Shakta & Devi Temple,Phase 1: Northern India,Northern India,Hindu - Shakta
+127,"Bhimakali Temple, Sarahan",Sarahan,Shimla,Himachal Pradesh,Shakta & Devi Temple,Phase 1: Northern India,Northern India,Hindu - Shakta
+128,"Triloknath Temple, Lahaul",Triloknath (Tunde),Lahaul and Spiti,Himachal Pradesh,Temple Complex,Phase 1: Northern India,Northern India,Hindu-Buddhist Syncretic
+129,Badrinath Temple,Badrinath,Chamoli,Uttarakhand,Vaishnava Temple,Phase 1: Northern India,Northern India,Hindu - Vaishnava
+130,Gangotri Temple,Gangotri,Uttarkashi,Uttarakhand,Shakta & Devi Temple,Phase 1: Northern India,Northern India,Hindu - Devi / River Goddess
+131,Yamunotri Temple,Yamunotri,Uttarkashi,Uttarakhand,Shakta & Devi Temple,Phase 1: Northern India,Northern India,Hindu - Devi / River Goddess
+132,Tungnath Temple,Tungnath,Rudraprayag,Uttarakhand,Shaiva Temple,Phase 1: Northern India,Northern India,Hindu - Shaiva (Panch Kedar)
+133,Jageshwar Dham,Jageshwar,Almora,Uttarakhand,Temple Complex,Phase 1: Northern India,Northern India,Hindu - Shaiva
+134,Katarmal Sun Temple,Katarmal,Almora,Uttarakhand,Sun Temple,Phase 1: Northern India,Northern India,Hindu - Saura (Sun)
+135,"Vaidyanath Temple, Baijnath",Baijnath,Bageshwar,Uttarakhand,Temple Complex,Phase 1: Northern India,Northern India,Hindu - Shaiva
+136,"Mahasu Devta Temple, Hanol",Hanol,Dehradun,Uttarakhand,Shaiva Temple,Phase 1: Northern India,Northern India,Hindu - Shaiva (Mahasu Tradition)
+137,Lakhamandal Temple Complex,Lakhamandal,Dehradun,Uttarakhand,Temple Complex,Phase 1: Northern India,Northern India,Hindu - Shaiva
+138,Devalgarh Temple Complex,Devalgarh,Pauri Garhwal,Uttarakhand,Temple Complex,Phase 1: Northern India,Northern India,Hindu - Shakta / Nath
+139,"Neelkanth Mahadev Temple, Rishikesh",Manikoot Parvat,Pauri Garhwal,Uttarakhand,Shaiva Temple,Phase 1: Northern India,Northern India,Hindu - Shaiva
+140,"Avantishwar Temple, Avantipora",Awantipora,Pulwama,Jammu and Kashmir,Temple Complex,Phase 1: Northern India,Northern India,Hindu - Shaiva & Vaishnava
+141,"Shankaracharya Temple, Srinagar","Gopadari Hill, Srinagar",Srinagar,Jammu and Kashmir,Shaiva Temple,Phase 1: Northern India,Northern India,Hindu - Shaiva
+142,Kheer Bhawani Temple,Tulmulla,Ganderbal,Jammu and Kashmir,Shakta & Devi Temple,Phase 1: Northern India,Northern India,Hindu - Shakta
+143,"Raghunath Temple, Jammu",Jammu City,Jammu,Jammu and Kashmir,Temple Complex,Phase 1: Northern India,Northern India,Hindu - Vaishnava
+144,Amarnath Cave Shrine,Pahalgam Tehsil,Anantnag,Jammu and Kashmir,Rock-Cut & Cave Temple,Phase 1: Northern India,Northern India,Hindu - Shaiva
+145,Naranag Shiva Temple Complex,Naranag,Ganderbal,Jammu and Kashmir,Temple Complex,Phase 1: Northern India,Northern India,Hindu - Shaiva
+146,Pandrethan Shiva Temple,"Pandrethan, Srinagar",Srinagar,Jammu and Kashmir,Shaiva Temple,Phase 1: Northern India,Northern India,Hindu - Shaiva

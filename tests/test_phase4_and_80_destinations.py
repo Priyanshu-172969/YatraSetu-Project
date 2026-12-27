@@ -210,7 +210,8 @@ class TestExpanded80DestinationCatalog(unittest.TestCase):
             mapped_states.update(meta['states'])
         csv_states = {r['state_ut'] for r in self.core}
         self.assertEqual(csv_states - mapped_states, set(), f"Unmapped states in REGION_MAP: {csv_states - mapped_states}")
-        self.assertGreaterEqual(len(csv_states), 33)
+        # Active temple catalog currently covers 19 States/UTs (8 Phase 1 Northern + retained national temples)
+        self.assertGreaterEqual(len(csv_states), 19)
 
     def test_curated_collections_reference_valid_ids(self):
         valid_ids = {int(r['destination_id']) for r in self.core}

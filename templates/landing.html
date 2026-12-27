@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% from "partials/_media.html" import responsive_img, photo_credit %}
 
-{% block title %}YatraSetu — Explore India. Plan Better. Travel Further.{% endblock %}
-{% block meta_description %}Discover Indian destinations with official references, compare 3-city indicative budgets, and build private multi-stop itineraries. Create a free account to begin.{% endblock %}
+{% block title %}YatraSetu — Sacred Temples of Bharat{% endblock %}
+{% block meta_description %}Explore verified temples of Bharat across architectural traditions, engineering histories, official references, and private pilgrimage itineraries.{% endblock %}
 {% block body_attrs %} class="page-home page-landing"{% endblock %}
 
 {% block content %}
@@ -11,10 +11,10 @@
     <div class="landing-hero__bg-glow" aria-hidden="true"></div>
     <div class="editorial-container landing-hero__copy">
         <h1 id="landingHeroHeading" class="landing-hero__title">
-            Explore India. <em>Plan Better.</em>
+            Temples of Bharat. <em>Built to Endure.</em>
         </h1>
         <p class="landing-hero__lead">
-            Official references, indicative 3-city budgets, and private itineraries in one quiet place.
+            Research-backed architecture, history, official sources, and private pilgrimage itineraries in one quiet place.
         </p>
         <div class="landing-hero__actions">
             <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-pill">Create free account</a>
@@ -103,12 +103,12 @@
             <article class="landing-feature">
                 <div class="landing-feature__media">
                     {% if f1 %}
-                        {{ responsive_img(f1, "Taj Mahal, Agra", sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 33vw", lazy=true) }}
+                        {{ responsive_img(f1, "Brihadisvara Temple, Thanjavur", sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 33vw", lazy=true) }}
                     {% endif %}
                 </div>
                 <div class="landing-feature__body">
-                    <h3 class="landing-feature__title">Discover destinations</h3>
-                    <p class="landing-feature__copy">Browse heritage sites, temples, reserves, lakes, and coastlines backed by official references.</p>
+                    <h3 class="landing-feature__title">Discover temples</h3>
+                    <p class="landing-feature__copy">Browse Nagara, Dravidian, rock-cut, Jain, Buddhist, and Himalayan shrines backed by official references.</p>
                 </div>
                 {{ photo_credit(f1, "photo-credit photo-credit--inset") }}
             </article>
@@ -117,7 +117,7 @@
             <article class="landing-feature">
                 <div class="landing-feature__media">
                     {% if f2 %}
-                        {{ responsive_img(f2, "Amber Fort, Jaipur", sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 33vw", lazy=true) }}
+                        {{ responsive_img(f2, "Kashi Vishwanath Temple, Varanasi", sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 33vw", lazy=true) }}
                     {% endif %}
                 </div>
                 <div class="landing-feature__body">
@@ -131,7 +131,7 @@
             <article class="landing-feature">
                 <div class="landing-feature__media">
                     {% if f3 %}
-                        {{ responsive_img(f3, "Hampi Group of Monuments, Karnataka", sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 33vw", lazy=true) }}
+                        {{ responsive_img(f3, "Ranakpur Jain Temple, Rajasthan", sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 33vw", lazy=true) }}
                     {% endif %}
                 </div>
                 <div class="landing-feature__body">

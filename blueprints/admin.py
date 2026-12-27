@@ -106,7 +106,7 @@ def manage_destinations():
             page = 1
         per_page = 20
 
-        where_clauses = []
+        where_clauses = ["c.is_active = 1"]
         params = []
         if search_query:
             where_clauses.append("(c.place_name LIKE %s OR c.locality_city LIKE %s OR c.state_ut LIKE %s)")
@@ -143,23 +143,32 @@ def manage_destinations():
             LIMIT %s OFFSET %s
         """, params + [per_page, offset])
 
-        states = [row['state_ut'] for row in fetch_all("SELECT DISTINCT state_ut FROM destination_core ORDER BY state_ut ASC") if isinstance(row, dict) and 'state_ut' in row]
-        categories = [row['category'] for row in fetch_all("SELECT DISTINCT category FROM destination_core ORDER BY category ASC") if isinstance(row, dict) and 'category' in row]
+        states = [row['state_ut'] for row in fetch_all("SELECT DISTINCT state_ut FROM destination_core WHERE is_active = 1 ORDER BY state_ut ASC") if isinstance(row, dict) and 'state_ut' in row]
+        categories = [row['category'] for row in fetch_all("SELECT DISTINCT category FROM destination_core WHERE is_active = 1 ORDER BY category ASC") if isinstance(row, dict) and 'category' in row]
         category_distribution = fetch_all("""
             SELECT category, COUNT(*) AS dest_count
             FROM destination_core
+            WHERE is_active = 1
             GROUP BY category
             ORDER BY dest_count DESC, category ASC
         """)
 
-        total_destinations = fetch_one("SELECT COUNT(*) AS c FROM destination_core")['c']
-        total_states = fetch_one("SELECT COUNT(DISTINCT state_ut) AS c FROM destination_core")['c']
-        total_details = fetch_one("SELECT COUNT(*) AS c FROM destination_details")['c']
-        total_budget_dests = fetch_one("SELECT COUNT(DISTINCT destination_id) AS c FROM budget_estimates")['c']
+        total_destinations = fetch_one("SELECT COUNT(*) AS c FROM destination_core WHERE is_active = 1")['c']
+        total_states = fetch_one("SELECT COUNT(DISTINCT state_ut) AS c FROM destination_core WHERE is_active = 1")['c']
+        total_details = fetch_one("""
+            SELECT COUNT(*) AS c FROM destination_details d
+            INNER JOIN destination_core c ON d.destination_id = c.destination_id
+            WHERE c.is_active = 1
+        """)['c']
+        total_budget_dests = fetch_one("""
+            SELECT COUNT(DISTINCT b.destination_id) AS c FROM budget_estimates b
+            INNER JOIN destination_core c ON b.destination_id = c.destination_id
+            WHERE c.is_active = 1
+        """)['c']
         legacy_trip_count = fetch_one("SELECT COUNT(*) AS c FROM trip_plans WHERE user_id IS NULL")['c']
 
         get_img = current_app.jinja_env.globals.get('get_destination_image')
-        all_ids_rows = fetch_all("SELECT destination_id FROM destination_core")
+        all_ids_rows = fetch_all("SELECT destination_id FROM destination_core WHERE is_active = 1")
         images_present = sum(1 for r in all_ids_rows if isinstance(r, dict) and 'destination_id' in r and get_img and get_img(r['destination_id']) is not None)
 
         admin_stats = {

@@ -29,8 +29,10 @@ class TestImporterAndInitDB(unittest.TestCase):
 
     def _sample_valid_datasets(self):
         core = [{
-            'destination_id': '1', 'place_name': 'Test Monument', 'locality_city': 'Test City',
-            'district': 'Test District', 'state_ut': 'Karnataka', 'category': 'Heritage'
+            'destination_id': '1', 'place_name': 'Test Temple', 'locality_city': 'Test City',
+            'district': 'Test District', 'state_ut': 'Karnataka', 'category': 'Shaiva Temple',
+            'phase': 'Phase 3: Southern India', 'region_group': 'Southern India',
+            'temple_tradition': 'Hindu - Shaiva'
         }]
         details = [{
             'destination_id': '1', 'description': 'Historic monument.', 'best_time_to_visit': 'Oct-Mar',

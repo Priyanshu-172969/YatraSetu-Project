@@ -409,7 +409,7 @@ class TestV3AuthHeadersSEOAndIsolation(unittest.TestCase):
             self.assertEqual(ct.status_code, 302)
             trip_id = int(ct.headers['Location'].rstrip('/').split('/')[-1])
 
-            ad = client_a.post(f'/trips/{trip_id}/stops/add', data={'destination_id': '1', 'planned_days': '2', 'stop_notes': 'Sunrise visit'}, follow_redirects=False)
+            ad = client_a.post(f'/trips/{trip_id}/stops/add', data={'destination_id': '15', 'planned_days': '2', 'stop_notes': 'Morning darshan'}, follow_redirects=False)
             self.assertEqual(ad.status_code, 302)
 
             # User A can view trip; User B MUST get 404 on view, edit, delete!
@@ -418,12 +418,12 @@ class TestV3AuthHeadersSEOAndIsolation(unittest.TestCase):
             self.assertEqual(client_b.get(f'/trips/{trip_id}/edit').status_code, 404)
             self.assertEqual(client_b.post(f'/trips/{trip_id}/delete').status_code, 404)
 
-            # User A toggles saved destination #1 via JSON API
-            sv_on = client_a.post('/account/saved/toggle/1', headers={'Accept': 'application/json', 'X-Requested-With': 'fetch'})
+            # User A toggles saved destination #15 (Kedarnath Temple — active retained temple) via JSON API
+            sv_on = client_a.post('/account/saved/toggle/15', headers={'Accept': 'application/json', 'X-Requested-With': 'fetch'})
             self.assertEqual(sv_on.status_code, 200)
             self.assertTrue(sv_on.get_json()['saved'])
-            self.assertIn(b'Taj Mahal', client_a.get('/account/saved').data)
-            self.assertNotIn(b'Taj Mahal', client_b.get('/account/saved').data)
+            self.assertIn(b'Kedarnath Temple', client_a.get('/account/saved').data)
+            self.assertNotIn(b'Kedarnath Temple', client_b.get('/account/saved').data)
 
             # User A's account dashboard renders live counts
             dash = client_a.get('/account')

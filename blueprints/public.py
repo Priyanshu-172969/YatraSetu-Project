@@ -66,12 +66,13 @@ def home():
         rows = fetch_all("""
             SELECT destination_id, place_name, state_ut
             FROM destination_core
+            WHERE is_active = 1
             ORDER BY destination_id ASC
         """)
         get_img = current_app.jinja_env.globals.get('get_destination_image')
         by_id = {int(r['destination_id']): r for r in rows if isinstance(r, dict) and 'destination_id' in r}
 
-        preferred_orbit = [1, 5, 7, 3, 6, 31, 35, 14, 10, 41, 51, 54]
+        preferred_orbit = [20, 15, 81, 108, 119, 129, 141, 6, 51, 34, 5, 59]
         orbit_picks = []
         for oid in preferred_orbit:
             row = by_id.get(oid)
@@ -97,7 +98,7 @@ def home():
                 if len(orbit_picks) >= 8:
                     break
 
-        preferred_preview = [2, 4, 8, 28, 38, 61, 58, 71]
+        preferred_preview = [90, 107, 127, 134, 140, 121, 94, 103]
         preview_destinations = []
         for pid in preferred_preview:
             row = by_id.get(pid)
@@ -147,7 +148,7 @@ def home():
             orbit_picks=orbit_picks,
             preview_destinations=preview_destinations,
             landing_faqs=landing_faqs,
-            feature_ids={'discover': 1, 'budgets': 3, 'trips': 7},
+            feature_ids={'discover': 51, 'budgets': 20, 'trips': 108},
         )
     except DatabaseConnectionError as e:
         _safe_db_msg(e)
@@ -162,10 +163,14 @@ def discover():
             raise DatabaseConnectionError(msg)
 
         stats = {
-            'total_destinations': fetch_one("SELECT COUNT(*) AS c FROM destination_core")['c'],
-            'total_states': fetch_one("SELECT COUNT(DISTINCT state_ut) AS c FROM destination_core")['c'],
-            'total_categories': fetch_one("SELECT COUNT(DISTINCT category) AS c FROM destination_core")['c'],
-            'total_budgets': fetch_one("SELECT COUNT(*) AS c FROM budget_estimates")['c'],
+            'total_destinations': fetch_one("SELECT COUNT(*) AS c FROM destination_core WHERE is_active = 1")['c'],
+            'total_states': fetch_one("SELECT COUNT(DISTINCT state_ut) AS c FROM destination_core WHERE is_active = 1")['c'],
+            'total_categories': fetch_one("SELECT COUNT(DISTINCT category) AS c FROM destination_core WHERE is_active = 1")['c'],
+            'total_budgets': fetch_one("""
+                SELECT COUNT(*) AS c FROM budget_estimates b
+                INNER JOIN destination_core c ON b.destination_id = c.destination_id
+                WHERE c.is_active = 1
+            """)['c'],
         }
 
         highlights = fetch_all("""
@@ -173,6 +178,7 @@ def discover():
                    d.description
             FROM destination_core c
             LEFT JOIN destination_details d ON c.destination_id = d.destination_id
+            WHERE c.is_active = 1
             ORDER BY c.destination_id ASC
             LIMIT 6
         """)
@@ -182,6 +188,7 @@ def discover():
                    d.best_time_to_visit, d.description
             FROM destination_core c
             LEFT JOIN destination_details d ON c.destination_id = d.destination_id
+            WHERE c.is_active = 1
             ORDER BY c.destination_id DESC
             LIMIT 3
         """)
@@ -189,6 +196,7 @@ def discover():
         state_counts = fetch_all("""
             SELECT state_ut, COUNT(*) AS c
             FROM destination_core
+            WHERE is_active = 1
             GROUP BY state_ut
             ORDER BY state_ut ASC
         """)
@@ -198,6 +206,7 @@ def discover():
         preview_rows = fetch_all("""
             SELECT destination_id, place_name, state_ut, category
             FROM destination_core
+            WHERE is_active = 1
             ORDER BY destination_id ASC
         """)
         by_id = {int(r['destination_id']): r for r in preview_rows if isinstance(r, dict) and 'destination_id' in r}
@@ -216,11 +225,12 @@ def discover():
         orbit_candidates = fetch_all("""
             SELECT c.destination_id, c.place_name, c.locality_city, c.state_ut, c.category
             FROM destination_core c
+            WHERE c.is_active = 1
             ORDER BY c.destination_id ASC
         """)
         orbit_picks = []
         get_img = current_app.jinja_env.globals.get('get_destination_image')
-        preferred_ids = [1, 5, 7, 3, 6, 31, 35, 14, 10, 41, 51, 52, 54, 61, 71]
+        preferred_ids = [20, 15, 81, 108, 119, 129, 141, 6, 51, 34, 5, 59]
         by_orbit_id = {int(r['destination_id']): r for r in orbit_candidates if isinstance(r, dict) and 'destination_id' in r}
         for oid in preferred_ids:
             row = by_orbit_id.get(oid)
@@ -285,13 +295,13 @@ def destination_list():
         per_page = 9
 
         states = [row['state_ut'] for row in fetch_all(
-            "SELECT DISTINCT state_ut FROM destination_core ORDER BY state_ut ASC"
+            "SELECT DISTINCT state_ut FROM destination_core WHERE is_active = 1 ORDER BY state_ut ASC"
         ) if isinstance(row, dict) and 'state_ut' in row]
         categories = [row['category'] for row in fetch_all(
-            "SELECT DISTINCT category FROM destination_core ORDER BY category ASC"
+            "SELECT DISTINCT category FROM destination_core WHERE is_active = 1 ORDER BY category ASC"
         ) if isinstance(row, dict) and 'category' in row]
 
-        where_clauses = []
+        where_clauses = ["c.is_active = 1"]
         params = []
 
         if search_query:
@@ -332,7 +342,7 @@ def destination_list():
         """
         destinations = fetch_all(dest_query, params + [per_page, offset])
 
-        names_rows = fetch_all("SELECT DISTINCT place_name FROM destination_core ORDER BY place_name ASC")
+        names_rows = fetch_all("SELECT DISTINCT place_name FROM destination_core WHERE is_active = 1 ORDER BY place_name ASC")
         place_names = [row['place_name'] for row in names_rows if isinstance(row, dict) and 'place_name' in row]
 
         user = get_current_user()
@@ -365,12 +375,13 @@ def destination_detail(destination_id):
     try:
         destination = fetch_one("""
             SELECT c.destination_id, c.place_name, c.locality_city, c.district, c.state_ut, c.category,
+                   c.phase, c.region_group, c.temple_tradition,
                    d.description, d.best_time_to_visit, d.how_to_reach, d.major_attractions,
                    d.entry_fee_text, d.opening_hours_text, d.primary_official_source_url,
                    d.supporting_source_urls, d.local_languages
             FROM destination_core c
             LEFT JOIN destination_details d ON c.destination_id = d.destination_id
-            WHERE c.destination_id = %s
+            WHERE c.destination_id = %s AND c.is_active = 1
         """, (destination_id,))
 
         if not destination:
@@ -394,7 +405,7 @@ def destination_detail(destination_id):
         related = fetch_all("""
             SELECT destination_id, place_name, locality_city, state_ut, category
             FROM destination_core
-            WHERE category = %s AND destination_id <> %s
+            WHERE is_active = 1 AND category = %s AND destination_id <> %s
             ORDER BY destination_id ASC
             LIMIT 3
         """, (destination['category'], destination_id))
@@ -416,7 +427,7 @@ def budget_compare():
     try:
         destinations = fetch_all(
             "SELECT destination_id, place_name, locality_city, state_ut, category "
-            "FROM destination_core ORDER BY place_name ASC"
+            "FROM destination_core WHERE is_active = 1 ORDER BY place_name ASC"
         )
 
         selected_dest = None
@@ -430,7 +441,7 @@ def budget_compare():
                 dest_id_int = parsed
 
         if dest_id_int is not None:
-            selected_dest = fetch_one("SELECT * FROM destination_core WHERE destination_id = %s", (dest_id_int,))
+            selected_dest = fetch_one("SELECT * FROM destination_core WHERE destination_id = %s AND is_active = 1", (dest_id_int,))
             if selected_dest:
                 estimates = fetch_all("""
                     SELECT * FROM budget_estimates
@@ -456,7 +467,7 @@ def budget_compare():
 @catalog_login_required
 def collections_index():
     try:
-        rows = fetch_all("SELECT destination_id, place_name, locality_city, state_ut, category FROM destination_core ORDER BY destination_id ASC")
+        rows = fetch_all("SELECT destination_id, place_name, locality_city, state_ut, category FROM destination_core WHERE is_active = 1 ORDER BY destination_id ASC")
         by_id = {int(r['destination_id']): r for r in rows if isinstance(r, dict) and 'destination_id' in r}
         enriched = []
         for col in CURATED_COLLECTIONS:
@@ -489,7 +500,7 @@ def collection_detail(slug):
                        d.description, d.best_time_to_visit
                 FROM destination_core c
                 LEFT JOIN destination_details d ON c.destination_id = d.destination_id
-                WHERE c.destination_id IN ({placeholders})
+                WHERE c.is_active = 1 AND c.destination_id IN ({placeholders})
                 ORDER BY c.destination_id ASC
             """, tuple(ids))
         user = get_current_user()
@@ -557,7 +568,7 @@ def sitemap_xml():
         for col in CURATED_COLLECTIONS:
             urls.append(f"{base}/collections/{col['slug']}")
         try:
-            rows = fetch_all("SELECT destination_id FROM destination_core ORDER BY destination_id ASC")
+            rows = fetch_all("SELECT destination_id FROM destination_core WHERE is_active = 1 ORDER BY destination_id ASC")
             for r in rows:
                 if isinstance(r, dict) and 'destination_id' in r:
                     urls.append(f"{base}/destinations/{r['destination_id']}")

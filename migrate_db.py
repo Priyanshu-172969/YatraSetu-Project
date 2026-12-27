@@ -65,6 +65,42 @@ def _snapshot_counts(cursor, existing_tables):
     return counts
 
 
+def migrate_destination_core_temple_fields(cursor, db_name, dry_run=False):
+    """Safely adds non-destructive Bharat Temple Heritage columns & indexes to destination_core."""
+    actions = []
+    col_defs = [
+        ('is_active', "TINYINT(1) NOT NULL DEFAULT 1"),
+        ('phase', "VARCHAR(50) NOT NULL DEFAULT 'Phase 1: Northern India'"),
+        ('region_group', "VARCHAR(60) NOT NULL DEFAULT 'Northern India'"),
+        ('temple_tradition', "VARCHAR(80) NULL"),
+        ('exclusion_reason', "VARCHAR(500) NULL"),
+    ]
+    for col, ddl in col_defs:
+        if not _column_exists(cursor, db_name, 'destination_core', col):
+            actions.append(f"ADD COLUMN destination_core.{col} {ddl}")
+            if not dry_run:
+                cursor.execute(f"ALTER TABLE `destination_core` ADD COLUMN `{col}` {ddl};")
+                print(f"[OK] Added column destination_core.{col}.")
+        else:
+            print(f"[OK] Column destination_core.{col} already exists.")
+
+    idx_defs = [
+        ('idx_dest_active_phase', '`is_active`, `phase`'),
+        ('idx_dest_active_region', '`is_active`, `region_group`'),
+        ('idx_dest_tradition', '`temple_tradition`'),
+    ]
+    for idx_name, cols in idx_defs:
+        if not _index_exists(cursor, db_name, 'destination_core', idx_name):
+            actions.append(f"ADD INDEX {idx_name} ON destination_core({cols})")
+            if not dry_run:
+                cursor.execute(f"ALTER TABLE `destination_core` ADD INDEX `{idx_name}` ({cols});")
+                print(f"[OK] Added index {idx_name} on destination_core.")
+        else:
+            print(f"[OK] Index {idx_name} already exists.")
+
+    return actions
+
+
 def migrate_trip_plans_ownership(cursor, db_name, dry_run=False):
     """Safely adds nullable user_id column, index, and FK to existing trip_plans table."""
     actions = []
@@ -131,26 +167,36 @@ def run_migration(mode='dry-run'):
                 and _index_exists(cursor, db_name, 'trip_plans', 'idx_trip_plans_user_updated')
                 and _fk_exists(cursor, db_name, 'trip_plans', 'fk_trip_owner')
             )
+            temple_cols_ok = (
+                'destination_core' in existing_tables
+                and all(
+                    _column_exists(cursor, db_name, 'destination_core', c)
+                    for c in ('is_active', 'phase', 'region_group', 'temple_tradition', 'exclusion_reason')
+                )
+            )
             legacy_count = 0
             if trip_ok:
                 cursor.execute("SELECT COUNT(*) FROM `trip_plans` WHERE `user_id` IS NULL")
                 legacy_count = cursor.fetchone()[0]
             print(f"[*] Missing tables: {missing_tables}")
             print(f"[*] trip_plans ownership column/index/FK ready: {trip_ok}")
+            print(f"[*] destination_core temple heritage columns ready: {temple_cols_ok}")
             print(f"[*] Legacy unassigned trips (user_id IS NULL): {legacy_count}")
-            ok = (len(missing_tables) == 0 and trip_ok)
-            print("[OK] V3 schema verification PASSED." if ok else "[FAIL] V3 schema verification incomplete.")
+            ok = (len(missing_tables) == 0 and trip_ok and temple_cols_ok)
+            print("[OK] Schema verification PASSED." if ok else "[FAIL] Schema verification incomplete.")
             return ok
 
         if mode == 'dry-run':
             if 'trip_plans' in existing_tables:
                 pending_actions.extend(migrate_trip_plans_ownership(cursor, db_name, dry_run=True))
+            if 'destination_core' in existing_tables:
+                pending_actions.extend(migrate_destination_core_temple_fields(cursor, db_name, dry_run=True))
             print("\n[*] Planned additive actions:")
             if pending_actions:
                 for act in pending_actions:
                     print(f"    + {act}")
             else:
-                print("    (None — database is already at V3 schema!)")
+                print("    (None — database is already at V4 temple heritage schema!)")
             conn.rollback()
             print("\n[OK] Dry-run complete. No changes applied.")
             return True
@@ -166,6 +212,8 @@ def run_migration(mode='dry-run'):
 
         if 'trip_plans' in existing_tables:
             migrate_trip_plans_ownership(cursor, db_name, dry_run=False)
+        if 'destination_core' in existing_tables:
+            migrate_destination_core_temple_fields(cursor, db_name, dry_run=False)
 
         ensure_check_constraints(cursor, db_name)
         conn.commit()

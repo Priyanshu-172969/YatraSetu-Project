@@ -5,7 +5,7 @@
 -- Non-destructive additive DDL (preserves existing databases, tables, and rows).
 -- ============================================================================
 
--- Table 1: destination_core (Public Catalog)
+-- Table 1: destination_core (Public Temple Heritage Catalog)
 CREATE TABLE IF NOT EXISTS destination_core (
     destination_id INT AUTO_INCREMENT,
     place_name VARCHAR(150) NOT NULL,
@@ -13,7 +13,15 @@ CREATE TABLE IF NOT EXISTS destination_core (
     district VARCHAR(100) NOT NULL,
     state_ut VARCHAR(100) NOT NULL,
     category VARCHAR(100) NOT NULL,
-    PRIMARY KEY (destination_id)
+    is_active TINYINT(1) NOT NULL DEFAULT 1,
+    phase VARCHAR(50) NOT NULL DEFAULT 'Phase 1: Northern India',
+    region_group VARCHAR(60) NOT NULL DEFAULT 'Northern India',
+    temple_tradition VARCHAR(80) NULL,
+    exclusion_reason VARCHAR(500) NULL,
+    PRIMARY KEY (destination_id),
+    INDEX idx_dest_active_phase (is_active, phase),
+    INDEX idx_dest_active_region (is_active, region_group),
+    INDEX idx_dest_tradition (temple_tradition)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
