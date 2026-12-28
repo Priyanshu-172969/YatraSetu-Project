@@ -2076,16 +2076,16 @@
     "width": 1280
   },
   "259": {
-    "height": 310,
+    "height": 960,
+    "width": 1280,
     "w400": {
       "filename": "259-sabarimala-sree-dharma-sastha-temple-400.webp",
       "width": 400
     },
     "w800": {
       "filename": "259-sabarimala-sree-dharma-sastha-temple-800.webp",
-      "width": 552
-    },
-    "width": 552
+      "width": 800
+    }
   },
   "260": {
     "height": 656,
@@ -2424,16 +2424,16 @@
     }
   },
   "290": {
-    "height": 480,
+    "height": 1269,
+    "width": 1280,
     "w400": {
       "filename": "290-tarapith-tara-temple-400.webp",
       "width": 400
     },
     "w800": {
       "filename": "290-tarapith-tara-temple-800.webp",
-      "width": 640
-    },
-    "width": 640
+      "width": 800
+    }
   },
   "291": {
     "height": 853,
@@ -3384,15 +3384,15 @@
     "width": 720
   },
   "375": {
-    "height": 467,
+    "height": 1280,
+    "width": 960,
     "w400": {
       "filename": "375-dimapur-kalibari-400.webp",
       "width": 400
     },
     "w800": {
       "filename": "375-dimapur-kalibari-800.webp",
-      "width": 649
-    },
-    "width": 649
+      "width": 800
+    }
   }
 }

@@ -295,7 +295,7 @@
     "filename": "106-shrinathji-temple-nathdwara.jpg",
     "artist": "Papertree at en.wikipedia",
     "license": "Public domain",
-    "license_url": "",
+    "license_url": "https://commons.wikimedia.org/wiki/Template:PD-user-en",
     "source_url": "https://commons.wikimedia.org/wiki/File:Gateway_To_Temple,_Nathdwara.jpg",
     "file_size_kb": 22.0
   },
@@ -625,7 +625,7 @@
     "filename": "139-neelkanth-mahadev-temple-rishikesh.jpg",
     "artist": "Rahuldewangan",
     "license": "Public domain",
-    "license_url": "",
+    "license_url": "https://commons.wikimedia.org/wiki/Template:PD-self",
     "source_url": "https://commons.wikimedia.org/wiki/File:NeelKanth_Mahadev_Temple.JPG",
     "file_size_kb": 53.7
   },
@@ -675,7 +675,7 @@
     "filename": "144-amarnath-cave-shrine.jpg",
     "artist": "Gktambe at English Wikipedia",
     "license": "Public domain",
-    "license_url": "",
+    "license_url": "https://commons.wikimedia.org/wiki/Template:PD-user-en",
     "source_url": "https://commons.wikimedia.org/wiki/File:Cave_Temple_of_Lord_Amarnath.jpg",
     "file_size_kb": 323.1
   },
@@ -1025,7 +1025,7 @@
     "filename": "180-pataleshwar-cave-pune.jpg",
     "artist": "Photograph by Mukul Hinge",
     "license": "Public domain",
-    "license_url": "",
+    "license_url": "https://commons.wikimedia.org/wiki/Template:PD-self",
     "source_url": "https://commons.wikimedia.org/wiki/File:Pataleshwar_cave_temple.JPG",
     "file_size_kb": 281.7
   },
@@ -1375,7 +1375,7 @@
     "filename": "223-sri-mallikarjuna-swamy-temple-srisailam.jpg",
     "artist": "Chintohere",
     "license": "Public domain",
-    "license_url": "",
+    "license_url": "https://commons.wikimedia.org/wiki/Template:PD-self",
     "source_url": "https://commons.wikimedia.org/wiki/File:Srisailam-temple-entrance.jpg",
     "file_size_kb": 232.9
   },
@@ -1535,7 +1535,7 @@
     "filename": "239-kaleshwara-mukteswara-swamy-temple-kaleshwaram.jpg",
     "artist": "Tallamma",
     "license": "Public domain",
-    "license_url": "",
+    "license_url": "https://commons.wikimedia.org/wiki/Template:PD-self",
     "source_url": "https://commons.wikimedia.org/wiki/File:Kaleswaram.jpg",
     "file_size_kb": 115.0
   },
@@ -1575,7 +1575,7 @@
     "filename": "243-kukke-subramanya-temple.jpg",
     "artist": "C21Ktalk",
     "license": "Public domain",
-    "license_url": "",
+    "license_url": "https://commons.wikimedia.org/wiki/Template:PD-self",
     "source_url": "https://commons.wikimedia.org/wiki/File:Kukke_Subramanya_Swami.jpg",
     "file_size_kb": 174.3
   },
@@ -1615,7 +1615,7 @@
     "filename": "247-sringeri-sharadamba-temple.jpg",
     "artist": "Naveenbm",
     "license": "Public domain",
-    "license_url": "",
+    "license_url": "https://commons.wikimedia.org/wiki/Template:PD-self",
     "source_url": "https://commons.wikimedia.org/wiki/File:Sharadamba_Temple.jpg",
     "file_size_kb": 223.5
   },
@@ -1675,7 +1675,7 @@
     "filename": "253-trikuteshwara-temple-gadag.jpg",
     "artist": "Manjunath nikt at English Wikipedia",
     "license": "Public domain",
-    "license_url": "",
+    "license_url": "https://commons.wikimedia.org/wiki/Template:PD-user-en",
     "source_url": "https://commons.wikimedia.org/wiki/File:Gadag_Trikuteshwara_temple_complex_3.JPG",
     "file_size_kb": 236.6
   },
@@ -1695,7 +1695,7 @@
     "filename": "255-kudalasangama-basavanna-temple.jpg",
     "artist": "Manjunath nikt at English Wikipedia",
     "license": "Public domain",
-    "license_url": "",
+    "license_url": "https://commons.wikimedia.org/wiki/Template:PD-user-en",
     "source_url": "https://commons.wikimedia.org/wiki/File:Kudalasangama.jpg",
     "file_size_kb": 275.3
   },
@@ -1733,11 +1733,11 @@
     "destination_id": 259,
     "place_name": "Sabarimala Sree Dharma Sastha Temple",
     "filename": "259-sabarimala-sree-dharma-sastha-temple.jpg",
-    "artist": "Saisumanth532",
+    "artist": "Dhinakar01",
     "license": "CC BY-SA 4.0",
     "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source_url": "https://commons.wikimedia.org/wiki/File:Sabarimala_2.jpg",
-    "file_size_kb": 36.2
+    "source_url": "https://commons.wikimedia.org/wiki/File:Sabarimala_4.jpg",
+    "file_size_kb": 494.7
   },
   {
     "destination_id": 260,
@@ -1755,7 +1755,7 @@
     "filename": "261-vaikom-mahadeva-temple.jpg",
     "artist": "Georgekutty at Malayalam Wikipedia",
     "license": "Public domain",
-    "license_url": "",
+    "license_url": "https://commons.wikimedia.org/wiki/Template:PD-user-ml",
     "source_url": "https://commons.wikimedia.org/wiki/File:VT_West_Gate.JPG",
     "file_size_kb": 236.7
   },
@@ -1765,7 +1765,7 @@
     "filename": "262-thirunelli-maha-vishnu-temple.jpg",
     "artist": "Shinekarthikeyan at English Wikipedia",
     "license": "Public domain",
-    "license_url": "",
+    "license_url": "https://commons.wikimedia.org/wiki/Template:PD-user-en",
     "source_url": "https://commons.wikimedia.org/wiki/File:Thirunelli_Temple,_Brahmagiri_2007.jpg",
     "file_size_kb": 39.8
   },
@@ -2023,11 +2023,11 @@
     "destination_id": 290,
     "place_name": "Tarapith Tara Temple",
     "filename": "290-tarapith-tara-temple.jpg",
-    "artist": "Pinakpani",
+    "artist": "Souravs2504",
     "license": "CC BY-SA 4.0",
     "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source_url": "https://commons.wikimedia.org/wiki/File:Maa_Tara_Temple.jpg",
-    "file_size_kb": 65.0
+    "source_url": "https://commons.wikimedia.org/wiki/File:Tarapith_Temple_%E0%A6%A4%E0%A6%BE%E0%A6%B0%E0%A6%BE%E0%A6%AA%E0%A7%80%E0%A6%A0_%E0%A6%AE%E0%A6%A8%E0%A7%8D%E0%A6%A6%E0%A6%BF%E0%A6%B0_04-04-2022.jpg",
+    "file_size_kb": 364.5
   },
   {
     "destination_id": 291,
@@ -2823,10 +2823,10 @@
     "destination_id": 375,
     "place_name": "Dimapur Kalibari",
     "filename": "375-dimapur-kalibari.jpg",
-    "artist": "Weichan123",
-    "license": "Public domain",
-    "license_url": "",
-    "source_url": "https://commons.wikimedia.org/wiki/File:Dimapur_Kalibari_Temple.jpeg",
-    "file_size_kb": 69.3
+    "artist": "Royroydeb",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Dimapur_Kalibari.jpg",
+    "file_size_kb": 289.9
   }
 ]
