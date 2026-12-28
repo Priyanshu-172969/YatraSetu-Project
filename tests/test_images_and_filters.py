@@ -39,9 +39,9 @@ class TestImagesAndFilters(unittest.TestCase):
             reader = csv.DictReader(f)
             csv_records = list(reader)
 
-        self.assertEqual(len(csv_records), 140, "destination_core.csv must contain exactly 140 active temple records (70 P1 + 70 P2)")
+        self.assertEqual(len(csv_records), 210, "destination_core.csv must contain exactly 210 active temple records (70 P1 + 70 P2 + 70 P3)")
 
-        pending_ids = {101, 157, 161, 164, 185, 188, 189, 190, 203, 205, 207, 208, 209, 210}
+        pending_ids = {101, 157, 161, 164, 185, 188, 189, 190, 203, 205, 207, 208, 209, 210, 226, 235, 286}
         for row in csv_records:
             dest_id = int(row['destination_id'])
             expected_name = row['place_name'].strip()

@@ -210,8 +210,8 @@ class TestExpanded80DestinationCatalog(unittest.TestCase):
             mapped_states.update(meta['states'])
         csv_states = {r['state_ut'] for r in self.core}
         self.assertEqual(csv_states - mapped_states, set(), f"Unmapped states in REGION_MAP: {csv_states - mapped_states}")
-        # Active Phases 1 & 2 cover 18 States/UTs (8 Northern India + 10 Phase 2)
-        self.assertEqual(len(csv_states), 18)
+        # Active Phases 1–3 cover 24 States/UTs (8 Northern India + 10 Phase 2 + 6 Southern India)
+        self.assertEqual(len(csv_states), 24)
 
     def test_curated_collections_reference_valid_ids(self):
         valid_ids = {int(r['destination_id']) for r in self.core}

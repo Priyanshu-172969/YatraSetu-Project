@@ -1,6 +1,6 @@
 """
-services/catalog_service.py - Bharat Temple Heritage Discovery Metadata (Phases 1 & 2: 140 Active Temples)
-All groupings, curated collections, and FAQs reference strictly active Phase 1 (1..70) and Phase 2 (71..140) IDs.
+services/catalog_service.py - Bharat Temple Heritage Discovery Metadata (Phases 1–3: 210 Active Temples)
+All groupings, curated collections, and FAQs reference strictly active Phase 1 (1..70), Phase 2 (71..140), and Phase 3 (141..210) IDs.
 """
 
 REGION_MAP = {
@@ -19,7 +19,7 @@ REGION_MAP = {
     'Phase 3: Southern India': {
         'slug': 'south',
         'phase': 'Phase 3: Southern India',
-        'summary': 'Planned future regional expansion covering Andhra Pradesh, Karnataka, Kerala, Puducherry, Tamil Nadu, and Telangana.',
+        'summary': '70 verified Southern Indian temples (Serial No. 141–210) across Andhra Pradesh (13), Telangana (12), Karnataka (14), Kerala (11), Tamil Nadu (14), and Puducherry (6 — incl. Karaikal & Mahe).',
         'states': ['Andhra Pradesh', 'Karnataka', 'Kerala', 'Puducherry', 'Tamil Nadu', 'Telangana'],
     },
     'Phase 4: Miscellaneous & West Bengal': {
@@ -33,10 +33,10 @@ REGION_MAP = {
 CURATED_COLLECTIONS = [
     {
         'slug': 'jyotirlingas-north-deccan',
-        'title': 'Sacred Jyotirlingas: Himalaya to Deccan',
-        'eyebrow': 'Phases 1 & 2 • Jyotirlinga Circuit',
-        'summary': 'Seven active Jyotirlinga sanctums spanning Kedarnath and Kashi Vishwanath to all five sacred Jyotirlingas of Maharashtra.',
-        'destination_ids': [15, 20, 169, 170, 171, 172, 173],
+        'title': 'Sacred Jyotirlingas: Himalaya to Srisailam',
+        'eyebrow': 'Phases 1–3 • Jyotirlinga Circuit',
+        'summary': 'Eight active Jyotirlinga sanctums spanning Kedarnath and Kashi Vishwanath through Maharashtra to Srisailam in the Nallamala hills.',
+        'destination_ids': [15, 20, 169, 170, 171, 172, 173, 223],
         'category_hint': 'Shaiva Temple',
     },
     {
@@ -46,6 +46,62 @@ CURATED_COLLECTIONS = [
         'summary': 'Jyotirlingas, Panch Kedar heights, ancient Katyuri stone valleys, and Kashmir limestone Shiva shrines across Northern India.',
         'destination_ids': [15, 20, 91, 97, 99, 100, 104, 112, 113, 115, 116, 117, 120, 123, 132, 133, 135, 136, 137, 139, 140, 141, 144, 145, 146],
         'category_hint': 'Shaiva Temple',
+    },
+    {
+        'slug': 'pancha-bhoota-chola-marvels',
+        'title': 'Pancha Bhoota Sthalams & Great Living Chola Temples',
+        'eyebrow': 'Phase 3 • Tamil & Telugu Shaivism',
+        'summary': 'All five elemental Shiva sanctuaries (Earth, Water, Fire, Wind, Space) paired with the UNESCO-listed Chola stone temples at Darasuram and Gangaikonda Cholapuram.',
+        'destination_ids': [217, 267, 268, 270, 271, 272, 273],
+        'category_hint': 'Shaiva Temple',
+    },
+    {
+        'slug': 'southern-divya-desams-shakti',
+        'title': 'Southern Divya Desams & Ashtadasha Shakti Peethas',
+        'eyebrow': 'Phase 3 • Classical Pilgrimage',
+        'summary': 'Iconic Vaishnava Divya Desams and revered southern Shakti Peethas stretching from Srirangam and Padmanabhaswamy to Srisailam, Draksharamam, Alampur, and Pithapuram.',
+        'destination_ids': [218, 220, 223, 224, 229, 232, 256, 264, 274, 277],
+        'category_hint': 'Vaishnava Temple',
+    },
+    {
+        'slug': 'southern-hidden-gems',
+        'title': 'Underrated Heritage & Regional Wonders (South)',
+        'eyebrow': 'Phase 3 • Hidden Gems',
+        'summary': 'Lesser-known architectural masterworks across Southern India: Eastern Chalukya Biccavolu, Pushpagiri, Chaya Someswara, Doddagaddavalli, Varanga Lake Basadi, Itagi, Amruthapura, Narthamalai, Thirunelli, Ananthapura, and Puthalam.',
+        'destination_ids': [221, 222, 225, 226, 227, 228, 229, 238, 239, 240, 241, 249, 250, 251, 252, 253, 254, 255, 262, 263, 265, 266, 279, 280, 283, 285, 286],
+        'category_hint': 'Temple Complex',
+    },
+    {
+        'slug': 'karnataka-hoysala-chalukya-karavali',
+        'title': 'Karnataka: Hoysala, Chalukya & Karavali Temples',
+        'eyebrow': 'Phase 3 • Karnataka Heritage',
+        'summary': 'UNESCO-listed Halebidu, early Hoysala Doddagaddavalli and Amruthapura, Kalyani Chalukya soapstone marvels at Itagi and Gadag, Varanga Lake Basadi, and coastal Karavali shrines.',
+        'destination_ids': [242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255],
+        'category_hint': 'Temple Complex',
+    },
+    {
+        'slug': 'kerala-timber-sacred-groves',
+        'title': 'Kerala: Timber Nalambalams, Lake Shrines & Groves',
+        'eyebrow': 'Phase 3 • Kerala Heritage',
+        'summary': 'Classical Kerala laterite-and-timber sanctuaries from Padmanabhaswamy and Sabarimala to highland Thirunelli, Ananthapura lake shrine, Bharata temple, and the Mannarasala serpent grove.',
+        'destination_ids': [256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266],
+        'category_hint': 'Vaishnava Temple',
+    },
+    {
+        'slug': 'tamil-nadu-puducherry-heritage',
+        'title': 'Tamil Nadu & Puducherry: Dravidian & Coastal Enclaves',
+        'eyebrow': 'Phase 3 • Tamil Nadu & Puducherry',
+        'summary': 'Pallava, Early Pandya, Chola, Nayaka, and French-enclave temple heritage across Tamil Nadu, Puducherry, Karaikal, and Mahe.',
+        'destination_ids': [267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286],
+        'category_hint': 'Temple Complex',
+    },
+    {
+        'slug': 'telugu-kakatiya-chalukya-circuit',
+        'title': 'Andhra Pradesh & Telangana: Kakatiya, Chalukya & Coastal Shrines',
+        'eyebrow': 'Phase 3 • Telugu Heritage',
+        'summary': 'Star-shaped Kakatiya Trikutalayams, Pancharama and Ashtadasha Shakti Peethas, Nava Narasimha hill shrines, and Godavari confluence temples.',
+        'destination_ids': [217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241],
+        'category_hint': 'Temple Complex',
     },
     {
         'slug': 'shakti-peethas-devi',
@@ -135,12 +191,12 @@ FAQS = [
         'a': 'YatraSetu exclusively catalogs verified temples, rock-cut shrines, and temple complexes across Hindu, Jain, Buddhist, and syncretic traditions. Non-temple heritage sites (forts, palaces, national parks, beaches, lakes, stupas, mosques, churches, memorials, and unrelated monuments) are excluded and logged in docs/TEMPLE_EXCLUSIONS.md.',
     },
     {
-        'q': 'What is included in the active 140-temple catalogue (Phases 1 & 2)?',
-        'a': 'Phase 1 (Serial No. 1–70) covers 70 Northern Indian temples across UP, Delhi, Punjab, Haryana, Rajasthan, Himachal Pradesh, Uttarakhand, and Jammu & Kashmir (West Bengal excluded). Phase 2 (Serial No. 71–140) adds 70 temples across Madhya Pradesh, Chhattisgarh, Maharashtra, Andaman & Nicobar Islands, Assam, Arunachal Pradesh, Meghalaya, Manipur, Sikkim, and Tripura. Archives for Phases 3 and 4 remain separate.',
+        'q': 'What is included in the active 210-temple catalogue (Phases 1–3)?',
+        'a': 'Phase 1 (Serial No. 1–70) covers 70 Northern Indian temples across UP, Delhi, Punjab, Haryana, Rajasthan, Himachal Pradesh, Uttarakhand, and Jammu & Kashmir (West Bengal excluded). Phase 2 (Serial No. 71–140) adds 70 temples across Madhya Pradesh, Chhattisgarh, Maharashtra, Andaman & Nicobar Islands, Assam, Arunachal Pradesh, Meghalaya, Manipur, Sikkim, and Tripura. Phase 3 (Serial No. 141–210) adds 70 Southern Indian temples across Andhra Pradesh (13), Telangana (12), Karnataka (14), Kerala (11), Tamil Nadu (14), and Puducherry (6, including Karaikal and Mahe). Separate Phase 4 archives remain inactive.',
     },
     {
         'q': 'How is serial_no different from destination_id?',
-        'a': 'serial_no (1–140) is the public sequential catalogue number used for default browsing order, while destination_id is the permanent internal database primary key preserving saved destinations, trip itineraries, budgets, and stable URLs.',
+        'a': 'serial_no (1–210) is the public sequential catalogue number used for default browsing order, while destination_id is the permanent internal database primary key preserving saved destinations, trip itineraries, budgets, and stable URLs.',
     },
     {
         'q': 'Are entry fees, darshan timings, and budgets live quotations?',

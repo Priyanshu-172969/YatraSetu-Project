@@ -51,6 +51,15 @@ PHASE_2_STATES = {
     'Sikkim',
 }
 
+PHASE_3_STATES = {
+    'Andhra Pradesh',
+    'Telangana',
+    'Karnataka',
+    'Kerala',
+    'Tamil Nadu',
+    'Puducherry',
+}
+
 EXPECTED_DETAILS_COLUMNS = [
     'destination_id', 'description', 'best_time_to_visit', 'how_to_reach',
     'major_attractions', 'entry_fee_text', 'opening_hours_text',
@@ -198,6 +207,7 @@ def validate_all_datasets(base_dir='.'):
     place_names_seen = set()
     phase1_serials = []
     phase2_serials = []
+    phase3_serials = []
     for row_num, row in core_rows:
         sn_str = row.get('serial_no', '')
         sn = None
@@ -243,6 +253,13 @@ def validate_all_datasets(base_dir='.'):
                 )
             if sn is not None:
                 phase2_serials.append(sn)
+        elif phase_val == 'Phase 3: Southern India':
+            if state_val and state_val not in PHASE_3_STATES:
+                all_errors.append(
+                    f"destination_core.csv (Row {row_num}): State/UT '{state_val}' is outside Phase 3 geographical scope."
+                )
+            if sn is not None:
+                phase3_serials.append(sn)
 
         pname_key = row.get('place_name', '').lower()
         if pname_key:
@@ -269,6 +286,11 @@ def validate_all_datasets(base_dir='.'):
         if sorted(phase2_serials) != list(range(71, 71 + len(phase2_serials))):
             all_errors.append(
                 f"destination_core.csv: Phase 2 serial_no range must be consecutive starting at 71 (expected 71..{70 + len(phase2_serials)})."
+            )
+    if phase2_serials and phase3_serials:
+        if sorted(phase3_serials) != list(range(141, 141 + len(phase3_serials))):
+            all_errors.append(
+                f"destination_core.csv: Phase 3 serial_no range must be consecutive starting at 141 (expected 141..{140 + len(phase3_serials)})."
             )
 
     # 3. Validate destination_details

@@ -139,3 +139,73 @@ serial_no,destination_id,place_name,locality_city,district,state_ut,category,pha
 138,214,"Chaturdasha Devata Temple, Old Agartala",Puratan (Old) Agartala / Khayerpur,West Tripura,Tripura,Temple Complex,"Phase 2: Central, Maharashtra, Islands & Northeast",Northeast India,Tripuri Indigenous-Hindu Syncretic
 139,215,"Kasba Kali Temple, Kamalasagar",Kasba (Kamalasagar),Sepahijala,Tripura,Shakta & Devi Temple,"Phase 2: Central, Maharashtra, Islands & Northeast",Northeast India,Hindu - Shakta
 140,216,"Bhubaneswari Temple, Udaipur, Tripura","Rajnagar, Udaipur",Gomati,Tripura,Shakta & Devi Temple,"Phase 2: Central, Maharashtra, Islands & Northeast",Northeast India,Hindu - Shakta
+141,217,"Sri Kalahasteeswara Temple, Srikalahasti",Srikalahasti,Tirupati,Andhra Pradesh,Shaiva Temple,Phase 3: Southern India,Southern India,Hindu - Shaiva (Pancha Bhoota Sthalam - Vayu)
+142,218,"Kanaka Durga Temple, Vijayawada","Indrakeeladri Hill, Vijayawada",NTR,Andhra Pradesh,Shakta & Devi Temple,Phase 3: Southern India,Southern India,Hindu - Shakta (Shakti Peetha)
+143,219,Simhachalam Varaha Lakshmi Narasimha Swamy Temple,Simhachalam,Visakhapatnam,Andhra Pradesh,Vaishnava Temple,Phase 3: Southern India,Southern India,Hindu - Vaishnava
+144,220,Ahobilam Nava Narasimha Temple Complex,Ahobilam (Allagadda),Nandyal,Andhra Pradesh,Temple Complex,Phase 3: Southern India,Southern India,Hindu - Vaishnava (Sri Vaishnava Divya Desam)
+145,221,"Mahanandiswara Swamy Temple, Mahanandi",Mahanandi,Nandyal,Andhra Pradesh,Shaiva Temple,Phase 3: Southern India,Southern India,Hindu - Shaiva (Nava Nandi)
+146,222,Yaganti Uma Maheswara Temple,Yaganti (Banaganapalle),Nandyal,Andhra Pradesh,Shaiva Temple,Phase 3: Southern India,Southern India,Hindu - Shaiva (with Vaishnava Architectural Idiom)
+147,223,"Sri Mallikarjuna Swamy Temple, Srisailam",Srisailam,Nandyal,Andhra Pradesh,Shaiva Temple,Phase 3: Southern India,Southern India,Hindu - Shaiva (Jyotirlinga) & Shakta (Shakti Peetha)
+148,224,Draksharamam Bhimeswara Swamy Temple,Draksharamam,Dr. B. R. Ambedkar Konaseema,Andhra Pradesh,Shaiva Temple,Phase 3: Southern India,Southern India,Hindu - Shaiva (Pancharama Kshetra) & Shakta
+149,225,Antarvedi Lakshmi Narasimha Swamy Temple,Antarvedi,Dr. B. R. Ambedkar Konaseema,Andhra Pradesh,Vaishnava Temple,Phase 3: Southern India,Southern India,Hindu - Vaishnava
+150,226,"Sri Golingeswara Swamy Temple, Biccavolu",Biccavolu,East Godavari,Andhra Pradesh,Shaiva Temple,Phase 3: Southern India,Southern India,Hindu - Shaiva (Early Eastern Chalukya)
+151,227,Pushpagiri Temple Complex,Pushpagiri,YSR Kadapa,Andhra Pradesh,Temple Complex,Phase 3: Southern India,Southern India,Hindu - Shaiva & Vaishnava (Harihara Syncretic)
+152,228,"Sri Kurmanathaswamy Temple, Srikurmam",Srikurmam (Gara),Srikakulam,Andhra Pradesh,Vaishnava Temple,Phase 3: Southern India,Southern India,Hindu - Vaishnava (Kurma Avatar)
+153,229,"Sri Puruhutika Devi Temple, Pithapuram",Pithapuram,Kakinada,Andhra Pradesh,Shakta & Devi Temple,Phase 3: Southern India,Southern India,Hindu - Shakta (Ashtadasha Shakti Peetha)
+154,230,"Thousand Pillar Temple, Hanamkonda",Hanamkonda,Hanumakonda,Telangana,Temple Complex,Phase 3: Southern India,Southern India,"Hindu - Shaiva, Vaishnava & Saura (Trikutalayam)"
+155,231,"Bhadrakali Temple, Warangal",Warangal (near Bhadrakali Lake),Warangal,Telangana,Shakta & Devi Temple,Phase 3: Southern India,Southern India,Hindu - Shakta
+156,232,"Jogulamba Temple, Alampur",Alampur,Jogulamba Gadwal,Telangana,Shakta & Devi Temple,Phase 3: Southern India,Southern India,Hindu - Shakta (Ashtadasha Shakti Peetha)
+157,233,Yadadri Lakshmi Narasimha Swamy Temple,Yadagirigutta,Yadadri Bhuvanagiri,Telangana,Vaishnava Temple,Phase 3: Southern India,Southern India,Hindu - Vaishnava (Pancharatra Agama)
+158,234,Chilkur Balaji Temple,Chilkur (near Osman Sagar),Rangareddy,Telangana,Vaishnava Temple,Phase 3: Southern India,Southern India,Hindu - Vaishnava
+159,235,Kondagattu Anjaneya Swamy Temple,"Muthyampet, Mallial",Jagtial,Telangana,Pilgrimage Shrine,Phase 3: Southern India,Southern India,Hindu - Vaishnava / Hanuman Bhakti
+160,236,"Gnana Saraswati Temple, Basar",Basar (Basara),Nirmal,Telangana,Shakta & Devi Temple,Phase 3: Southern India,Southern India,Hindu - Shakta / Vidya (Saraswati)
+161,237,"Sri Raja Rajeshwara Swamy Temple, Vemulawada",Vemulawada,Rajanna Sircilla,Telangana,Shaiva Temple,Phase 3: Southern India,Southern India,Hindu - Shaiva
+162,238,"Sri Lakshmi Narasimha Swamy Temple, Dharmapuri",Dharmapuri,Jagtial,Telangana,Vaishnava Temple,Phase 3: Southern India,Southern India,Hindu - Vaishnava (Nava Narasimha)
+163,239,"Kaleshwara Mukteswara Swamy Temple, Kaleshwaram",Kaleshwaram,Jayashankar Bhupalpally,Telangana,Shaiva Temple,Phase 3: Southern India,Southern India,Hindu - Shaiva (Trilinga Kshetra)
+164,240,"Chaya Someswara Temple, Panagal",Panagal,Nalgonda,Telangana,Shaiva Temple,Phase 3: Southern India,Southern India,Hindu - Shaiva (Trikutalayam)
+165,241,Edupayala Vana Durga Bhavani Temple,Nagasanpalli (Papannapet),Medak,Telangana,Shakta & Devi Temple,Phase 3: Southern India,Southern India,Hindu - Shakta (Riverine Rock Shrine)
+166,242,"Sri Manjunatha Temple, Dharmasthala",Dharmasthala,Dakshina Kannada,Karnataka,Shaiva Temple,Phase 3: Southern India,Southern India,Hindu-Jain Syncretic / Shaiva
+167,243,Kukke Subramanya Temple,Subramanya,Dakshina Kannada,Karnataka,Pilgrimage Shrine,Phase 3: Southern India,Southern India,Hindu - Kaumara / Naga Worship
+168,244,Udupi Sri Krishna Matha,Udupi,Udupi,Karnataka,Vaishnava Temple,Phase 3: Southern India,Southern India,Hindu - Vaishnava (Dvaita / Ashta Matha)
+169,245,"Mahabaleshwar Temple, Gokarna",Gokarna,Uttara Kannada,Karnataka,Shaiva Temple,Phase 3: Southern India,Southern India,Hindu - Shaiva (Mukti Sthala)
+170,246,"Sri Mookambika Temple, Kollur",Kollur (Byndoor),Udupi,Karnataka,Shakta & Devi Temple,Phase 3: Southern India,Southern India,Hindu - Shakta / Advaita (Mukti Sthala)
+171,247,Sringeri Sharadamba Temple,Sringeri,Chikkamagaluru,Karnataka,Shakta & Devi Temple,Phase 3: Southern India,Southern India,Hindu - Advaita Vedanta / Shakta
+172,248,"Hoysaleswara Temple, Halebidu",Halebidu,Hassan,Karnataka,Shaiva Temple,Phase 3: Southern India,Southern India,Hindu - Shaiva (Hoysala Masterpiece)
+173,249,"Lakshmi Devi Temple, Doddagaddavalli",Doddagaddavalli,Hassan,Karnataka,Shakta & Devi Temple,Phase 3: Southern India,Southern India,Hindu - Shakta / Vaishnava & Shaiva (Chatushkuta)
+174,250,Varanga Kere Basadi,Varanga (Karkala),Udupi,Karnataka,Jain Temple,Phase 3: Southern India,Southern India,Jain - Digambara (Chaturmukha Lake Basadi)
+175,251,"Amrutesvara Temple, Amruthapura",Amruthapura (Tarikere),Chikkamagaluru,Karnataka,Shaiva Temple,Phase 3: Southern India,Southern India,Hindu - Shaiva (Hoysala)
+176,252,"Mahadeva Temple, Itagi",Itagi (Yelburga),Koppal,Karnataka,Shaiva Temple,Phase 3: Southern India,Southern India,Hindu - Shaiva (Kalyani Chalukya)
+177,253,"Trikuteshwara Temple, Gadag",Gadag,Gadag,Karnataka,Temple Complex,Phase 3: Southern India,Southern India,Hindu - Shaiva & Saraswati (Kalyani Chalukya)
+178,254,"Banashankari Amma Temple, Badami","Cholachagudda, near Badami",Bagalkot,Karnataka,Shakta & Devi Temple,Phase 3: Southern India,Southern India,Hindu - Shakta (Shakambhari Devi)
+179,255,Kudalasangama Basavanna Temple,Kudalasangama,Bagalkot,Karnataka,Shaiva Temple,Phase 3: Southern India,Southern India,Hindu - Lingayat / Virashaiva (Basavanna Legacy)
+180,256,Sree Padmanabhaswamy Temple,"East Fort, Thiruvananthapuram",Thiruvananthapuram,Kerala,Vaishnava Temple,Phase 3: Southern India,Southern India,Hindu - Vaishnava (Sri Vaishnava Divya Desam)
+181,257,Guruvayur Sri Krishna Temple,Guruvayur,Thrissur,Kerala,Vaishnava Temple,Phase 3: Southern India,Southern India,Hindu - Vaishnava (Abhimana Kshetram)
+182,258,"Vadakkunnathan Temple, Thrissur","Thekkinkadu Maidan, Thrissur",Thrissur,Kerala,Shaiva Temple,Phase 3: Southern India,Southern India,Hindu - Shaiva (Classical Kerala Timber-Stone)
+183,259,Sabarimala Sree Dharma Sastha Temple,Sabarimala (via Pamba),Pathanamthitta,Kerala,Pilgrimage Shrine,Phase 3: Southern India,Southern India,Hindu - Ayyappa / Sastha (Seasonal Forest Pilgrimage)
+184,260,Chottanikkara Bhagavathy Temple,Chottanikkara,Ernakulam,Kerala,Shakta & Devi Temple,Phase 3: Southern India,Southern India,Hindu - Shakta (Kerala Adi Parashakti)
+185,261,Vaikom Mahadeva Temple,Vaikom,Kottayam,Kerala,Shaiva Temple,Phase 3: Southern India,Southern India,Hindu - Shaiva (Kashi of the South)
+186,262,Thirunelli Maha Vishnu Temple,Thirunelli (Brahmagiri Hills),Wayanad,Kerala,Vaishnava Temple,Phase 3: Southern India,Southern India,Hindu - Vaishnava (Abhimana Kshetram)
+187,263,Ananthapura Lake Temple,Ananthapura (Kumbla),Kasaragod,Kerala,Vaishnava Temple,Phase 3: Southern India,Southern India,Hindu - Vaishnava (Moolasthanam Tradition)
+188,264,Aranmula Parthasarathy Temple,Aranmula,Pathanamthitta,Kerala,Vaishnava Temple,Phase 3: Southern India,Southern India,Hindu - Vaishnava (Sri Vaishnava Divya Desam)
+189,265,Koodalmanikyam Bharatha Temple,Irinjalakuda,Thrissur,Kerala,Vaishnava Temple,Phase 3: Southern India,Southern India,Hindu - Vaishnava (Unique Bharata Shrine)
+190,266,Mannarasala Sree Nagaraja Temple,Haripad,Alappuzha,Kerala,Pilgrimage Shrine,Phase 3: Southern India,Southern India,Hindu - Naga / Serpent Grove (Sacred Kavu)
+191,267,"Arunachaleswarar Temple, Tiruvannamalai",Tiruvannamalai,Tiruvannamalai,Tamil Nadu,Shaiva Temple,Phase 3: Southern India,Southern India,Hindu - Shaiva (Pancha Bhoota Sthalam - Agni)
+192,268,"Ekambareswarar Temple, Kanchipuram",Kanchipuram,Kanchipuram,Tamil Nadu,Shaiva Temple,Phase 3: Southern India,Southern India,Hindu - Shaiva (Pancha Bhoota Sthalam - Prithvi)
+193,269,"Kailasanathar Temple, Kanchipuram",Kanchipuram,Kanchipuram,Tamil Nadu,Shaiva Temple,Phase 3: Southern India,Southern India,Hindu - Shaiva (Early Pallava Structural Sandstone)
+194,270,"Nataraja Temple, Chidambaram",Chidambaram,Cuddalore,Tamil Nadu,Shaiva Temple,Phase 3: Southern India,Southern India,Hindu - Shaiva (Pancha Bhoota Sthalam - Akasha)
+195,271,"Airavatesvara Temple, Darasuram",Darasuram (Kumbakonam),Thanjavur,Tamil Nadu,Shaiva Temple,Phase 3: Southern India,Southern India,Hindu - Shaiva (Great Living Chola Temple)
+196,272,"Brihadisvara Temple, Gangaikonda Cholapuram",Gangaikonda Cholapuram,Ariyalur,Tamil Nadu,Shaiva Temple,Phase 3: Southern India,Southern India,Hindu - Shaiva (Great Living Chola Temple)
+197,273,"Jambukeswarar Temple, Thiruvanaikaval","Thiruvanaikaval, Srirangam",Tiruchirappalli,Tamil Nadu,Shaiva Temple,Phase 3: Southern India,Southern India,Hindu - Shaiva (Pancha Bhoota Sthalam - Appu)
+198,274,"Sri Ranganathaswamy Temple, Srirangam",Srirangam,Tiruchirappalli,Tamil Nadu,Vaishnava Temple,Phase 3: Southern India,Southern India,Hindu - Vaishnava (1st Divya Desam - Bhooloka Vaikuntam)
+199,275,"Dhandayuthapani Swamy Temple, Palani","Sivagiri Hill, Palani",Dindigul,Tamil Nadu,Pilgrimage Shrine,Phase 3: Southern India,Southern India,Hindu - Kaumara (Arupadai Veedu - 3rd Abode)
+200,276,"Subramaniya Swamy Temple, Tiruchendur",Tiruchendur,Thoothukudi,Tamil Nadu,Pilgrimage Shrine,Phase 3: Southern India,Southern India,Hindu - Kaumara (Arupadai Veedu - 2nd Abode)
+201,277,"Andal Rengamannar Temple, Srivilliputhur",Srivilliputhur,Virudhunagar,Tamil Nadu,Vaishnava Temple,Phase 3: Southern India,Southern India,Hindu - Vaishnava (Sri Vaishnava Divya Desam)
+202,278,"Nellaiappar Temple, Tirunelveli",Tirunelveli Town,Tirunelveli,Tamil Nadu,Shaiva Temple,Phase 3: Southern India,Southern India,Hindu - Shaiva (Pancha Sabha - Tamira Sabha)
+203,279,"Karpaga Vinayagar Temple, Pillayarpatti",Pillayarpatti (Thiruppathur),Sivaganga,Tamil Nadu,Rock-Cut & Cave Temple,Phase 3: Southern India,Southern India,Hindu - Ganapatya / Shaiva (Early Pandya Rock-Cut)
+204,280,"Vijayalaya Choleeswaram Temple, Narthamalai",Narthamalai,Pudukkottai,Tamil Nadu,Shaiva Temple,Phase 3: Southern India,Southern India,Hindu - Shaiva (Muttaraiyar & Early Chola)
+205,281,"Manakula Vinayagar Temple, Puducherry","White Town, Puducherry",Puducherry,Puducherry,Pilgrimage Shrine,Phase 3: Southern India,Southern India,Hindu - Ganapatya
+206,282,"Vedapureeswarar Temple, Puducherry","M.G. Road, Heritage Town",Puducherry,Puducherry,Shaiva Temple,Phase 3: Southern India,Southern India,Hindu - Shaiva (Historic Rebuilt Sanctuary)
+207,283,"Thirukameswarar Temple, Villianur",Villianur,Puducherry,Puducherry,Shaiva Temple,Phase 3: Southern India,Southern India,Hindu - Shaiva (Medieval Chola Heritage)
+208,284,"Darbaranyeswarar Temple, Thirunallar",Thirunallar,Karaikal,Puducherry,Shaiva Temple,Phase 3: Southern India,Southern India,Hindu - Shaiva / Navagraha (Shani Sthalam)
+209,285,"Karaikal Ammaiyar Temple, Karaikal","Bharathiar Street, Karaikal",Karaikal,Puducherry,Pilgrimage Shrine,Phase 3: Southern India,Southern India,Hindu - Shaiva (Nayanmar Saint Punithavathi)
+210,286,"Puthalam Temple, Mahe","Puthalam, Mahe",Mahe,Puducherry,Shakta & Devi Temple,Phase 3: Southern India,Southern India,Hindu - Shakta / Malabar Theyyam Tradition
