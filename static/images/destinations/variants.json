@@ -12,16 +12,16 @@
     "width": 1280
   },
   "16": {
-    "height": 377,
+    "height": 960,
+    "width": 1280,
     "w400": {
       "filename": "16-vaishno-devi-400.webp",
       "width": 400
     },
     "w800": {
       "filename": "16-vaishno-devi-800.webp",
-      "width": 501
-    },
-    "width": 501
+      "width": 800
+    }
   },
   "20": {
     "height": 452,
@@ -97,6 +97,7 @@
   },
   "85": {
     "height": 960,
+    "width": 1280,
     "w400": {
       "filename": "85-dwarkadhish-temple-mathura-400.webp",
       "width": 400
@@ -104,8 +105,7 @@
     "w800": {
       "filename": "85-dwarkadhish-temple-mathura-800.webp",
       "width": 800
-    },
-    "width": 1280
+    }
   },
   "86": {
     "height": 1707,
@@ -192,16 +192,16 @@
     "width": 1280
   },
   "93": {
-    "height": 428,
+    "height": 413,
+    "width": 550,
     "w400": {
       "filename": "93-lalita-devi-temple-naimisharanya-400.webp",
       "width": 400
     },
     "w800": {
       "filename": "93-lalita-devi-temple-naimisharanya-800.webp",
-      "width": 640
-    },
-    "width": 640
+      "width": 550
+    }
   },
   "94": {
     "height": 600,
@@ -240,7 +240,8 @@
     "width": 1280
   },
   "97": {
-    "height": 960,
+    "height": 1280,
+    "width": 960,
     "w400": {
       "filename": "97-gauri-shankar-temple-delhi-400.webp",
       "width": 400
@@ -248,8 +249,7 @@
     "w800": {
       "filename": "97-gauri-shankar-temple-delhi-800.webp",
       "width": 800
-    },
-    "width": 1280
+    }
   },
   "98": {
     "height": 853,
@@ -286,6 +286,18 @@
       "width": 800
     },
     "width": 1280
+  },
+  "101": {
+    "height": 1280,
+    "width": 960,
+    "w400": {
+      "filename": "101-bhadrakali-temple-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "101-bhadrakali-temple-800.webp",
+      "width": 800
+    }
   },
   "102": {
     "height": 960,
@@ -576,19 +588,20 @@
     "width": 1280
   },
   "126": {
-    "height": 749,
+    "height": 779,
+    "width": 600,
     "w400": {
       "filename": "126-naina-devi-temple-bilaspur-400.webp",
       "width": 400
     },
     "w800": {
       "filename": "126-naina-devi-temple-bilaspur-800.webp",
-      "width": 800
-    },
-    "width": 1280
+      "width": 600
+    }
   },
   "127": {
-    "height": 990,
+    "height": 853,
+    "width": 1280,
     "w400": {
       "filename": "127-bhimakali-temple-sarahan-400.webp",
       "width": 400
@@ -596,8 +609,7 @@
     "w800": {
       "filename": "127-bhimakali-temple-sarahan-800.webp",
       "width": 800
-    },
-    "width": 1280
+    }
   },
   "128": {
     "height": 853,
@@ -660,7 +672,8 @@
     "width": 1280
   },
   "133": {
-    "height": 733,
+    "height": 960,
+    "width": 1280,
     "w400": {
       "filename": "133-jageshwar-dham-400.webp",
       "width": 400
@@ -668,8 +681,7 @@
     "w800": {
       "filename": "133-jageshwar-dham-800.webp",
       "width": 800
-    },
-    "width": 1280
+    }
   },
   "134": {
     "height": 720,
@@ -684,7 +696,8 @@
     "width": 1280
   },
   "135": {
-    "height": 719,
+    "height": 960,
+    "width": 1280,
     "w400": {
       "filename": "135-vaidyanath-temple-baijnath-400.webp",
       "width": 400
@@ -692,8 +705,7 @@
     "w800": {
       "filename": "135-vaidyanath-temple-baijnath-800.webp",
       "width": 800
-    },
-    "width": 1280
+    }
   },
   "136": {
     "height": 960,
@@ -768,7 +780,8 @@
     "width": 1280
   },
   "142": {
-    "height": 1280,
+    "height": 960,
+    "width": 1280,
     "w400": {
       "filename": "142-kheer-bhawani-temple-400.webp",
       "width": 400
@@ -776,20 +789,19 @@
     "w800": {
       "filename": "142-kheer-bhawani-temple-800.webp",
       "width": 800
-    },
-    "width": 1280
+    }
   },
   "143": {
-    "height": 1282,
+    "height": 740,
+    "width": 518,
     "w400": {
       "filename": "143-raghunath-temple-jammu-400.webp",
       "width": 400
     },
     "w800": {
       "filename": "143-raghunath-temple-jammu-800.webp",
-      "width": 800
-    },
-    "width": 1280
+      "width": 518
+    }
   },
   "144": {
     "height": 960,
@@ -901,6 +913,7 @@
   },
   "153": {
     "height": 960,
+    "width": 1280,
     "w400": {
       "filename": "153-gauri-shankar-bhedaghat-400.webp",
       "width": 400
@@ -908,8 +921,7 @@
     "w800": {
       "filename": "153-gauri-shankar-bhedaghat-800.webp",
       "width": 800
-    },
-    "width": 1280
+    }
   },
   "154": {
     "height": 1513,
@@ -946,6 +958,18 @@
       "width": 800
     },
     "width": 1280
+  },
+  "157": {
+    "height": 960,
+    "width": 1280,
+    "w400": {
+      "filename": "157-dashavatara-temple-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "157-dashavatara-temple-800.webp",
+      "width": 800
+    }
   },
   "158": {
     "height": 960,
@@ -984,7 +1008,8 @@
     "width": 1280
   },
   "162": {
-    "height": 2475,
+    "height": 723,
+    "width": 1280,
     "w400": {
       "filename": "162-lakshman-temple-sirpur-400.webp",
       "width": 400
@@ -992,8 +1017,7 @@
     "w800": {
       "filename": "162-lakshman-temple-sirpur-800.webp",
       "width": 800
-    },
-    "width": 1011
+    }
   },
   "163": {
     "height": 960,
@@ -1006,6 +1030,18 @@
       "width": 800
     },
     "width": 1280
+  },
+  "164": {
+    "height": 960,
+    "width": 1280,
+    "w400": {
+      "filename": "164-gandheshwar-temple-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "164-gandheshwar-temple-800.webp",
+      "width": 800
+    }
   },
   "165": {
     "height": 960,
@@ -1247,6 +1283,18 @@
     },
     "width": 1280
   },
+  "185": {
+    "height": 848,
+    "width": 1280,
+    "w400": {
+      "filename": "185-ekvira-devi-temple-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "185-ekvira-devi-temple-800.webp",
+      "width": 800
+    }
+  },
   "186": {
     "height": 1707,
     "w400": {
@@ -1308,7 +1356,8 @@
     "width": 1280
   },
   "194": {
-    "height": 1806,
+    "height": 1280,
+    "width": 960,
     "w400": {
       "filename": "194-sukreswar-temple-guwahati-400.webp",
       "width": 400
@@ -1316,8 +1365,7 @@
     "w800": {
       "filename": "194-sukreswar-temple-guwahati-800.webp",
       "width": 800
-    },
-    "width": 1280
+    }
   },
   "195": {
     "height": 960,
@@ -1439,6 +1487,18 @@
     },
     "width": 1280
   },
+  "208": {
+    "height": 853,
+    "width": 1280,
+    "w400": {
+      "filename": "208-shri-gopinath-temple-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "208-shri-gopinath-temple-800.webp",
+      "width": 800
+    }
+  },
   "211": {
     "height": 718,
     "w400": {
@@ -1488,7 +1548,8 @@
     "width": 1280
   },
   "215": {
-    "height": 960,
+    "height": 1280,
+    "width": 960,
     "w400": {
       "filename": "215-kasba-kali-kamalasagar-400.webp",
       "width": 400
@@ -1496,8 +1557,7 @@
     "w800": {
       "filename": "215-kasba-kali-kamalasagar-800.webp",
       "width": 800
-    },
-    "width": 1280
+    }
   },
   "216": {
     "height": 857,
@@ -1536,7 +1596,8 @@
     "width": 1280
   },
   "219": {
-    "height": 1466,
+    "height": 1280,
+    "width": 960,
     "w400": {
       "filename": "219-simhachalam-varaha-lakshmi-narasimha-swamy-temple-400.webp",
       "width": 400
@@ -1544,8 +1605,7 @@
     "w800": {
       "filename": "219-simhachalam-varaha-lakshmi-narasimha-swamy-temple-800.webp",
       "width": 800
-    },
-    "width": 1280
+    }
   },
   "220": {
     "height": 960,
@@ -1572,7 +1632,8 @@
     "width": 1116
   },
   "222": {
-    "height": 1707,
+    "height": 718,
+    "width": 1280,
     "w400": {
       "filename": "222-yaganti-uma-maheswara-temple-400.webp",
       "width": 400
@@ -1580,8 +1641,7 @@
     "w800": {
       "filename": "222-yaganti-uma-maheswara-temple-800.webp",
       "width": 800
-    },
-    "width": 1280
+    }
   },
   "223": {
     "height": 960,
@@ -1618,6 +1678,18 @@
       "width": 662
     },
     "width": 662
+  },
+  "226": {
+    "height": 917,
+    "width": 1280,
+    "w400": {
+      "filename": "226-sri-golingeswara-swamy-temple-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "226-sri-golingeswara-swamy-temple-800.webp",
+      "width": 800
+    }
   },
   "227": {
     "height": 721,
@@ -1680,7 +1752,8 @@
     "width": 1280
   },
   "232": {
-    "height": 960,
+    "height": 854,
+    "width": 1280,
     "w400": {
       "filename": "232-jogulamba-temple-alampur-400.webp",
       "width": 400
@@ -1688,8 +1761,7 @@
     "w800": {
       "filename": "232-jogulamba-temple-alampur-800.webp",
       "width": 800
-    },
-    "width": 1280
+    }
   },
   "233": {
     "height": 960,
@@ -1714,6 +1786,18 @@
       "width": 640
     },
     "width": 640
+  },
+  "235": {
+    "height": 1280,
+    "width": 960,
+    "w400": {
+      "filename": "235-kondagattu-anjaneya-swamy-temple-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "235-kondagattu-anjaneya-swamy-temple-800.webp",
+      "width": 800
+    }
   },
   "236": {
     "height": 768,
@@ -1956,7 +2040,8 @@
     "width": 1280
   },
   "256": {
-    "height": 768,
+    "height": 776,
+    "width": 1280,
     "w400": {
       "filename": "256-sree-padmanabhaswamy-temple-400.webp",
       "width": 400
@@ -1964,8 +2049,7 @@
     "w800": {
       "filename": "256-sree-padmanabhaswamy-temple-800.webp",
       "width": 800
-    },
-    "width": 1024
+    }
   },
   "257": {
     "height": 604,
@@ -2101,6 +2185,7 @@
   },
   "268": {
     "height": 960,
+    "width": 1280,
     "w400": {
       "filename": "268-ekambareswarar-temple-kanchipuram-400.webp",
       "width": 400
@@ -2108,11 +2193,11 @@
     "w800": {
       "filename": "268-ekambareswarar-temple-kanchipuram-800.webp",
       "width": 800
-    },
-    "width": 1280
+    }
   },
   "269": {
-    "height": 852,
+    "height": 720,
+    "width": 1280,
     "w400": {
       "filename": "269-kailasanathar-temple-kanchipuram-400.webp",
       "width": 400
@@ -2120,8 +2205,7 @@
     "w800": {
       "filename": "269-kailasanathar-temple-kanchipuram-800.webp",
       "width": 800
-    },
-    "width": 1280
+    }
   },
   "270": {
     "height": 1171,
@@ -2220,7 +2304,8 @@
     "width": 1280
   },
   "278": {
-    "height": 864,
+    "height": 1280,
+    "width": 960,
     "w400": {
       "filename": "278-nellaiappar-temple-tirunelveli-400.webp",
       "width": 400
@@ -2228,8 +2313,7 @@
     "w800": {
       "filename": "278-nellaiappar-temple-tirunelveli-800.webp",
       "width": 800
-    },
-    "width": 1280
+    }
   },
   "279": {
     "height": 960,
@@ -2328,7 +2412,8 @@
     "width": 1280
   },
   "288": {
-    "height": 591,
+    "height": 853,
+    "width": 1280,
     "w400": {
       "filename": "288-kalighat-kali-temple-400.webp",
       "width": 400
@@ -2336,8 +2421,7 @@
     "w800": {
       "filename": "288-kalighat-kali-temple-800.webp",
       "width": 800
-    },
-    "width": 1280
+    }
   },
   "290": {
     "height": 480,
@@ -2664,7 +2748,8 @@
     "width": 1166
   },
   "318": {
-    "height": 960,
+    "height": 853,
+    "width": 1280,
     "w400": {
       "filename": "318-ekteswar-temple-400.webp",
       "width": 400
@@ -2672,8 +2757,7 @@
     "w800": {
       "filename": "318-ekteswar-temple-800.webp",
       "width": 800
-    },
-    "width": 1280
+    }
   },
   "319": {
     "height": 1920,
@@ -2759,8 +2843,21 @@
     },
     "width": 1280
   },
+  "326": {
+    "height": 1280,
+    "width": 851,
+    "w400": {
+      "filename": "326-madan-gopal-jiu-temple-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "326-madan-gopal-jiu-temple-800.webp",
+      "width": 800
+    }
+  },
   "327": {
-    "height": 1707,
+    "height": 853,
+    "width": 1280,
     "w400": {
       "filename": "327-lingaraj-temple-400.webp",
       "width": 400
@@ -2768,8 +2865,7 @@
     "w800": {
       "filename": "327-lingaraj-temple-800.webp",
       "width": 800
-    },
-    "width": 1280
+    }
   },
   "328": {
     "height": 943,
@@ -2869,6 +2965,7 @@
   },
   "336": {
     "height": 960,
+    "width": 1280,
     "w400": {
       "filename": "336-samaleswari-temple-400.webp",
       "width": 400
@@ -2876,8 +2973,7 @@
     "w800": {
       "filename": "336-samaleswari-temple-800.webp",
       "width": 800
-    },
-    "width": 1280
+    }
   },
   "337": {
     "height": 888,
@@ -2940,7 +3036,8 @@
     "width": 1280
   },
   "343": {
-    "height": 720,
+    "height": 960,
+    "width": 1280,
     "w400": {
       "filename": "343-bhadrakali-temple-itkhori-400.webp",
       "width": 400
@@ -2948,8 +3045,19 @@
     "w800": {
       "filename": "343-bhadrakali-temple-itkhori-800.webp",
       "width": 800
+    }
+  },
+  "344": {
+    "height": 679,
+    "width": 854,
+    "w400": {
+      "filename": "344-amreshwar-dham-temple-400.webp",
+      "width": 400
     },
-    "width": 1280
+    "w800": {
+      "filename": "344-amreshwar-dham-temple-800.webp",
+      "width": 800
+    }
   },
   "345": {
     "height": 960,
@@ -2964,7 +3072,8 @@
     "width": 1280
   },
   "346": {
-    "height": 856,
+    "height": 960,
+    "width": 1280,
     "w400": {
       "filename": "346-vishnupad-temple-400.webp",
       "width": 400
@@ -2972,8 +3081,7 @@
     "w800": {
       "filename": "346-vishnupad-temple-800.webp",
       "width": 800
-    },
-    "width": 1280
+    }
   },
   "347": {
     "height": 853,
@@ -2988,16 +3096,16 @@
     "width": 1280
   },
   "349": {
-    "height": 720,
+    "height": 1024,
+    "width": 768,
     "w400": {
       "filename": "349-indradamneshwar-mahadev-temple-ashok-dham-400.webp",
       "width": 400
     },
     "w800": {
       "filename": "349-indradamneshwar-mahadev-temple-ashok-dham-800.webp",
-      "width": 800
-    },
-    "width": 1280
+      "width": 768
+    }
   },
   "350": {
     "height": 1008,
@@ -3061,6 +3169,7 @@
   },
   "355": {
     "height": 960,
+    "width": 1280,
     "w400": {
       "filename": "355-rukmini-devi-temple-dwarka-400.webp",
       "width": 400
@@ -3068,8 +3177,7 @@
     "w800": {
       "filename": "355-rukmini-devi-temple-dwarka-800.webp",
       "width": 800
-    },
-    "width": 1280
+    }
   },
   "356": {
     "height": 2275,
@@ -3144,7 +3252,8 @@
     "width": 1280
   },
   "362": {
-    "height": 974,
+    "height": 960,
+    "width": 1280,
     "w400": {
       "filename": "362-mahadeva-temple-tambdi-surla-400.webp",
       "width": 400
@@ -3152,20 +3261,19 @@
     "w800": {
       "filename": "362-mahadeva-temple-tambdi-surla-800.webp",
       "width": 800
-    },
-    "width": 1280
+    }
   },
   "363": {
-    "height": 706,
+    "height": 1161,
+    "width": 1080,
     "w400": {
       "filename": "363-salasar-balaji-temple-400.webp",
       "width": 400
     },
     "w800": {
       "filename": "363-salasar-balaji-temple-800.webp",
-      "width": 522
-    },
-    "width": 522
+      "width": 800
+    }
   },
   "364": {
     "height": 960,
@@ -3180,19 +3288,20 @@
     "width": 1280
   },
   "365": {
-    "height": 1313,
+    "height": 578,
+    "width": 770,
     "w400": {
       "filename": "365-mehandipur-balaji-temple-400.webp",
       "width": 400
     },
     "w800": {
       "filename": "365-mehandipur-balaji-temple-800.webp",
-      "width": 800
-    },
-    "width": 1036
+      "width": 770
+    }
   },
   "366": {
-    "height": 942,
+    "height": 851,
+    "width": 1280,
     "w400": {
       "filename": "366-govind-dev-ji-temple-400.webp",
       "width": 400
@@ -3200,8 +3309,7 @@
     "w800": {
       "filename": "366-govind-dev-ji-temple-800.webp",
       "width": 800
-    },
-    "width": 1024
+    }
   },
   "368": {
     "height": 1086,
@@ -3216,7 +3324,8 @@
     "width": 1280
   },
   "369": {
-    "height": 720,
+    "height": 960,
+    "width": 1280,
     "w400": {
       "filename": "369-ram-tirath-valmiki-temple-400.webp",
       "width": 400
@@ -3224,8 +3333,7 @@
     "w800": {
       "filename": "369-ram-tirath-valmiki-temple-800.webp",
       "width": 800
-    },
-    "width": 1280
+    }
   },
   "370": {
     "height": 1280,

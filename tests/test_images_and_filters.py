@@ -42,9 +42,8 @@ class TestImagesAndFilters(unittest.TestCase):
         self.assertEqual(len(csv_records), 300, "destination_core.csv must contain exactly 300 active temple records (70 P1 + 70 P2 + 70 P3 + 90 P4)")
 
         pending_ids = {
-            101, 157, 161, 164, 185, 188, 189, 190, 203, 205, 207, 208, 209, 210,
-            226, 235, 286,
-            289, 310, 326, 341, 344, 348, 367, 374, 376,
+            161, 188, 189, 190, 203, 205, 207, 209, 210,
+            286, 289, 310, 341, 348, 367, 374, 376,
         }
         for row in csv_records:
             dest_id = int(row['destination_id'])
