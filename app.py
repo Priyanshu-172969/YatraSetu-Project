@@ -61,6 +61,7 @@ ALLOWED_CATEGORIES = [
     'Buddhist Temple',
     'Rock-Cut & Cave Temple',
     'Temple Complex',
+    'Historic Temple',
     'Brahma Temple',
     'Pilgrimage Shrine',
     'Heritage',

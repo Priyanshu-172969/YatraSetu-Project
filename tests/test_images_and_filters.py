@@ -43,7 +43,7 @@ class TestImagesAndFilters(unittest.TestCase):
 
         pending_ids = {
             161, 188, 189, 190, 203, 205, 207, 209, 210,
-            286, 289, 310, 341, 348, 367, 374, 376,
+            286, 289, 341, 348, 363, 367, 374, 376,
         }
         for row in csv_records:
             dest_id = int(row['destination_id'])

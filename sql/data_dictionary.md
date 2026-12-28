@@ -5,7 +5,7 @@ No destructive statements exist in `sql/schema.sql` or `sql/migrations/v3_001_mu
 
 ---
 
-## 1. `destination_core` (Public Temple Heritage Catalog — 300 CSV rows: Phases 1–4; 140 currently applied in local MySQL pending `--apply`)
+## 1. `destination_core` (Public Temple Heritage Catalog — 300 CSV rows: Phases 1–4; 140 currently applied in local MySQL pending approved backup & upsert)
 | Column | Type | Null | Key / Constraint | Description |
 |---|---|---|---|---|
 | `destination_id` | `INT` | NO | PK, AUTO_INCREMENT | Permanent internal temple primary key (Phase 1: `15, 16, 20, 72, 81–146`; Phase 2: `147–216`; Phase 3: `217–286`; Phase 4: `287–376`; never renumbered) |

@@ -1763,11 +1763,11 @@
     "destination_id": 262,
     "place_name": "Thirunelli Maha Vishnu Temple",
     "filename": "262-thirunelli-maha-vishnu-temple.jpg",
-    "artist": "Shinekarthikeyan at English Wikipedia",
-    "license": "Public domain",
-    "license_url": "https://commons.wikimedia.org/wiki/Template:PD-user-en",
-    "source_url": "https://commons.wikimedia.org/wiki/File:Thirunelli_Temple,_Brahmagiri_2007.jpg",
-    "file_size_kb": 39.8
+    "artist": "Vijayakumarblathur",
+    "license": "CC BY-SA 3.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Thirunelli_temple_1.JPG",
+    "file_size_kb": 284.0
   },
   {
     "destination_id": 263,
@@ -2218,6 +2218,16 @@
     "license_url": "https://creativecommons.org/licenses/by/4.0",
     "source_url": "https://commons.wikimedia.org/wiki/File:Siddheswari_Temple_at_Cooch_Behar_district_in_West_Bengal_01.jpg",
     "file_size_kb": 280.0
+  },
+  {
+    "destination_id": 310,
+    "place_name": "Dangar Ayee Temple",
+    "filename": "310-dangar-ayee-temple.jpg",
+    "artist": "Amitabha Gupta",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Dangar_Aye_Temple_Complex,_Siliguri_Road,_Cooch_Behar_Town,_West_Bengal,_India_01.jpg",
+    "file_size_kb": 306.6
   },
   {
     "destination_id": 311,
@@ -2718,16 +2728,6 @@
     "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
     "source_url": "https://commons.wikimedia.org/wiki/File:Mahadev_Temple_of_Tambdi_Surla.jpg",
     "file_size_kb": 508.1
-  },
-  {
-    "destination_id": 363,
-    "place_name": "Salasar Balaji Temple",
-    "filename": "363-salasar-balaji-temple.jpg",
-    "artist": "Urvashi9",
-    "license": "CC BY-SA 4.0",
-    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source_url": "https://commons.wikimedia.org/wiki/File:Salasar_Balaji.jpg",
-    "file_size_kb": 528.6
   },
   {
     "destination_id": 364,

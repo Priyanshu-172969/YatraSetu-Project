@@ -16,7 +16,7 @@ DEST_DIR = os.path.join(ROOT, 'static', 'images', 'destinations')
 
 PENDING_17 = {
     161, 188, 189, 190, 203, 205, 207, 209, 210,
-    286, 289, 310, 341, 348, 367, 374, 376,
+    286, 289, 341, 348, 363, 367, 374, 376,
 }
 
 DEAD_REMOVED_URLS = {
@@ -106,8 +106,9 @@ class TestPhase6QualityClosure(unittest.TestCase):
                 self.assertTrue(sp.netloc)
                 self.assertNotIn(su, DEAD_REMOVED_URLS)
 
-        # Disputed record & Phase 6 report consistency
-        self.assertIn('Uncertain', core_by_id[317]['temple_tradition'])
+        # Disputed record & Phase 6/6.1 report consistency
+        self.assertEqual(core_by_id[317]['category'], 'Historic Temple')
+        self.assertIn('Shaiva worship', core_by_id[317]['temple_tradition'])
         self.assertIn('Nil Mahadeb', det_by_id[320]['description'])
         self.assertIn('Kalika Purana', det_by_id[373]['description'])
         self.assertIn('oral', det_by_id[376]['description'].lower())

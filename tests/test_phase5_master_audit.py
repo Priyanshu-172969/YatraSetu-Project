@@ -50,8 +50,10 @@ class TestPhase5MasterAudit(unittest.TestCase):
         # Typo fix synced across CSV and image_metadata.json
         self.assertEqual(self.core[321]['place_name'], 'Radha Govinda Mandir, Cheliyama')
         self.assertEqual(self.meta[321]['place_name'], 'Radha Govinda Mandir, Cheliyama')
-        # Uncertain original affiliation documented for 317; dual naming for 320
-        self.assertIn('Uncertain', self.core[317]['temple_tradition'])
+        # Finalized Phase 6.1 classification for 317; dual naming for 320
+        self.assertEqual(self.core[317]['category'], 'Historic Temple')
+        self.assertIn('Shaiva worship', self.core[317]['temple_tradition'])
+        self.assertIn('Shakta/Bhagabati', self.core[317]['temple_tradition'])
         self.assertIn('Nil Mahadeb', self.details[320]['description'])
         self.assertIn('Shiva Linga', self.details[320]['description'])
         # Tambdi Surla district & post-2011 Dharbandora taluka verified

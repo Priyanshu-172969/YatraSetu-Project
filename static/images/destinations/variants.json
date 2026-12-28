@@ -2112,16 +2112,16 @@
     "width": 1280
   },
   "262": {
-    "height": 348,
+    "width": 1280,
+    "height": 960,
     "w400": {
       "filename": "262-thirunelli-maha-vishnu-temple-400.webp",
       "width": 400
     },
     "w800": {
       "filename": "262-thirunelli-maha-vishnu-temple-800.webp",
-      "width": 498
-    },
-    "width": 498
+      "width": 800
+    }
   },
   "263": {
     "height": 960,
@@ -3263,18 +3263,6 @@
       "width": 800
     }
   },
-  "363": {
-    "height": 1161,
-    "width": 1080,
-    "w400": {
-      "filename": "363-salasar-balaji-temple-400.webp",
-      "width": 400
-    },
-    "w800": {
-      "filename": "363-salasar-balaji-temple-800.webp",
-      "width": 800
-    }
-  },
   "364": {
     "height": 960,
     "w400": {
@@ -3392,6 +3380,18 @@
     },
     "w800": {
       "filename": "375-dimapur-kalibari-800.webp",
+      "width": 800
+    }
+  },
+  "310": {
+    "width": 1280,
+    "height": 853,
+    "w400": {
+      "filename": "310-dangar-ayee-temple-400.webp",
+      "width": 400
+    },
+    "w800": {
+      "filename": "310-dangar-ayee-temple-800.webp",
       "width": 800
     }
   }

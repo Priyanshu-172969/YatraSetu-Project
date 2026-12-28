@@ -116,6 +116,7 @@ ALLOWED_CATEGORIES = {
     'Buddhist Temple',
     'Rock-Cut & Cave Temple',
     'Temple Complex',
+    'Historic Temple',
     'Brahma Temple',
     'Pilgrimage Shrine',
     # Legacy categories retained for backward compatibility with older snapshots/fixtures
@@ -647,13 +648,18 @@ def reconcile_out_of_scope_destinations(cursor, active_ids):
     return stats
 
 
-def import_all_data(base_dir='.', dry_run=False):
+def import_all_data(base_dir='.', dry_run=False, update_existing_details=False):
     """
     Executes the validated, atomic import into MySQL.
     Skips identical records and reports conflicting records without overwriting.
-    When dry_run=True, inspects conflicts and potential insertions then rolls back.
+    When update_existing_details=True (explicit opt-in), updates changed existing
+    destination_details rows field-by-field while refusing any non-empty -> empty
+    overwrite and keeping destination_core/budget_estimates strictly conflict-protected.
+    When dry_run=True, inspects conflicts, updates, and potential insertions then rolls back.
     """
     mode_label = "DRY-RUN (no DB changes committed)" if dry_run else "ATOMIC IMPORT"
+    if update_existing_details:
+        mode_label += " + CONTROLLED DETAILS UPSERT"
     print("=" * 60)
     print(f"YatraSetu: CSV Validation & {mode_label}")
     print("=" * 60)
@@ -685,11 +691,13 @@ def import_all_data(base_dir='.', dry_run=False):
 
     stats = {
         'dry_run': dry_run,
+        'update_existing_details': update_existing_details,
         'core': {'inserted': 0, 'skipped': 0, 'rejected': 0},
-        'details': {'inserted': 0, 'skipped': 0, 'rejected': 0},
+        'details': {'inserted': 0, 'updated': 0, 'skipped': 0, 'rejected': 0},
         'budget': {'inserted': 0, 'skipped': 0, 'rejected': 0},
         'reconciled': {'deactivated': 0, 'details_cleaned': 0, 'budgets_cleaned': 0},
         'conflicts': [],
+        'updated_detail_ids': [],
         'normalization': {'budget_updated': 0, 'trips_updated': 0}
     }
 
@@ -755,6 +763,31 @@ def import_all_data(base_dir='.', dry_run=False):
                 diffs = [f for f in detail_fields if (existing.get(f) or '') != (row.get(f) or '')]
                 if not diffs:
                     stats['details']['skipped'] += 1
+                elif update_existing_details:
+                    unsafe_blank = [
+                        f for f in diffs
+                        if (existing.get(f) or '').strip() and not (row.get(f) or '').strip()
+                    ]
+                    if unsafe_blank:
+                        msg = (
+                            f"destination_details destination_id={d_id} refused unsafe non-empty -> empty "
+                            f"overwrite on fields {unsafe_blank}"
+                        )
+                        print(f"[!] Conflict: {msg}")
+                        stats['conflicts'].append(msg)
+                        stats['details']['rejected'] += 1
+                    else:
+                        set_clause = ', '.join(f"{f} = %s" for f in diffs)
+                        params = [
+                            (row[f] or None) if f == 'supporting_source_urls' else row[f]
+                            for f in diffs
+                        ] + [d_id]
+                        cursor.execute(
+                            f"UPDATE destination_details SET {set_clause} WHERE destination_id = %s",
+                            tuple(params),
+                        )
+                        stats['details']['updated'] += 1
+                        stats['updated_detail_ids'].append((d_id, diffs))
                 else:
                     msg = f"destination_details destination_id={d_id} differs on fields {diffs}"
                     print(f"[!] Conflict: {msg}")
@@ -828,7 +861,10 @@ def import_all_data(base_dir='.', dry_run=False):
         print("\n" + "=" * 60)
         print("IMPORT SUMMARY" + (" (DRY RUN)" if dry_run else "") + ":")
         print(f"  destination_core:     Inserted {stats['core']['inserted']}, Skipped {stats['core']['skipped']}, Rejected {stats['core']['rejected']}")
-        print(f"  destination_details:  Inserted {stats['details']['inserted']}, Skipped {stats['details']['skipped']}, Rejected {stats['details']['rejected']}")
+        if update_existing_details:
+            print(f"  destination_details:  Inserted {stats['details']['inserted']}, Updated {stats['details']['updated']}, Skipped {stats['details']['skipped']}, Rejected {stats['details']['rejected']}")
+        else:
+            print(f"  destination_details:  Inserted {stats['details']['inserted']}, Skipped {stats['details']['skipped']}, Rejected {stats['details']['rejected']}")
         print(f"  budget_estimates:     Inserted {stats['budget']['inserted']}, Skipped {stats['budget']['skipped']}, Rejected {stats['budget']['rejected']}")
         if stats['normalization']['budget_updated'] > 0 or stats['normalization']['trips_updated'] > 0:
             print(f"  normalization:        Normalized {stats['normalization']['budget_updated']} budget rows, {stats['normalization']['trips_updated']} trip plans")
@@ -864,6 +900,11 @@ def main(argv=None):
     mode.add_argument('--dry-run', action='store_true', help="Run full DB validation & conflict check, then rollback")
     mode.add_argument('--apply', action='store_true', help="Apply validated datasets atomically to MySQL (default)")
     parser.add_argument('--base-dir', default='.', help="Directory containing the CSV datasets (default: .)")
+    parser.add_argument(
+        '--update-existing-details',
+        action='store_true',
+        help="Explicitly allow controlled field-by-field updates of existing destination_details rows (refuses non-empty -> empty overwrites).",
+    )
     args = parser.parse_args(argv)
 
     if args.validate_only:
@@ -881,7 +922,11 @@ def main(argv=None):
         )
         return 0
 
-    success, _ = import_all_data(base_dir=args.base_dir, dry_run=args.dry_run)
+    success, _ = import_all_data(
+        base_dir=args.base_dir,
+        dry_run=args.dry_run,
+        update_existing_details=args.update_existing_details,
+    )
     return 0 if success else 1
 
 

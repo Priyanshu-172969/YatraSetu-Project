@@ -62,7 +62,14 @@ class TestPhase4CatalogAndRouting(unittest.TestCase):
         counts = {}
         for r in p4_rows:
             self.assertIn(r['state_ut'], PHASE_4_STATES)
-            self.assertIn('hindu', r['temple_tradition'].lower(), f"Non-Hindu tradition in Phase 4: {r}")
+            if int(r['destination_id']) == 317:
+                self.assertEqual(r['category'], 'Historic Temple')
+                self.assertEqual(
+                    r['temple_tradition'],
+                    'Shaiva worship, with the local Shakta/Bhagabati tradition documented separately',
+                )
+            else:
+                self.assertIn('hindu', r['temple_tradition'].lower(), f"Non-Hindu tradition in Phase 4: {r}")
             counts[r['state_ut']] = counts.get(r['state_ut'], 0) + 1
         self.assertEqual(counts, EXPECTED_P4_STATES)
 
