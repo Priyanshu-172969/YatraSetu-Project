@@ -1,13 +1,13 @@
 # YatraSetu — Destination Photography Attribution & Licences
 
-Active catalogue coverage: **193 / 210** verified free-licensed local Wikimedia Commons photographs (sorted by `serial_no`).
+Active catalogue coverage: **274 / 300** verified free-licensed local Wikimedia Commons photographs (Phases 1–4, sorted by `serial_no`).
 
 - Responsive WebP variants (`400px` and `800px`) are stored beside each `<=1280px` JPEG under `static/images/destinations/` and indexed in `variants.json`.
 - **Strict licence policy:** Only permissive free licences (`CC0`, `PD`, `CC BY`, `CC BY-SA`, `GODL-India`, `OGL`). Zero `NC`, `ND`, fair-use, or watermarked images.
-- **Pending verified photos (17):** Rendered with honest fallback cards; zero unrelated substitutes.
+- **Pending verified photos (26):** Rendered with honest fallback cards; zero unrelated substitutes.
 - **Future-phase archive (21 temples):** Preserved separately in `data/future_phases/future_phase_image_metadata.json` and `future_phase_variants.json`.
 
-## Verified Photographs (Phases 1–3)
+## Verified Photographs (Phases 1–4)
 
 | S.No | ID | Temple | State / UT | File | Creator / Attribution | Licence | Source |
 |---:|---:|---|---|---|---|---|---|
@@ -204,8 +204,89 @@ Active catalogue coverage: **193 / 210** verified free-licensed local Wikimedia 
 | 207 | 283 | Thirukameswarar Temple, Villianur | Puducherry | `283-thirukameswarar-temple-villianur.jpg` | Ssriram mt | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Kameeswarar_temple_(8).jpg) |
 | 208 | 284 | Darbaranyeswarar Temple, Thirunallar | Puducherry | `284-darbaranyeswarar-temple-thirunallar.jpg` | VasuVR | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Thirunallar_Dharbaranyeeswarar_Temple_and_Tank.jpg) |
 | 209 | 285 | Karaikal Ammaiyar Temple, Karaikal | Puducherry | `285-karaikal-ammaiyar-temple-karaikal.jpg` | P Jeganathan | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Karaikal_Ammaiyar_temple_karaikkal_JEG2488_.jpg) |
+| 211 | 287 | Dakshineswar Kali Temple | West Bengal | `287-dakshineswar-kali-temple.jpg` | Knath | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Dakhineshwar_Temple_beside_the_Hoogly,_West_Bengal.JPG) |
+| 212 | 288 | Kalighat Kali Temple | West Bengal | `288-kalighat-kali-temple.jpg` | Ku423winz1 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Kalighat_Kali_Temple_after_renovation.jpg) |
+| 214 | 290 | Tarapith Tara Temple | West Bengal | `290-tarapith-tara-temple.jpg` | Pinakpani | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Maa_Tara_Temple.jpg) |
+| 215 | 291 | Taraknath Temple, Tarakeswar | West Bengal | `291-taraknath-temple-tarakeswar.jpg` | Sankha Karfa | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Babataraknathtemple.jpg) |
+| 216 | 292 | Hangseshwari Temple | West Bengal | `292-hangseshwari-temple.jpg` | Dani Jodipa | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Hanseswari_Mandir.jpg) |
+| 217 | 293 | Ananta Vasudeva Temple, Bansberia | West Bengal | `293-ananta-vasudeva-temple-bansberia.jpg` | Amartyabag | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Ananta_Basudeba_Temple1.JPG) |
+| 218 | 294 | Nandikeshwari Temple | West Bengal | `294-nandikeshwari-temple.jpg` | Indraprakashinfo | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Slider-134.jpg) |
+| 219 | 295 | Bakreshwar Temple | West Bengal | `295-bakreshwar-temple.jpg` | Pinakpani | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Bakreswar_Temples_and_Hot_spring_12.jpg) |
+| 220 | 296 | Kankalitala Temple | West Bengal | `296-kankalitala-temple.jpg` | Pinakpani | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Kankalitala_Temple_complex,_Birbhum,_West_Bengal_05.jpg) |
+| 221 | 297 | Akalipur Gupteswari Kali Temple | West Bengal | `297-akalipur-gupteswari-kali-temple.jpg` | SuvadipSanyal | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Kali_temple_of_Akalipur_in_Birbhum_district_01.jpg) |
+| 222 | 298 | Attahas Shakti Peetha | West Bengal | `298-attahas-shakti-peetha.jpg` | Pinakpani | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Attohas_Mandir,_Bardhaman.jpg) |
+| 223 | 299 | Nalateswari Temple | West Bengal | `299-nalateswari-temple.jpg` | Pinakpani | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Nalateswari_Temple_at_Nalhati,_Birbhum_05.jpg) |
+| 224 | 300 | Kiriteswari Temple | West Bengal | `300-kiriteswari-temple.jpg` | Rangan Datta Wiki | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Kiriteshwari_2.jpg) |
+| 225 | 301 | Bargabhima Temple | West Bengal | `301-bargabhima-temple.jpg` | Arnab Dutta | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Bargabhima_Temple_Arnab_Dutta.jpg) |
+| 226 | 302 | Jatar Deul Temple | West Bengal | `302-jatar-deul-temple.jpg` | 2Backpackers | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Jatar_Deul_-_WB.jpg) |
+| 227 | 303 | Jalpesh Temple | West Bengal | `303-jalpesh-temple.jpg` | Pinakpani | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Jalpesh_Shiva_temple_01.jpg) |
+| 228 | 304 | Jatileswar Temple | West Bengal | `304-jatileswar-temple.jpg` | Hulksr51 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Jatileswar_Temple.jpg) |
+| 229 | 305 | Trisrota Bhramari Devi Temple | West Bengal | `305-trisrota-bhramari-devi-temple.jpg` | SayandeepDutta | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Jora_Banyan_tree_in_Bhramari_Devi_Temple.jpg) |
+| 230 | 306 | Baneswar Shiva Temple | West Bengal | `306-baneswar-shiva-temple.jpg` | Amitabha Gupta | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Baneshwar_Shiva_Temple_at_Cooch_Behar_District_in_West_Bengal_05.jpg) |
+| 231 | 307 | Kamteswari Temple | West Bengal | `307-kamteswari-temple.jpg` | Amitabha Gupta | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Gosanimari_Kamteshwari_Temple_at_Cooch_Behar_District_In_West_Bengal_11.jpg) |
+| 232 | 308 | Madan Mohan Bari Temple | West Bengal | `308-madan-mohan-bari-temple.jpg` | Amartya Bag | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) | [Commons](https://commons.wikimedia.org/wiki/File:Madan_Mohan_Bari_Cooch_Behar.jpg) |
+| 233 | 309 | Siddheswari Kali Bari | West Bengal | `309-siddheswari-kali-bari.jpg` | Amitabha Gupta | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Siddheswari_Temple_at_Cooch_Behar_district_in_West_Bengal_01.jpg) |
+| 235 | 311 | Siddhanath Shiva Temple | West Bengal | `311-siddhanath-shiva-temple.jpg` | Amitabha Gupta | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Siddhanath_Siva_temple_at_Dhauluabari_under_Cooch_Behar_district_in_West_Bengal_01.jpg) |
+| 236 | 312 | Kalyaneshwari Temple | West Bengal | `312-kalyaneshwari-temple.jpg` | Shivsh0336 at hi.wikipedia | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Mother_Kalyaneshwari_Temple,_Maithan_77.jpg) |
+| 237 | 313 | Ghagar Buri Chandi Temple | West Bengal | `313-ghagar-buri-chandi-temple.jpg` | Bodhisattwa | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Ghagar_Buri_Temple,_Asansol.jpg) |
+| 238 | 314 | Begunia Group of Four Ancient Temples | West Bengal | `314-begunia-group-of-four-ancient-temples.jpg` | DeepanjanGhosh | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Barakar_Temple_Complex.jpg) |
+| 239 | 315 | Nava Kailash: 108 Shiva Temples | West Bengal | `315-nava-kailash-108-shiva-temples.jpg` | Sudipta Maulik | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:108_Shiv_mandir.jpg) |
+| 240 | 316 | Brindabanchandra Jiu Temple Complex | West Bengal | `316-brindabanchandra-jiu-temple-complex.jpg` | Gautam Tarafder | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Brindaban_Chandra%27s_Math-Guptipara.jpg) |
+| 241 | 317 | Ichhai Ghosher Deul | West Bengal | `317-ichhai-ghosher-deul.jpg` | Gautamsrijan | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Temple_of_Ichai_Ghosh.jpg) |
+| 242 | 318 | Ekteswar Temple | West Bengal | `318-ekteswar-temple.jpg` | Bodhisattwa | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Ekteshwar_Temple,_Bankura.jpg) |
+| 243 | 319 | Sareswar–Saileswar Twin Shiva Temples | West Bengal | `319-sareswar-saileswar-twin-shiva-temples.jpg` | SuvadipSanyal | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Saileswar_and_Sareswar_temple_of_Dihar_in_Bankura_district_(02).jpg) |
+| 244 | 320 | Nilamadhab Temple, Bamira | West Bengal | `320-nilamadhab-temple-bamira.jpg` | Amitabha Gupta | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Navartana-Nilmadhab-Temple-Bamira-03.jpg) |
+| 245 | 321 | Radha Govinda Mandi, Cheliyama | West Bengal | `321-radha-govinda-mandi-cheliyama.jpg` | Sumitsurai | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Cheliyama_-_Radha_Gobindo_Temple_(4).jpg) |
+| 246 | 322 | Durga Temple, Para | West Bengal | `322-durga-temple-para.jpg` | SuvadipSanyal | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Deuls_of_Para_in_Purulia._22.jpg) |
+| 247 | 323 | Shiva Temple, Kroshjuri | West Bengal | `323-shiva-temple-kroshjuri.jpg` | AMITABHA GUPTA | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:%224._Temple_at_Krosejuri_at_Purulia_District.jpg) |
+| 248 | 324 | Mahesh Jagannath Temple | West Bengal | `324-mahesh-jagannath-temple.jpg` | Serampore WestBengal | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Jagannath_Temple,_Mahesh,_Serampore-_2(712202)_ESTD-1396_AD.jpg) |
+| 249 | 325 | Radha Govinda Jiu Temple, Antpur | West Bengal | `325-radha-govinda-jiu-temple-antpur.jpg` | Pinakpani | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Temples_of_Antpur.jpg) |
+| 251 | 327 | Lingaraj Temple | Odisha | `327-lingaraj-temple.jpg` | Satyakam Parthasarathy | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Lingaraj_Temple_,_Bhubaneswar.jpg) |
+| 252 | 328 | Mukteswar Temple | Odisha | `328-mukteswar-temple.jpg` | Robin Mohapatra | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Muktesvar_Temple.jpg) |
+| 253 | 329 | Parasurameswar Temple | Odisha | `329-parasurameswar-temple.jpg` | Teamdetourodisha | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Parsurameswara_temple_complex.jpg) |
+| 254 | 330 | Ananta Vasudeva Temple, Bhubaneswar | Odisha | `330-ananta-vasudeva-temple-bhubaneswar.jpg` | Satyabrata | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Ananta_Vasudev.jpg) |
+| 255 | 331 | Vaital Deula Temple | Odisha | `331-vaital-deula-temple.jpg` | Prateek Pattanaik | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Baitala_Deula_Bhubaneswar_02.jpg) |
+| 256 | 332 | Chausathi Yogini Temple, Hirapur | Odisha | `332-chausathi-yogini-temple-hirapur.jpg` | Rohit Agarwal | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Chausath_Yogini_Temple_-_Outside.JPG) |
+| 257 | 333 | Biraja Devi Temple | Odisha | `333-biraja-devi-temple.jpg` | Odisha1 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Biraja_Temple,_Jajpur,_Odisha,_India,_13th_century.jpg) |
+| 258 | 334 | Tara Tarini Temple | Odisha | `334-tara-tarini-temple.jpg` | Nayansatya | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Taratarini_maa.jpg) |
+| 259 | 335 | Kichakeswari Temple | Odisha | `335-kichakeswari-temple.jpg` | Dishabhagat07 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Khiching_Temple.jpg) |
+| 260 | 336 | Samaleswari Temple | Odisha | `336-samaleswari-temple.jpg` | AmitabhPatra | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Samlei_Gudi_(Samaleswari_Temple).jpg) |
+| 261 | 337 | Maa Tarini Temple | Odisha | `337-maa-tarini-temple.jpg` | Jnanaranjan sahu | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Tarni_temple_Gate_view.JPG) |
+| 262 | 338 | Baba Baidyanath Dham Temple | Jharkhand | `338-baba-baidyanath-dham-temple.jpg` | Pinakpani | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Baidyanath_temple_and_temple_complex,_Deoghar_04.jpg) |
+| 263 | 339 | Basukinath Temple | Jharkhand | `339-basukinath-temple.jpg` | Pinakpani | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Baba_Basukinath_Temple_complex_at_Basukinath,_Jharkhand_04.jpg) |
+| 264 | 340 | Chhinnamasta Temple, Rajrappa | Jharkhand | `340-chhinnamasta-temple-rajrappa.jpg` | Flashthomsom | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | [Commons](https://commons.wikimedia.org/wiki/File:Chhinnamastika_Temple_Rajrappa.jpg) |
+| 266 | 342 | Dewri Temple | Jharkhand | `342-dewri-temple.jpg` | TribhuwanKumar | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Maa_Dewri_Mandir.jpg) |
+| 267 | 343 | Bhadrakali Temple, Itkhori | Jharkhand | `343-bhadrakali-temple-itkhori.jpg` | कृष्ण कान्त शर्मा | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Ma_Bhadrakali_Temple_3.jpg) |
+| 269 | 345 | Mundeshwari Devi Temple | Bihar | `345-mundeshwari-devi-temple.jpg` | Lakshya | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Maa_Mundeshwari_Devi.jpg) |
+| 270 | 346 | Vishnupad Temple | Bihar | `346-vishnupad-temple.jpg` | Deeppsychological | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Vishnupad_Temple,Updated.jpg) |
+| 271 | 347 | Ajgaibinath Temple | Bihar | `347-ajgaibinath-temple.jpg` | Creativeminix | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Ajgaivinath_Temple_Sultanganj.jpg) |
+| 273 | 349 | Indradamneshwar Mahadev Temple (Ashok Dham) | Bihar | `349-indradamneshwar-mahadev-temple-ashok-dham.jpg` | Guddu Chauhan Official | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Ashokdham_Lakhisarai.jpg) |
+| 274 | 350 | Somnath Temple, Prabhas Patan | Gujarat | `350-somnath-temple-prabhas-patan.jpg` | B. SurajPatro1997 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Somanath_mandir_(cropped).jpg) |
+| 275 | 351 | Dwarkadhish Temple, Dwarka | Gujarat | `351-dwarkadhish-temple-dwarka.jpg` | Vishnupranay.k | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Dwarakadheesh_Temple,_2014.jpg) |
+| 276 | 352 | Ambaji Temple | Gujarat | `352-ambaji-temple.jpg` | Ms Sarah Welch | [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) | [Commons](https://commons.wikimedia.org/wiki/File:0081323_Arasuri_Ambaji_mandir,_Shakti_Peeth,_north_Gujarat_037.jpg) |
+| 277 | 353 | Shamlaji Temple | Gujarat | `353-shamlaji-temple.jpg` | Snehrashmi | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Shamlaji_Temple2.jpg) |
+| 278 | 354 | Sun Temple, Modhera | Gujarat | `354-sun-temple-modhera.jpg` | Musafir kanya | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Surya_mandhir.jpg) |
+| 279 | 355 | Rukmini Devi Temple, Dwarka | Gujarat | `355-rukmini-devi-temple-dwarka.jpg` | Akkida at English Wikipedia | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Rukmini_temple.JPG) |
+| 280 | 356 | Kalika Mata Temple, Pavagadh | Gujarat | `356-kalika-mata-temple-pavagadh.jpg` | Kridha20 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Kalika_Mata_Temple,_Pavagarh.jpg) |
+| 281 | 357 | Shantadurga Temple, Kavlem | Goa | `357-shantadurga-temple-kavlem.jpg` | Nkodikal | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Shantadurga_temple.jpg) |
+| 282 | 358 | Mangueshi Temple | Goa | `358-mangueshi-temple.jpg` | Aruna at Malayalam Wikipedia | [CC BY-SA 3.0](http://creativecommons.org/licenses/by-sa/3.0/) | [Commons](https://commons.wikimedia.org/wiki/File:Shri-Mangesh-Temple,Goa.JPG) |
+| 283 | 359 | Mahalasa Narayani Temple | Goa | `359-mahalasa-narayani-temple.jpg` | Kaveri at English Wikipedia | [CC BY 2.5](https://creativecommons.org/licenses/by/2.5) | [Commons](https://commons.wikimedia.org/wiki/File:Mahalasatemple.jpg) |
+| 284 | 360 | Saptakoteshwar Temple | Goa | `360-saptakoteshwar-temple.jpg` | Deoboo | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Saptakoteshwar_Temple.JPG) |
+| 285 | 361 | Ramnath Temple | Goa | `361-ramnath-temple.jpg` | Mahabalaindia | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Entrance_of_Shri_Ramnathi_Temple..jpg) |
+| 286 | 362 | Mahadeva Temple, Tambdi Surla | Goa | `362-mahadeva-temple-tambdi-surla.jpg` | AshLin | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Tambdi_Surla_Mahadev_temple.JPG) |
+| 287 | 363 | Salasar Balaji Temple | Rajasthan | `363-salasar-balaji-temple.jpg` | Dausaanoop | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Salasar_balaji_02.jpg) |
+| 288 | 364 | Khatu Shyamji Temple | Rajasthan | `364-khatu-shyamji-temple.jpg` | Indrapal Jangid | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Khatu_Shyam_Ji_-_panoramio.jpg) |
+| 289 | 365 | Mehandipur Balaji Temple | Rajasthan | `365-mehandipur-balaji-temple.jpg` | Wikimedia Commons contributor | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Mehandipur_Balaji_idol.jpg) |
+| 290 | 366 | Govind Dev Ji Temple | Rajasthan | `366-govind-dev-ji-temple.jpg` | Sameergoyal (talk) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Govind_dev_ji.jpg) |
+| 292 | 368 | Devi Talab Temple | Punjab | `368-devi-talab-temple.jpg` | Shivamsetu | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Devi_Talab_Mandir,_Jalandhar,_Punjab,_19_September_2017_(cropped).jpg) |
+| 293 | 369 | Ram Tirath Valmiki Temple | Punjab | `369-ram-tirath-valmiki-temple.jpg` | Mohalimunda | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Ramtirath.jpg) |
+| 294 | 370 | Haleswar Temple | Assam | `370-haleswar-temple.jpg` | Accordingtoprince | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Haleswar_Temple_Front_View.jpg) |
+| 295 | 371 | Mahabhairab Temple | Assam | `371-mahabhairab-temple.jpg` | Bishnu Saikia | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Mahabhairab_temple,_Tezpur.jpg) |
+| 296 | 372 | Bhairabi Temple | Assam | `372-bhairabi-temple.jpg` | Bishnu Saikia | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Bhairabi_Temple.jpg) |
+| 297 | 373 | Gupteswar Devalaya | Assam | `373-gupteswar-devalaya.jpg` | Dhanju4u | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Singri_Gupteswar_Temple_Hill_Ruin_Remains.jpg) |
+| 299 | 375 | Dimapur Kalibari | Nagaland | `375-dimapur-kalibari.jpg` | Weichan123 | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Dimapur_Kalibari_Temple.jpeg) |
 
-## Pending Photographs (17 — Clean Fallback Rendered)
+## Pending Photographs (26 — Clean Fallback Rendered)
 
 - **#25 (ID `101`):** Bhadrakali Temple, Kurukshetra (Kurukshetra, Haryana)
 - **#81 (ID `157`):** Dashavatara Temple, Badoh (Vidisha, Madhya Pradesh)
@@ -224,3 +305,12 @@ Active catalogue coverage: **193 / 210** verified free-licensed local Wikimedia 
 - **#150 (ID `226`):** Sri Golingeswara Swamy Temple, Biccavolu (East Godavari, Andhra Pradesh)
 - **#159 (ID `235`):** Kondagattu Anjaneya Swamy Temple (Jagtial, Telangana)
 - **#210 (ID `286`):** Puthalam Temple, Mahe (Mahe, Puducherry)
+- **#213 (ID `289`):** Adyapeath Temple (North 24 Parganas, West Bengal)
+- **#234 (ID `310`):** Dangar Ayee Temple (Cooch Behar, West Bengal)
+- **#250 (ID `326`):** Madan Gopal Jiu Temple, Mellak (Howrah, West Bengal)
+- **#265 (ID `341`):** Tanginath Dham Temple (Gumla, Jharkhand)
+- **#268 (ID `344`):** Amreshwar Dham Temple (Khunti, Jharkhand)
+- **#272 (ID `348`):** Baba Koteshwarnath Temple (Gaya, Bihar)
+- **#291 (ID `367`):** Sheetla Mata Temple (Gurugram, Haryana)
+- **#298 (ID `374`):** Rudrapada Temple (Sonitpur, Assam)
+- **#300 (ID `376`):** Somnath Mahadev Temple, Dabhel (Daman, Dadra and Nagar Haveli and Daman and Diu)

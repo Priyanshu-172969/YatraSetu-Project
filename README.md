@@ -1,4 +1,4 @@
-# YatraSetu: Bharat Temple Heritage Platform (Phases 1–3 — 210 Active Temples)
+# YatraSetu: Bharat Temple Heritage Platform (Phases 1–4 — 300 Active Temples)
 
 > **Tagline:** Explore India. Plan Better. Travel Further.  
 > **Stack:** Python 3.13 (Flask 3.1 Blueprints), MySQL Community Server 8.0+, Authlib (OAuth 2.0/OIDC), Jinja2, Vanilla CSS3, Vanilla JavaScript  
@@ -8,14 +8,15 @@
 
 ## 1. What YatraSetu Delivers
 
-YatraSetu is a research-backed **Temple Heritage Platform of Bharat** covering **210 active temples** across **Phases 1–3** with an independent sequential **`serial_no` (1–210)** catalogue number alongside permanent **`destination_id`** primary keys.
+YatraSetu is a research-backed **Temple Heritage Platform of Bharat** covering **300 active CSV temples** across **Phases 1–4** (32 States/UTs) with an independent sequential **`serial_no` (1–300)** catalogue number alongside permanent **`destination_id`** primary keys.
 
-- **Active 210-Temple Catalog (`serial_no` 1–210):**
+- **Active 300-Temple Catalog (`serial_no` 1–300):**
   - **Phase 1: Northern India (`serial_no` 1–70, `destination_id` `15, 16, 20, 72, 81–146`):** **70 verified temples** across 8 States/UTs (UP, Delhi, Punjab, Haryana, Rajasthan, Himachal Pradesh, Uttarakhand, Jammu & Kashmir; West Bengal excluded from Phase 1).
   - **Phase 2: Central, Maharashtra, Islands & Northeast (`serial_no` 71–140, `destination_id` `147–216`):** **70 temples** across Madhya Pradesh (12), Chhattisgarh (10), Maharashtra (18), Andaman & Nicobar Islands (4), Assam (11), Arunachal Pradesh (2), Meghalaya (2), Manipur (5), Sikkim (2), and Tripura (4). Lakshadweep, Nicobar, Mizoram, and Nagaland were independently audited — zero mosques/churches/monasteries were misclassified (see [docs/TEMPLE_EXCLUSIONS.md](docs/TEMPLE_EXCLUSIONS.md)).
-  - **Phase 3: Southern India (`serial_no` 141–210, `destination_id` `217–286`):** **70 verified temples** across Andhra Pradesh (13), Telangana (12), Karnataka (14), Kerala (11), Tamil Nadu (14), and Puducherry (6 — incl. Karaikal & Mahe). Full research log: [docs/PHASE3_SOUTHERN_TEMPLE_RESEARCH.md](docs/PHASE3_SOUTHERN_TEMPLE_RESEARCH.md). *(Note: Phase 3 CSVs passed `--validate-only` and rolled-back `--dry-run`; local MySQL currently holds 140 Phase 1–2 rows pending approval for `import_data.py --apply`.)*
-  - **Independent `serial_no` System:** Public sequential numbering (`1–210`, `UNIQUE`, `CHECK` enforced on active rows, `NULL` allowed only for inactive archived rows) orders catalogue views (`ORDER BY serial_no ASC`), while `destination_id` remains unchanged for URLs, saved places, trips, and budget foreign keys.
-  - **Images & Budgets:** **193 / 210** verified Wikimedia Commons photographs (`69` P1 + `57` P2 + `67` P3) with `400px`/`800px` WebP responsive variants documented in [docs/IMAGE_CREDITS.md](docs/IMAGE_CREDITS.md) (**17** pending verified free-licensed `>=400px` photos render clean fallback cards; zero unrelated substitutes). **9** preserved indicative budget routes remain for IDs `15, 16, 20` — zero fabricated fares for unbudgeted temples.
+  - **Phase 3: Southern India (`serial_no` 141–210, `destination_id` `217–286`):** **70 verified temples** across Andhra Pradesh (13), Telangana (12), Karnataka (14), Kerala (11), Tamil Nadu (14), and Puducherry (6 — incl. Karaikal & Mahe). Full research log: [docs/PHASE3_SOUTHERN_TEMPLE_RESEARCH.md](docs/PHASE3_SOUTHERN_TEMPLE_RESEARCH.md).
+  - **Phase 4: Miscellaneous & West Bengal (`serial_no` 211–300, `destination_id` `287–376`):** **90 verified Hindu temples** featuring comprehensive West Bengal coverage (40) alongside Odisha (11), Jharkhand (7), Bihar (5), Gujarat (7), Goa (6), Rajasthan (4), Haryana (1), Punjab (2), Assam (5), Nagaland (1), and Dadra & Nagar Haveli and Daman & Diu (1). Full research log: [docs/PHASE4_WEST_BENGAL_AND_MISCELLANEOUS_RESEARCH.md](docs/PHASE4_WEST_BENGAL_AND_MISCELLANEOUS_RESEARCH.md). *(Note: Phases 3 & 4 CSVs passed `--validate-only` and rolled-back `--dry-run`; local MySQL currently holds 140 Phase 1–2 rows awaiting approval for `import_data.py --apply`.)*
+  - **Independent `serial_no` System:** Public sequential numbering (`1–300`, `UNIQUE`, `CHECK` enforced on active rows, `NULL` allowed only for inactive archived rows) orders catalogue views (`ORDER BY serial_no ASC`), while `destination_id` remains unchanged for URLs, saved places, trips, and budget foreign keys.
+  - **Images & Budgets:** **274 / 300** verified Wikimedia Commons photographs (`69` P1 + `57` P2 + `67` P3 + `81` P4) with `400px`/`800px` WebP responsive variants documented in [docs/IMAGE_CREDITS.md](docs/IMAGE_CREDITS.md) (**26** pending verified free-licensed `>=400px` exterior photos render clean fallback cards; zero unrelated substitutes). **9** preserved indicative budget routes remain for IDs `15, 16, 20` — zero fabricated fares for unbudgeted temples.
 - **Separate Non-Destructive Archives:**
   - `data/future_phases/`: **21 future-phase temples**, **21 researched details**, **33 budget rows**, and **21 image metadata/variant entries** retained for later regional expansions.
   - `data/excluded_destinations.csv`, `data/excluded_budget_estimates.csv`, and [docs/TEMPLE_EXCLUSIONS.md](docs/TEMPLE_EXCLUSIONS.md): **55 excluded/borderline non-temple records** and **108 archived budget rows**.
@@ -75,7 +76,7 @@ sql/
   data_dictionary.md
 ```
 
-**Tables:** `destination_core` (210 CSV rows across Phases 1–3; 140 currently applied in local MySQL), `destination_details` (210 CSV rows; 140 in local MySQL), `budget_estimates` (9 preserved Phase 1 rows, `CHECK`-enforced 8-component sum), `users`, `oauth_accounts`, `auth_tokens`, `saved_destinations`, `trip_plans` (nullable `user_id` FK preserving legacy trips), `trip_plan_destinations`, `rate_limits`.
+**Tables:** `destination_core` (300 CSV rows across Phases 1–4; 140 currently applied in local MySQL), `destination_details` (300 CSV rows; 140 in local MySQL), `budget_estimates` (9 preserved Phase 1 rows, `CHECK`-enforced 8-component sum), `users`, `oauth_accounts`, `auth_tokens`, `saved_destinations`, `trip_plans` (nullable `user_id` FK preserving legacy trips), `trip_plan_destinations`, `rate_limits`.
 
 See **[docs/er_diagram_and_normalization.md](docs/er_diagram_and_normalization.md)** and **[sql/data_dictionary.md](sql/data_dictionary.md)**.
 

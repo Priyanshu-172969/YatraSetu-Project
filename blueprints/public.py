@@ -28,16 +28,35 @@ def _get_saved_destination_ids(user):
         return set()
 
 
-def _compute_region_counts(states_counts):
-    counts_by_state = {r['state_ut']: int(r['c']) for r in states_counts if isinstance(r, dict) and 'state_ut' in r and 'c' in r}
+def _compute_region_counts(phase_state_counts):
+    """Compute phase-aware counts so states appearing across multiple phases never double-count."""
+    by_phase = {}
+    by_phase_states = {}
+    for r in phase_state_counts:
+        if not isinstance(r, dict) or 'c' not in r:
+            continue
+        cnt = int(r['c'])
+        ph = r.get('phase')
+        st = r.get('state_ut')
+        if ph:
+            by_phase[ph] = by_phase.get(ph, 0) + cnt
+            if st and cnt > 0:
+                by_phase_states.setdefault(ph, set()).add(st)
     regions = []
     for name, meta in REGION_MAP.items():
-        total = sum(counts_by_state.get(st, 0) for st in meta['states'])
+        phase_key = meta['phase']
+        if by_phase:
+            total = by_phase.get(phase_key, 0)
+            st_cnt = len(by_phase_states.get(phase_key, set()))
+        else:
+            # Backward-compatible fallback for older fixtures supplying state_ut only
+            total = sum(int(r['c']) for r in phase_state_counts if isinstance(r, dict) and 'c' in r and r.get('state_ut') in meta['states'])
+            st_cnt = len({r.get('state_ut') for r in phase_state_counts if isinstance(r, dict) and 'c' in r and r.get('state_ut') in meta['states'] and int(r.get('c', 0)) > 0})
         regions.append({
             'name': name,
             'slug': meta['slug'],
             'summary': meta['summary'],
-            'state_count': len([st for st in meta['states'] if counts_by_state.get(st, 0) > 0]),
+            'state_count': st_cnt,
             'dest_count': total,
         })
     return regions
@@ -194,11 +213,11 @@ def discover():
         """)
 
         state_counts = fetch_all("""
-            SELECT state_ut, COUNT(*) AS c
+            SELECT phase, state_ut, COUNT(*) AS c
             FROM destination_core
             WHERE is_active = 1
-            GROUP BY state_ut
-            ORDER BY state_ut ASC
+            GROUP BY phase, state_ut
+            ORDER BY phase ASC, state_ut ASC
         """)
         regions = [r for r in _compute_region_counts(state_counts) if r['dest_count'] > 0]
 
@@ -275,15 +294,15 @@ def destination_list():
         selected_category = request.args.get('category', '').strip()[:100]
         selected_region = request.args.get('region', '').strip().lower()[:40]
 
-        region_states = None
+        selected_region_phase = ''
         selected_region_name = ''
         if selected_region:
             for r_name, meta in REGION_MAP.items():
                 if meta['slug'] == selected_region:
-                    region_states = list(meta['states'])
+                    selected_region_phase = meta['phase']
                     selected_region_name = r_name
                     break
-            if not region_states:
+            if not selected_region_phase:
                 selected_region = ''
 
         try:
@@ -316,10 +335,9 @@ def destination_list():
             where_clauses.append("c.category = %s")
             params.append(selected_category)
 
-        if region_states:
-            placeholders = ', '.join(['%s'] * len(region_states))
-            where_clauses.append(f"c.state_ut IN ({placeholders})")
-            params.extend(region_states)
+        if selected_region_phase:
+            where_clauses.append("c.phase = %s")
+            params.append(selected_region_phase)
 
         where_sql = ("WHERE " + " AND ".join(where_clauses)) if where_clauses else ""
 

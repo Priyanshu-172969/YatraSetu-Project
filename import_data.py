@@ -32,6 +32,7 @@ ALLOWED_PHASES = {
     'Phase 2: Central, Maharashtra, Islands & Northeast',
     'Phase 2: Central & Northeast',
     'Phase 3: Southern India',
+    'Phase 4: Miscellaneous & West Bengal',
     'Pending Regional Expansion',
 }
 
@@ -58,6 +59,21 @@ PHASE_3_STATES = {
     'Kerala',
     'Tamil Nadu',
     'Puducherry',
+}
+
+PHASE_4_STATES = {
+    'West Bengal',
+    'Odisha',
+    'Jharkhand',
+    'Bihar',
+    'Gujarat',
+    'Goa',
+    'Rajasthan',
+    'Haryana',
+    'Punjab',
+    'Assam',
+    'Nagaland',
+    'Dadra and Nagar Haveli and Daman and Diu',
 }
 
 EXPECTED_DETAILS_COLUMNS = [
@@ -208,6 +224,7 @@ def validate_all_datasets(base_dir='.'):
     phase1_serials = []
     phase2_serials = []
     phase3_serials = []
+    phase4_serials = []
     for row_num, row in core_rows:
         sn_str = row.get('serial_no', '')
         sn = None
@@ -260,6 +277,13 @@ def validate_all_datasets(base_dir='.'):
                 )
             if sn is not None:
                 phase3_serials.append(sn)
+        elif phase_val == 'Phase 4: Miscellaneous & West Bengal':
+            if state_val and state_val not in PHASE_4_STATES:
+                all_errors.append(
+                    f"destination_core.csv (Row {row_num}): State/UT '{state_val}' is outside Phase 4 geographical scope."
+                )
+            if sn is not None:
+                phase4_serials.append(sn)
 
         pname_key = row.get('place_name', '').lower()
         if pname_key:
@@ -291,6 +315,11 @@ def validate_all_datasets(base_dir='.'):
         if sorted(phase3_serials) != list(range(141, 141 + len(phase3_serials))):
             all_errors.append(
                 f"destination_core.csv: Phase 3 serial_no range must be consecutive starting at 141 (expected 141..{140 + len(phase3_serials)})."
+            )
+    if phase3_serials and phase4_serials:
+        if sorted(phase4_serials) != list(range(211, 211 + len(phase4_serials))):
+            all_errors.append(
+                f"destination_core.csv: Phase 4 serial_no range must be consecutive starting at 211 (expected 211..{210 + len(phase4_serials)})."
             )
 
     # 3. Validate destination_details

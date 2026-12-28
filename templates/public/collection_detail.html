@@ -16,7 +16,9 @@
         <h1 class="page-title mt-1">{{ collection.title }}</h1>
         <p class="page-subtitle prose-limit">{{ collection.summary }}</p>
     </div>
+    {% if collection.category_hint %}
     <a href="{{ url_for('destination_list', category=collection.category_hint) }}" class="btn btn-secondary btn-pill btn-sm">Explore Category &rarr;</a>
+    {% endif %}
 </div>
 
 {% if destinations %}

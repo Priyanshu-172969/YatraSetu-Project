@@ -1,6 +1,6 @@
 """
-services/catalog_service.py - Bharat Temple Heritage Discovery Metadata (Phases 1–3: 210 Active Temples)
-All groupings, curated collections, and FAQs reference strictly active Phase 1 (1..70), Phase 2 (71..140), and Phase 3 (141..210) IDs.
+services/catalog_service.py - Bharat Temple Heritage Discovery Metadata (Phases 1–4: 300 Active Temples)
+All groupings, curated collections, and FAQs reference strictly active Phase 1 (1..70), Phase 2 (71..140), Phase 3 (141..210), and Phase 4 (211..300) IDs.
 """
 
 REGION_MAP = {
@@ -23,20 +23,100 @@ REGION_MAP = {
         'states': ['Andhra Pradesh', 'Karnataka', 'Kerala', 'Puducherry', 'Tamil Nadu', 'Telangana'],
     },
     'Phase 4: Miscellaneous & West Bengal': {
-        'slug': 'east-west-bengal',
+        'slug': 'west-bengal-misc',
         'phase': 'Phase 4: Miscellaneous & West Bengal',
-        'summary': 'Planned future regional expansion covering West Bengal, Odisha, Bihar, Jharkhand, Gujarat, and Goa.',
-        'states': ['Bihar', 'Goa', 'Gujarat', 'Jharkhand', 'Odisha', 'West Bengal'],
+        'summary': '90 verified Hindu temples (Serial No. 211–300) featuring comprehensive West Bengal coverage (40) alongside Odisha (11), Jharkhand (7), Bihar (5), Gujarat (7), Goa (6), Rajasthan (4), Haryana (1), Punjab (2), Assam (5), Nagaland (1), and Dadra & Nagar Haveli and Daman & Diu (1).',
+        'states': ['West Bengal', 'Odisha', 'Jharkhand', 'Bihar', 'Gujarat', 'Goa', 'Rajasthan', 'Haryana', 'Punjab', 'Assam', 'Nagaland', 'Dadra and Nagar Haveli and Daman and Diu'],
     },
 }
 
 CURATED_COLLECTIONS = [
     {
+        'slug': 'west-bengal-hidden-gems',
+        'title': 'West Bengal: Hidden Shakti, Shiva & Village Gems',
+        'eyebrow': 'Phase 4 • West Bengal Hidden Gems',
+        'summary': 'District-level Shakti Peethas, Koch royal brick shrines, Rarh Bengal deuls, and terracotta jewels across Birbhum, Murshidabad, Cooch Behar, Jalpaiguri, Paschim Bardhaman, Bankura, Purulia, Hooghly, and Howrah.',
+        'destination_ids': [294, 297, 298, 299, 300, 302, 303, 304, 305, 306, 307, 309, 310, 311, 313, 314, 317, 318, 319, 320, 321, 322, 323, 325, 326],
+        'category_hint': None,
+    },
+    {
+        'slug': 'bengal-terracotta-deul-heritage',
+        'title': 'Bengal Terracotta, Ratna & Deul Architecture',
+        'eyebrow': 'Phase 4 • Bengal Architectural Heritage',
+        'summary': 'From the 13-minaret Hangseshwari and 108-shrine Nava Kailash mandala to 17th-century terracotta at-chala masterpieces and early medieval stone and brick rekha-deuls.',
+        'destination_ids': [287, 292, 293, 302, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 325, 326],
+        'category_hint': None,
+    },
+    {
+        'slug': 'north-bengal-koch-heritage',
+        'title': 'Ancient Temples of North Bengal & Koch Heritage',
+        'eyebrow': 'Phase 4 • Jalpaiguri & Cooch Behar',
+        'summary': 'Subterranean Dooars Shiva sanctums, Gupta-Pala archaeological plinths, Baikunthapur forest Shakti shrine, and royal Koch dynasty domed temples.',
+        'destination_ids': [303, 304, 305, 306, 307, 308, 309, 310, 311],
+        'category_hint': None,
+    },
+    {
+        'slug': 'rarh-bengal-temple-trail',
+        'title': 'Temple Heritage of Rarh Bengal',
+        'eyebrow': 'Phase 4 • Birbhum, Bardhaman, Bankura & Purulia',
+        'summary': 'Geothermal Shiva springs, Tantric riverbanks, early medieval stone clusters, and laterite twins across the red-soil Rarh plateau.',
+        'destination_ids': [290, 294, 295, 296, 297, 298, 299, 312, 313, 314, 317, 318, 319, 320, 321, 322, 323],
+        'category_hint': None,
+    },
+    {
+        'slug': 'odisha-kalinga-architecture',
+        'title': "Odisha's Kalinga Temple Architecture & Shakti Seats",
+        'eyebrow': 'Phase 4 • Odisha Heritage',
+        'summary': 'From 7th-century Parasurameswar and barrel-vaulted Vaital Deula to hypaethral Hirapur Yoginis, towering Lingaraj, all-chlorite Khiching, and Western Odisha Samaleswari.',
+        'destination_ids': [327, 328, 329, 330, 331, 332, 333, 334, 335, 336, 337],
+        'category_hint': None,
+    },
+    {
+        'slug': 'jharkhand-sacred-hills-forests',
+        'title': "Jharkhand's Sacred Hill, Forest & Jyotirlinga Shrines",
+        'eyebrow': 'Phase 4 • Jharkhand Heritage',
+        'summary': 'Baidyanath and Basukinath paired pilgrimage, Tantric Rajrappa waterfall confluence, Dewri syncretic tribal priesthood, Tanginath iron trishul, and Pala Itkhori.',
+        'destination_ids': [338, 339, 340, 341, 342, 343, 344],
+        'category_hint': None,
+    },
+    {
+        'slug': 'bihar-ancient-hindu-shrines',
+        'title': 'Ancient Hindu Shrines of Bihar',
+        'eyebrow': 'Phase 4 • Bihar Heritage',
+        'summary': 'Octagonal 635 CE Mundeshwari, Ahilyabai-rebuilt Vishnupad, Gupta boulder-island Ajgaibinath, Pala Sahasralinga Koteshwarnath, and rediscovered Ashok Dham.',
+        'destination_ids': [345, 346, 347, 348, 349],
+        'category_hint': None,
+    },
+    {
+        'slug': 'gujarat-sacred-pilgrimage-circuit',
+        'title': "Gujarat's Sacred Pilgrimage & Solanki Circuit",
+        'eyebrow': 'Phase 4 • Gujarat Heritage',
+        'summary': 'Somnath Jyotirlinga, Char Dham Dwarkadhish, Modhera Sun Temple, idol-free Viso Yantra Ambaji, Shamlaji, Rukmini Devi, and hilltop Kalika Mata.',
+        'destination_ids': [350, 351, 352, 353, 354, 355, 356],
+        'category_hint': None,
+    },
+    {
+        'slug': 'goa-ancient-shiva-devi-temples',
+        'title': "Goa's Ancient Shiva & Devi Temples",
+        'eyebrow': 'Phase 4 • Goa Heritage',
+        'summary': '12th–13th century Kadamba basalt Tambdi Surla, Chhatrapati Shivaji-rebuilt Saptakoteshwar, and Ponda’s iconic Goan-Maratha lamp-tower sanctuaries.',
+        'destination_ids': [357, 358, 359, 360, 361, 362],
+        'category_hint': None,
+    },
+    {
+        'slug': 'northeast-regional-temples-phase4',
+        'title': 'Regional Temples of Sonitpur & Dimapur',
+        'eyebrow': 'Phase 4 • Assam & Nagaland',
+        'summary': 'Salasthambha, Pala, and Ahom Shaiva-Shakta shrines around Tezpur and Singri paired with Nagaland’s enduring Dimapur Kalibari.',
+        'destination_ids': [370, 371, 372, 373, 374, 375],
+        'category_hint': None,
+    },
+    {
         'slug': 'jyotirlingas-north-deccan',
-        'title': 'Sacred Jyotirlingas: Himalaya to Srisailam',
-        'eyebrow': 'Phases 1–3 • Jyotirlinga Circuit',
-        'summary': 'Eight active Jyotirlinga sanctums spanning Kedarnath and Kashi Vishwanath through Maharashtra to Srisailam in the Nallamala hills.',
-        'destination_ids': [15, 20, 169, 170, 171, 172, 173, 223],
+        'title': 'Sacred Jyotirlingas: Himalaya to Somnath',
+        'eyebrow': 'Phases 1–4 • Jyotirlinga Circuit',
+        'summary': 'Ten active Jyotirlinga sanctums spanning Kedarnath, Kashi Vishwanath, Maharashtra’s five shrines, Srisailam, Baidyanath Dham, and Somnath at Prabhas Patan.',
+        'destination_ids': [15, 20, 169, 170, 171, 172, 173, 223, 338, 350],
         'category_hint': 'Shaiva Temple',
     },
     {
@@ -191,12 +271,12 @@ FAQS = [
         'a': 'YatraSetu exclusively catalogs verified temples, rock-cut shrines, and temple complexes across Hindu, Jain, Buddhist, and syncretic traditions. Non-temple heritage sites (forts, palaces, national parks, beaches, lakes, stupas, mosques, churches, memorials, and unrelated monuments) are excluded and logged in docs/TEMPLE_EXCLUSIONS.md.',
     },
     {
-        'q': 'What is included in the active 210-temple catalogue (Phases 1–3)?',
-        'a': 'Phase 1 (Serial No. 1–70) covers 70 Northern Indian temples across UP, Delhi, Punjab, Haryana, Rajasthan, Himachal Pradesh, Uttarakhand, and Jammu & Kashmir (West Bengal excluded). Phase 2 (Serial No. 71–140) adds 70 temples across Madhya Pradesh, Chhattisgarh, Maharashtra, Andaman & Nicobar Islands, Assam, Arunachal Pradesh, Meghalaya, Manipur, Sikkim, and Tripura. Phase 3 (Serial No. 141–210) adds 70 Southern Indian temples across Andhra Pradesh (13), Telangana (12), Karnataka (14), Kerala (11), Tamil Nadu (14), and Puducherry (6, including Karaikal and Mahe). Separate Phase 4 archives remain inactive.',
+        'q': 'What is included in the active 300-temple catalogue (Phases 1–4)?',
+        'a': 'Phase 1 (Serial No. 1–70) covers 70 Northern Indian temples. Phase 2 (Serial No. 71–140) covers 70 temples across Central India, Maharashtra, Andaman & Nicobar Islands, and Northeast India. Phase 3 (Serial No. 141–210) covers 70 Southern Indian temples across AP, TS, KA, KL, TN, and Puducherry. Phase 4 (Serial No. 211–300) adds 90 Hindu temples with comprehensive West Bengal coverage (40) plus Odisha, Jharkhand, Bihar, Gujarat, Goa, Rajasthan, Haryana, Punjab, Assam, Nagaland, and DNH & DD. Separate 21-record future-phase archives remain inactive.',
     },
     {
         'q': 'How is serial_no different from destination_id?',
-        'a': 'serial_no (1–210) is the public sequential catalogue number used for default browsing order, while destination_id is the permanent internal database primary key preserving saved destinations, trip itineraries, budgets, and stable URLs.',
+        'a': 'serial_no (1–300) is the public sequential catalogue number used for default browsing order, while destination_id is the permanent internal database primary key preserving saved destinations, trip itineraries, budgets, and stable URLs.',
     },
     {
         'q': 'Are entry fees, darshan timings, and budgets live quotations?',
