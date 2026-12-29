@@ -23,7 +23,7 @@ No destructive statements exist in `sql/schema.sql` or `sql/migrations/v3_001_mu
 
 `CHECK (chk_active_serial_no)`: `is_active = 0 OR (serial_no IS NOT NULL AND serial_no >= 1)`.
 
-## 2. `destination_details` (1:1 Companion — 300 rows in local MySQL; synchronised December 29, 2026: 160 inserted, 128 updated, 12 skipped, 0 rejected)
+## 2. `destination_details` (1:1 Companion — 300 rows in local MySQL; synced to Phase 6.1 on December 29, 2026: 160 inserted, 128 updated, 12 skipped, 0 rejected; Phase 6.4 CSV has 76 pending detail updates tested via rolled-back dry-run and applied only to `yatrasetu_test`)
 - `destination_id` (`INT`, PK & FK → `destination_core.destination_id`, `ON DELETE CASCADE`)
 - `description`, `best_time_to_visit`, `how_to_reach`, `major_attractions`, `entry_fee_text`, `opening_hours_text`, `primary_official_source_url`, `supporting_source_urls`, `local_languages`
 

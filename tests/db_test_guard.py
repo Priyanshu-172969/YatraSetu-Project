@@ -3,8 +3,8 @@ tests/db_test_guard.py - Fail-closed database isolation guard for automated test
 
 All tests that query or mutate a live MySQL database must call
 `require_isolated_test_db(real_db)` before connecting. Running live tests
-against `yatrasetu_db` (or any non-test/non-CI schema) raises RuntimeError
-immediately before opening a connection.
+against `yatrasetu_db`, outside `APP_ENV=testing`, or with any non-approved
+schema raises RuntimeError immediately before opening a connection.
 """
 
 import os
@@ -21,17 +21,33 @@ PROTECTED_DATABASES = frozenset({
     'sys',
 })
 
-# Matches dedicated test/CI database names such as `yatrasetu_test`, `yatrasetu_ci`,
-# or `yatrasetu_test_local`, while rejecting development/production names.
+# Restrict strictly to dedicated YatraSetu test/CI schemas and approved local variants.
 _ALLOWED_TEST_DB_RE = re.compile(
-    r'^(?:[a-z0-9_]+_(?:test|ci)|yatrasetu_(?:test|ci)(?:_[a-z0-9_]+)?)$'
+    r'^yatrasetu_(?:test|ci)(?:_[a-z0-9_]+)?$'
 )
+
+
+def validate_test_app_env():
+    """Requires APP_ENV=testing in both Config and os.environ (when set)."""
+    cfg_env = (Config.APP_ENV or '').strip().lower()
+    if cfg_env != 'testing':
+        raise RuntimeError(
+            f"Refusing to run live database test with Config.APP_ENV='{Config.APP_ENV}'. "
+            "Set APP_ENV=testing and MYSQL_DATABASE=yatrasetu_test (or yatrasetu_ci)."
+        )
+    env_app = os.environ.get('APP_ENV')
+    if env_app is not None and env_app.strip().lower() != 'testing':
+        raise RuntimeError(
+            f"Refusing to run live database test with env APP_ENV='{env_app}'. "
+            "Set APP_ENV=testing and MYSQL_DATABASE=yatrasetu_test (or yatrasetu_ci)."
+        )
+    return 'testing'
 
 
 def validate_test_db_name(db_name, *, source='MYSQL_DATABASE'):
     """
-    Validates that `db_name` explicitly identifies an isolated test/CI database.
-    Raises RuntimeError (fail-closed) for empty, protected, or non-test names.
+    Validates that `db_name` explicitly identifies an approved isolated
+    YatraSetu test/CI database. Raises RuntimeError (fail-closed) otherwise.
     """
     if not isinstance(db_name, str) or not db_name.strip():
         raise RuntimeError(
@@ -45,8 +61,8 @@ def validate_test_db_name(db_name, *, source='MYSQL_DATABASE'):
     if lowered in PROTECTED_DATABASES or not _ALLOWED_TEST_DB_RE.fullmatch(lowered):
         raise RuntimeError(
             f"Refusing to run live database test against non-isolated database '{cleaned}' "
-            f"(from {source}). Set APP_ENV=testing and MYSQL_DATABASE=yatrasetu_test "
-            "(or yatrasetu_ci) before running live database tests."
+            f"(from {source}). Allowed schemas: yatrasetu_test, yatrasetu_ci, "
+            "or yatrasetu_test_<variant>."
         )
 
     return cleaned
@@ -55,14 +71,16 @@ def validate_test_db_name(db_name, *, source='MYSQL_DATABASE'):
 def require_isolated_test_db(real_db_module):
     """
     Fail-closed guard executed BEFORE any live-DB test opens a connection:
-      1. Validates Config.MYSQL_DATABASE is an isolated test/CI schema.
-      2. If MYSQL_DATABASE is present in os.environ, validates it matches Config.
-      3. Checks server connectivity; returns (False, reason) ONLY if MySQL is offline
+      1. Requires APP_ENV=testing in Config and os.environ (when set).
+      2. Validates Config.MYSQL_DATABASE is an approved YatraSetu test/CI schema.
+      3. If MYSQL_DATABASE is present in os.environ, validates it matches Config.
+      4. Checks server connectivity; returns (False, reason) ONLY if MySQL is offline
          or the dedicated test schema has not been initialized yet (never falls back
          to yatrasetu_db).
-      4. Confirms SELECT DATABASE() on the live connection also passes validation and
+      5. Confirms SELECT DATABASE() on the live connection also passes validation and
          matches Config.MYSQL_DATABASE.
     """
+    validate_test_app_env()
     configured_db = validate_test_db_name(Config.MYSQL_DATABASE, source='Config.MYSQL_DATABASE')
 
     env_db = os.environ.get('MYSQL_DATABASE')

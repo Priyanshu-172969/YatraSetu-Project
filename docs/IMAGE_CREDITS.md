@@ -1,19 +1,19 @@
-# YatraSetu — Temple Image Credits & Licensing Register (Phase 6.1 Reconciled)
+# YatraSetu — Temple Image Credits & Licensing Register (Phase 6.4 Reconciled)
 
 - **Active catalogue:** **300** temples (`serial_no` `1–300`, unchanged `destination_id`s).
 - **Active verified local photographs:** **283 / 300** (permissive licences only; `0` empty `license_url`; `0` NC/ND/non-free; `0` confirmed watermarks).
 - **Pending (honest fallback rendered; zero unrelated substitutes):** **17** IDs (`161, 188, 189, 190, 203, 205, 207, 209, 210, 286, 289, 341, 348, 363, 367, 374, 376`).
-- **Phase 6.1 reconciliation changes:** Added **ID `310`** (`1280×853`, `CC BY 4.0`, Amitabha Gupta), upgraded **ID `262`** (`498×348` → `1280×960`, `CC BY-SA 3.0`, Vijayakumarblathur), and **removed/demoted ID `363` (Salasar Balaji)** due to active deity close-up carrying overlaid `@salasarbalaji` / `SalasarBalajiLiveDarshan` social-media branding.
-- **Licence distribution:** {'CC BY-SA 4.0': 136, 'Public domain': 14, 'GODL-India': 1, 'CC0': 17, 'CC BY-SA 3.0': 71, 'CC BY-SA 2.0': 5, 'CC BY 2.0': 11, 'CC BY 4.0': 16, 'CC BY 3.0': 10, 'CC BY-SA 2.5': 1, 'CC BY 2.5': 1}
+- **Phase 6.4 changes (7 verified visual replacements/upgrades):** Fixed wrong-temple **ID `82`** (Banke Bihari — old active showed *Shri Radha Sneh Bihari* lintel); upgraded **ID `91`** (Bateshwar Agra exterior Gauri Shankar Mandir), **ID `20`** (Kashi Vishwanath `1280×881` Ganga Dwar), **ID `196`** (Umananda `960×1280` aerial), **ID `202`** (Malinithan `1280×834` entrance), **ID `300`** (Kiriteswari `1280×848`), and **ID `371`** (Mahabhairab `1280×720`). Kept **ID `363`** pending (no statue-only substitution).
+- **Licence distribution:** {'CC BY-SA 4.0': 136, 'Public domain': 14, 'GODL-India': 1, 'CC0': 18, 'CC BY-SA 3.0': 70, 'CC BY-SA 2.0': 5, 'CC BY 2.0': 11, 'CC BY 4.0': 16, 'CC BY 3.0': 10, 'CC BY-SA 2.5': 1, 'CC BY 2.5': 1}
 
 | S.No | ID | Temple | File | Res | Photographer | Licence | Licence URL | Source |
 |---:|---:|---|---|---|---|---|---|---|
 | 1 | 15 | Kedarnath Temple | `15-kedarnath-temple.jpg` | 1280×995 | Shivam Kumar 766 | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File%3AKedarnath%20Temple%20in%20Rainy%20season.jpg |
 | 2 | 16 | Shri Mata Vaishno Devi Shrine | `16-vaishno-devi.jpg` | 1280×960 | Abhishek Chandra | Public domain | `https://commons.wikimedia.org/wiki/Commons:Licensing` | https://commons.wikimedia.org/wiki/File:Vaishno_Devi_Bhavan.jpg |
-| 3 | 20 | Kashi Vishwanath Temple | `20-kashi-vishwanath-temple.jpg` | 621×452 | Architkumar1234 | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File%3AKashi%20Vishwanath.jpg |
+| 3 | 20 | Kashi Vishwanath Temple | `20-kashi-vishwanath-temple.jpg` | 1280×881 | Ashvin Kaitabhya, clicked by Abhishek Pandey | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Ganga_Dwar,_Gateway_of_Corridor_of_Kashi_Vishwanath_Temple,_Varanasi_2.webp |
 | 4 | 72 | Martand Sun Temple | `72-martand-sun-temple.jpg` | 1280×853 | Goutam1962 | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Ruins_of_The_Martand_Sun_Temple_02.jpg |
 | 5 | 81 | Shri Ram Janmabhoomi Mandir | `81-shri-ram-janmabhoomi-mandir.jpg` | 1280×967 | Prime Minister's Office | GODL-India | `https://data.gov.in/sites/default/files/Gazette_Notification_OGDL.pdf` | https://commons.wikimedia.org/wiki/File:Shri_Ram_Janambhoomi_Mandir,_Ayodhya_Dham.jpg |
-| 6 | 82 | Banke Bihari Temple | `82-banke-bihari-temple.jpg` | 1280×1194 | Kridha20 | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Banke_Bihari_Vrindavan.jpg |
+| 6 | 82 | Banke Bihari Temple | `82-banke-bihari-temple.jpg` | 1280×960 | Guptaele | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Banke_bihari_(10).JPG |
 | 7 | 83 | Radha Raman Temple | `83-radha-raman-temple.jpg` | 1280×720 | Kridha20 | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Radha_Raman_Temple_2.jpg |
 | 8 | 84 | Rangji Temple | `84-rangji-temple.jpg` | 1280×1231 | Kridha20 | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Rangnathji_Temple_Vrindavan.jpg |
 | 9 | 85 | Dwarkadhish Temple, Mathura | `85-dwarkadhish-temple-mathura.jpg` | 1280×960 | Deepak-nsk | CC0 | `http://creativecommons.org/publicdomain/zero/1.0/deed.en` | https://commons.wikimedia.org/wiki/File:Courtyard_facade_of_Shri_Shyam_Sunder_Shri_Yamuna_Maharani_temple,_Mathura.jpg |
@@ -22,7 +22,7 @@
 | 12 | 88 | Vindhyavasini Devi Temple | `88-vindhyavasini-devi-temple.jpg` | 1280×850 | Ramshankaryadav | CC BY-SA 3.0 | `https://creativecommons.org/licenses/by-sa/3.0` | https://commons.wikimedia.org/wiki/File:Inside_Vindhyachal_Temple.JPG |
 | 13 | 89 | Gorakhnath Temple | `89-gorakhnath-temple.jpg` | 1074×799 | Google User | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Gorakhnath_Mandir_in_nutshell.jpg |
 | 14 | 90 | Dashavatara Temple, Deogarh | `90-dashavatara-temple-deogarh.jpg` | 1200×900 | byron aihara | CC BY-SA 2.0 | `https://creativecommons.org/licenses/by-sa/2.0` | https://commons.wikimedia.org/wiki/File:Deogarh01.jpg |
-| 15 | 91 | Bateshwar Temple Complex, Agra | `91-bateshwar-temple-complex-agra.jpg` | 1280×720 | SUDHIR UPADHYAY JI | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:GOURI_SHANKAR_TEMPLE_BATESHWAR.jpg |
+| 15 | 91 | Bateshwar Temple Complex, Agra | `91-bateshwar-temple-complex-agra.jpg` | 988×1280 | SUDHIR UPADHYAY JI | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:BATESHWAR_TEMPLE.jpg |
 | 16 | 92 | Bhitargaon Temple | `92-bhitargaon-temple.jpg` | 1280×1332 | Amarjitchaudhary | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Gupt_kalin_mandir_bhitargaon_(cropped).jpg |
 | 17 | 93 | Lalita Devi Temple, Naimisharanya | `93-lalita-devi-temple-naimisharanya.jpg` | 550×413 | Mr.Ganesh kumar | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Lalita-devi-mandir.jpg |
 | 18 | 94 | Swaminarayan Akshardham Temple, Delhi | `94-swaminarayan-akshardham-temple-delhi.jpg` | 800×600 | Swaminarayan Sanstha | CC BY-SA 3.0 | `https://creativecommons.org/licenses/by-sa/3.0` | https://commons.wikimedia.org/wiki/File:New_Delhi_Temple.jpg |
@@ -92,7 +92,7 @@
 | 82 | 158 | Neelkanth Temple, Mandu | `158-neelkanth-temple-mandu.jpg` | 1280×960 | Abhishek Harne | CC BY-SA 3.0 | `https://creativecommons.org/licenses/by-sa/3.0` | https://commons.wikimedia.org/wiki/File:Neelkantheshwar_mahadev.jpg |
 | 83 | 159 | Bhoramdeo Temple, Kawardha | `159-bhoramdeo-temple-kawardha.jpg` | 1280×960 | Pankaj Oudhia | CC BY-SA 3.0 | `https://creativecommons.org/licenses/by-sa/3.0` | https://commons.wikimedia.org/wiki/File:Bhoramdeo_Temple,_Kawardha.jpg |
 | 84 | 160 | Madwa Mahal, Bhoramdeo | `160-madwa-mahal-bhoramdeo.jpg` | 1280×960 | Ms Sarah Welch | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:14th_century_Madwa_Mahal_temple_1,_Kawardha,_Chhattisgarh.jpg |
-| 85 | 161 | Chherki Mahal, Bhoramdeo | — (honest fallback) | — | — | — | — | Pending verified free exterior |
+| 85 | 161 | Chherki Mahal, Bhoramdeo | — (pending fallback) | — | — | — | — | — |
 | 86 | 162 | Lakshman Temple, Sirpur | `162-lakshman-temple-sirpur.jpg` | 1280×723 | SUDHIR UPADHYAY JI | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:LAKSHMAN_TEMPLE_SIRPUR.jpg |
 | 87 | 163 | Surang Tila, Sirpur | `163-surang-tila-sirpur.jpg` | 1280×960 | Ms Sarah Welch | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:7th_-_9th_century_Surang_tila_mandapa_before_shrines,_Sirpur_monuments_Chhattisgarh.jpg |
 | 88 | 164 | Gandheshwar Temple, Sirpur | `164-gandheshwar-temple.jpg` | 1280×960 | Ms Sarah Welch | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:8th_century_view_from_Mahanadi_river_to_active_and_repainted_Gandheshwar_Shiva_temple,_Sirpur_Hindu_monuments_Chhattisgarh.jpg |
@@ -119,29 +119,29 @@
 | 109 | 185 | Ekvira Devi Temple, Karla | `185-ekvira-devi-temple.jpg` | 1280×848 | Rangan Datta Wiki | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Ekvira_Devi_Temple_at_the_entrance_of_Karla_Caves_1.jpg |
 | 110 | 186 | Siddhivinayak Temple, Mumbai | `186-siddhivinayak-temple-mumbai.jpg` | 1280×1707 | Darwininan | CC BY-SA 3.0 | `https://creativecommons.org/licenses/by-sa/3.0` | https://commons.wikimedia.org/wiki/File:Shree_Siddhivinayak_Temple_Mumbai.jpg |
 | 111 | 187 | Sri Vetrimalai Murugan Temple, Port Blair | `187-sri-vetrimalai-murugan-port-blair.jpg` | 1280×640 | Andaman tourism | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Sri-vetrimalai-murugan-temple-port-blair-tourism-entry-fee-timings-holidays-reviews-header.jpg |
-| 112 | 188 | Naval Kali Temple, Port Blair | — (honest fallback) | — | — | — | — | Pending verified free exterior |
-| 113 | 189 | Sri Lakshmi Narayan Temple, Port Blair | — (honest fallback) | — | — | — | — | Pending verified free exterior |
-| 114 | 190 | Radha Krishna Temple, Port Blair | — (honest fallback) | — | — | — | — | Pending verified free exterior |
+| 112 | 188 | Naval Kali Temple, Port Blair | — (pending fallback) | — | — | — | — | — |
+| 113 | 189 | Sri Lakshmi Narayan Temple, Port Blair | — (pending fallback) | — | — | — | — | — |
+| 114 | 190 | Radha Krishna Temple, Port Blair | — (pending fallback) | — | — | — | — | — |
 | 115 | 191 | Kamakhya Temple, Guwahati | `191-kamakhya-temple-guwahati.jpg` | 1280×854 | Devkmaravi | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Kamakhya_Temple_-_DEV_8829.jpg |
 | 116 | 192 | Hayagriva Madhava Temple, Hajo | `192-hayagriva-madhava-hajo.jpg` | 1280×1570 | ComparingQuantities | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Hagriva_Madhava_Temple_side_view2.jpg |
 | 117 | 193 | Navagraha Temple, Guwahati | `193-navagraha-temple-guwahati.jpg` | 1280×1707 | অজয় দাস | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Navagraha_Temple,_Guwahati_01.jpg |
 | 118 | 194 | Sukreswar Temple, Guwahati | `194-sukreswar-temple-guwahati.jpg` | 960×1280 | Lachitbarphukan | CC BY-SA 3.0 | `https://creativecommons.org/licenses/by-sa/3.0` | https://commons.wikimedia.org/wiki/File:Steps_leading_to_Sukreswar_temple.jpg |
 | 119 | 195 | Ugratara Temple, Guwahati | `195-ugratara-temple-guwahati.jpg` | 1280×960 | D. Konwar User:dkonwar | CC BY 3.0 | `https://creativecommons.org/licenses/by/3.0` | https://commons.wikimedia.org/wiki/File:Sri_Sri_Ugratara_Devalaya.jpg |
-| 120 | 196 | Umananda Temple, Peacock Island | `196-umananda-temple-peacock-island.jpg` | 851×422 | Extreminatethejuice | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Chandrasekhar_Temple,_Umananda.jpg |
+| 120 | 196 | Umananda Temple, Peacock Island | `196-umananda-temple-peacock-island.jpg` | 960×1280 | Newhunterr | CC0 | `https://creativecommons.org/publicdomain/zero/1.0/deed.en` | https://commons.wikimedia.org/wiki/File:Umannda_Temple.jpg |
 | 121 | 197 | Dirgheswari Temple, North Guwahati | `197-dirgheswari-temple-north-guwahati.jpg` | 1200×1600 | Lachitbarphukan | CC BY-SA 3.0 | `https://creativecommons.org/licenses/by-sa/3.0` | https://commons.wikimedia.org/wiki/File:Dirgheswari_Temple.jpg |
 | 122 | 198 | Aswaklanta Temple, North Guwahati | `198-aswaklanta-temple-north-guwahati.jpg` | 1280×1932 | Gitartha.bordoloi | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Ashwaklanta_temple_in_North_Guwahati.jpg |
 | 123 | 199 | Doul Govinda Temple, North Guwahati | `199-doul-govinda-north-guwahati.jpg` | 1280×960 | Bhaskarbhagawati | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Doul_Govinda_Temple,_Kamrup.jpg |
 | 124 | 200 | Negheriting Shiva Doul, Golaghat | `200-negheriting-shiva-doul-golaghat.jpg` | 1280×960 | Anupom sarmah | CC BY-SA 3.0 | `https://creativecommons.org/licenses/by-sa/3.0` | https://commons.wikimedia.org/wiki/File:%E0%A6%A8%E0%A7%87%E0%A6%98%E0%A7%87%E0%A7%B0%E0%A6%BF%E0%A6%9F%E0%A6%BF%E0%A6%82_%E0%A6%A6%27%E0%A6%B2%E0%A7%B0_%E0%A6%8F%E0%A6%95_%E0%A6%A6%E0%A7%83%E0%A6%B6%E0%A7%8D%E0%A6%AF_%E0%A6%B8%E0%A6%A8%E0%A7%8D%E0%A6%AE%E0%A7%81%E0%A6%96%E0%A7%B0_%E0%A6%AA%E0%A7%B0%E0%A6%BE,_A_frontside_view_of_Negheriting_Dol,_one_of_the_most_ancient_temple_of_Lord_Siva_since_pre_ahom_era.JPG |
 | 125 | 201 | Sivadol Temple Complex, Sivasagar | `201-sivadol-temple-sivasagar.jpg` | 1280×960 | Aniruddha Buragohain | CC BY-SA 3.0 | `https://creativecommons.org/licenses/by-sa/3.0` | https://commons.wikimedia.org/wiki/File:Siva_Dol.JPG |
-| 126 | 202 | Malinithan Temple Complex, Likabali | `202-malinithan-temple-likabali.jpg` | 681×420 | XaxaBaba | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Malini_Than_temple_complex.jpg |
-| 127 | 203 | Akashiganga Temple, Lower Siang | — (honest fallback) | — | — | — | — | Pending verified free exterior |
+| 126 | 202 | Malinithan Temple Complex, Likabali | `202-malinithan-temple-likabali.jpg` | 1280×834 | Nayan j Nath | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Entrance_of_Malinithan.jpg |
+| 127 | 203 | Akashiganga Temple, Lower Siang | — (pending fallback) | — | — | — | — | — |
 | 128 | 204 | Nartiang Durga Temple, West Jaintia Hills | `204-nartiang-durga-temple.jpg` | 720×453 | Oliver walsher | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Nartiang_Durga_temple.jpg |
-| 129 | 205 | Mahadev Khola Temple, Shillong | — (honest fallback) | — | — | — | — | Pending verified free exterior |
+| 129 | 205 | Mahadev Khola Temple, Shillong | — (pending fallback) | — | — | — | — | — |
 | 130 | 206 | Shree Shree Govindajee Temple, Imphal | `206-shree-govindajee-imphal.jpg` | 1280×1064 | Bimal thongam | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:FB7A9290.jpg |
-| 131 | 207 | Shri Bijoy Govindajee Temple, Sagolband | — (honest fallback) | — | — | — | — | Pending verified free exterior |
+| 131 | 207 | Shri Bijoy Govindajee Temple, Sagolband | — (pending fallback) | — | — | — | — | — |
 | 132 | 208 | Shri Gopinath Temple, Bishnupur | `208-shri-gopinath-temple.jpg` | 1280×853 | Anilkumar Yumnam | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Gopinath_Temple,_Ningthoukhong_01.jpg |
-| 133 | 209 | Shri Bungshibudon Temple, Khangabok | — (honest fallback) | — | — | — | — | Pending verified free exterior |
-| 134 | 210 | Kaina Temple, Thoubal | — (honest fallback) | — | — | — | — | Pending verified free exterior |
+| 133 | 209 | Shri Bungshibudon Temple, Khangabok | — (pending fallback) | — | — | — | — | — |
+| 134 | 210 | Kaina Temple, Thoubal | — (pending fallback) | — | — | — | — | — |
 | 135 | 211 | Kirateshwar Mahadev Temple, Legship | `211-kirateshwar-mahadev-legship.jpg` | 1044×718 | Bhattaraibinod3 | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Legship_shiva_temple.jpg |
 | 136 | 212 | Siddhesvara Dham (Solophok Char Dham), Namchi | `212-siddhesvara-dham-namchi.jpg` | 1280×720 | Nazmul Ahmed | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Siddhesvara_Dham.jpg |
 | 137 | 213 | Tripura Sundari Temple, Matabari | `213-tripura-sundari-matabari.jpg` | 745×1327 | No machine-readable author provided. Soman assumed (based on copyright claims). | CC BY-SA 3.0 | `http://creativecommons.org/licenses/by-sa/3.0/` | https://commons.wikimedia.org/wiki/File:Tripura_Sundari_Temple,_Udaipur.jpg |
@@ -217,10 +217,10 @@
 | 207 | 283 | Thirukameswarar Temple, Villianur | `283-thirukameswarar-temple-villianur.jpg` | 1280×720 | Ssriram mt | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Kameeswarar_temple_(8).jpg |
 | 208 | 284 | Darbaranyeswarar Temple, Thirunallar | `284-darbaranyeswarar-temple-thirunallar.jpg` | 1280×960 | VasuVR | CC BY-SA 3.0 | `https://creativecommons.org/licenses/by-sa/3.0` | https://commons.wikimedia.org/wiki/File:Thirunallar_Dharbaranyeeswarar_Temple_and_Tank.jpg |
 | 209 | 285 | Karaikal Ammaiyar Temple, Karaikal | `285-karaikal-ammaiyar-temple-karaikal.jpg` | 1280×833 | P Jeganathan | CC BY-SA 3.0 | `https://creativecommons.org/licenses/by-sa/3.0` | https://commons.wikimedia.org/wiki/File:Karaikal_Ammaiyar_temple_karaikkal_JEG2488_.jpg |
-| 210 | 286 | Puthalam Temple, Mahe | — (honest fallback) | — | — | — | — | Pending verified free exterior |
+| 210 | 286 | Puthalam Temple, Mahe | — (pending fallback) | — | — | — | — | — |
 | 211 | 287 | Dakshineswar Kali Temple | `287-dakshineswar-kali-temple.jpg` | 1280×960 | Knath | CC BY-SA 3.0 | `https://creativecommons.org/licenses/by-sa/3.0` | https://commons.wikimedia.org/wiki/File:Dakhineshwar_Temple_beside_the_Hoogly,_West_Bengal.JPG |
 | 212 | 288 | Kalighat Kali Temple | `288-kalighat-kali-temple.jpg` | 1280×853 | Ankur P from Pune, India | CC BY 2.0 | `https://creativecommons.org/licenses/by/2.0` | https://commons.wikimedia.org/wiki/File:Kalighat_Temple_Kolkata_(26551466799).jpg |
-| 213 | 289 | Adyapeath Temple | — (honest fallback) | — | — | — | — | Pending verified free exterior |
+| 213 | 289 | Adyapeath Temple | — (pending fallback) | — | — | — | — | — |
 | 214 | 290 | Tarapith Tara Temple | `290-tarapith-tara-temple.jpg` | 1280×1269 | Souravs2504 | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Tarapith_Temple_%E0%A6%A4%E0%A6%BE%E0%A6%B0%E0%A6%BE%E0%A6%AA%E0%A7%80%E0%A6%A0_%E0%A6%AE%E0%A6%A8%E0%A7%8D%E0%A6%A6%E0%A6%BF%E0%A6%B0_04-04-2022.jpg |
 | 215 | 291 | Taraknath Temple, Tarakeswar | `291-taraknath-temple-tarakeswar.jpg` | 1280×853 | Sankha Karfa | CC BY-SA 3.0 | `https://creativecommons.org/licenses/by-sa/3.0` | https://commons.wikimedia.org/wiki/File:Babataraknathtemple.jpg |
 | 216 | 292 | Hangseshwari Temple | `292-hangseshwari-temple.jpg` | 1280×960 | Dani Jodipa | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Hanseswari_Mandir.jpg |
@@ -231,7 +231,7 @@
 | 221 | 297 | Akalipur Gupteswari Kali Temple | `297-akalipur-gupteswari-kali-temple.jpg` | 1280×853 | SuvadipSanyal | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Kali_temple_of_Akalipur_in_Birbhum_district_01.jpg |
 | 222 | 298 | Attahas Shakti Peetha | `298-attahas-shakti-peetha.jpg` | 1280×960 | Pinakpani | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Attohas_Mandir,_Bardhaman.jpg |
 | 223 | 299 | Nalateswari Temple | `299-nalateswari-temple.jpg` | 1280×576 | Pinakpani | CC BY 4.0 | `https://creativecommons.org/licenses/by/4.0` | https://commons.wikimedia.org/wiki/File:Nalateswari_Temple_at_Nalhati,_Birbhum_05.jpg |
-| 224 | 300 | Kiriteswari Temple | `300-kiriteswari-temple.jpg` | 1280×543 | Rangan Datta Wiki | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Kiriteshwari_2.jpg |
+| 224 | 300 | Kiriteswari Temple | `300-kiriteswari-temple.jpg` | 1280×848 | Rangan Datta Wiki | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Kiriteshwari_3.jpg |
 | 225 | 301 | Bargabhima Temple | `301-bargabhima-temple.jpg` | 1280×853 | Arnab Dutta | CC BY-SA 3.0 | `https://creativecommons.org/licenses/by-sa/3.0` | https://commons.wikimedia.org/wiki/File:Bargabhima_Temple_Arnab_Dutta.jpg |
 | 226 | 302 | Jatar Deul Temple | `302-jatar-deul-temple.jpg` | 1280×853 | 2Backpackers | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Jatar_Deul_-_WB.jpg |
 | 227 | 303 | Jalpesh Temple | `303-jalpesh-temple.jpg` | 1280×720 | Pinakpani | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Jalpesh_Shiva_temple_01.jpg |
@@ -272,14 +272,14 @@
 | 262 | 338 | Baba Baidyanath Dham Temple | `338-baba-baidyanath-dham-temple.jpg` | 1280×960 | Pinakpani | CC BY 4.0 | `https://creativecommons.org/licenses/by/4.0` | https://commons.wikimedia.org/wiki/File:Baidyanath_temple_and_temple_complex,_Deoghar_04.jpg |
 | 263 | 339 | Basukinath Temple | `339-basukinath-temple.jpg` | 1280×1707 | Pinakpani | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Baba_Basukinath_Temple_complex_at_Basukinath,_Jharkhand_04.jpg |
 | 264 | 340 | Chhinnamasta Temple, Rajrappa | `340-chhinnamasta-temple-rajrappa.jpg` | 1280×994 | Flashthomsom | CC0 | `http://creativecommons.org/publicdomain/zero/1.0/deed.en` | https://commons.wikimedia.org/wiki/File:Chhinnamastika_Temple_Rajrappa.jpg |
-| 265 | 341 | Tanginath Dham Temple | — (honest fallback) | — | — | — | — | Pending verified free exterior |
+| 265 | 341 | Tanginath Dham Temple | — (pending fallback) | — | — | — | — | — |
 | 266 | 342 | Dewri Temple | `342-dewri-temple.jpg` | 1280×960 | TribhuwanKumar | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Maa_Dewri_Mandir.jpg |
 | 267 | 343 | Bhadrakali Temple, Itkhori | `343-bhadrakali-temple-itkhori.jpg` | 1280×960 | Bhadani ( talk ) ( Uploads ) | Public domain | `https://commons.wikimedia.org/wiki/Commons:Licensing` | https://commons.wikimedia.org/wiki/File:Bhadrakali_Itkhori.jpg |
 | 268 | 344 | Amreshwar Dham Temple | `344-amreshwar-dham-temple.jpg` | 854×679 | Globaldesi007 | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Angrabari.png |
 | 269 | 345 | Mundeshwari Devi Temple | `345-mundeshwari-devi-temple.jpg` | 1280×960 | Lakshya | CC BY-SA 3.0 | `https://creativecommons.org/licenses/by-sa/3.0` | https://commons.wikimedia.org/wiki/File:Maa_Mundeshwari_Devi.jpg |
 | 270 | 346 | Vishnupad Temple | `346-vishnupad-temple.jpg` | 1280×960 | Somujha88 | CC BY-SA 3.0 | `https://creativecommons.org/licenses/by-sa/3.0` | https://commons.wikimedia.org/wiki/File:Vishnupad_temple_at_gaya.JPG |
 | 271 | 347 | Ajgaibinath Temple | `347-ajgaibinath-temple.jpg` | 1280×853 | Creativeminix | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Ajgaivinath_Temple_Sultanganj.jpg |
-| 272 | 348 | Baba Koteshwarnath Temple | — (honest fallback) | — | — | — | — | Pending verified free exterior |
+| 272 | 348 | Baba Koteshwarnath Temple | — (pending fallback) | — | — | — | — | — |
 | 273 | 349 | Indradamneshwar Mahadev Temple (Ashok Dham) | `349-indradamneshwar-mahadev-temple-ashok-dham.jpg` | 768×1024 | Pranay lkr | CC BY-SA 3.0 | `https://creativecommons.org/licenses/by-sa/3.0` | https://commons.wikimedia.org/wiki/File:Ashok_Dham_Mandir.jpg |
 | 274 | 350 | Somnath Temple, Prabhas Patan | `350-somnath-temple-prabhas-patan.jpg` | 1280×1008 | B. SurajPatro1997 | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Somanath_mandir_(cropped).jpg |
 | 275 | 351 | Dwarkadhish Temple, Dwarka | `351-dwarkadhish-temple-dwarka.jpg` | 1024×768 | Vishnupranay.k | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Dwarakadheesh_Temple,_2014.jpg |
@@ -294,17 +294,17 @@
 | 284 | 360 | Saptakoteshwar Temple | `360-saptakoteshwar-temple.jpg` | 1280×956 | Deoboo | CC BY-SA 3.0 | `https://creativecommons.org/licenses/by-sa/3.0` | https://commons.wikimedia.org/wiki/File:Saptakoteshwar_Temple.JPG |
 | 285 | 361 | Ramnath Temple | `361-ramnath-temple.jpg` | 1280×787 | Mahabalaindia | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Entrance_of_Shri_Ramnathi_Temple..jpg |
 | 286 | 362 | Mahadeva Temple, Tambdi Surla | `362-mahadeva-temple-tambdi-surla.jpg` | 1280×960 | Kbdessai | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Mahadev_Temple_of_Tambdi_Surla.jpg |
-| 287 | 363 | Salasar Balaji Temple | — (honest fallback) | — | — | — | — | Demoted in Phase 6.1 (overlaid branding/watermark on active file) |
+| 287 | 363 | Salasar Balaji Temple | — (pending fallback) | — | — | — | — | — |
 | 288 | 364 | Khatu Shyamji Temple | `364-khatu-shyamji-temple.jpg` | 1280×960 | Indrapal Jangid | CC BY-SA 3.0 | `https://creativecommons.org/licenses/by-sa/3.0` | https://commons.wikimedia.org/wiki/File:Khatu_Shyam_Ji_-_panoramio.jpg |
 | 289 | 365 | Mehandipur Balaji Temple | `365-mehandipur-balaji-temple.jpg` | 770×578 | VikramKaushik1976 | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Mehandipur_Balaji_exterior.jpg |
 | 290 | 366 | Govind Dev Ji Temple | `366-govind-dev-ji-temple.jpg` | 1280×851 | Jakub Hałun | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Govind_Dev_Ji_Temple,_Jaipur,_20191218_1059_9091.jpg |
-| 291 | 367 | Sheetla Mata Temple | — (honest fallback) | — | — | — | — | Pending verified free exterior |
+| 291 | 367 | Sheetla Mata Temple | — (pending fallback) | — | — | — | — | — |
 | 292 | 368 | Devi Talab Temple | `368-devi-talab-temple.jpg` | 1280×1086 | Shivamsetu | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Devi_Talab_Mandir,_Jalandhar,_Punjab,_19_September_2017_(cropped).jpg |
 | 293 | 369 | Ram Tirath Valmiki Temple | `369-ram-tirath-valmiki-temple.jpg` | 1280×960 | Harvinder Chandigarh | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Bhagwan_Valmiki_Tirath_Sthal_04.jpg |
 | 294 | 370 | Haleswar Temple | `370-haleswar-temple.jpg` | 1280×1280 | Accordingtoprince | CC BY 4.0 | `https://creativecommons.org/licenses/by/4.0` | https://commons.wikimedia.org/wiki/File:Haleswar_Temple_Front_View.jpg |
-| 295 | 371 | Mahabhairab Temple | `371-mahabhairab-temple.jpg` | 720×540 | Bishnu Saikia | CC BY-SA 3.0 | `https://creativecommons.org/licenses/by-sa/3.0` | https://commons.wikimedia.org/wiki/File:Mahabhairab_temple,_Tezpur.jpg |
+| 295 | 371 | Mahabhairab Temple | `371-mahabhairab-temple.jpg` | 1280×720 | BhuyanBhaskar | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Mahabhairav_Temple,_Tezpur_(Assam).jpg |
 | 296 | 372 | Bhairabi Temple | `372-bhairabi-temple.jpg` | 892×421 | Bishnu Saikia | CC BY-SA 3.0 | `https://creativecommons.org/licenses/by-sa/3.0` | https://commons.wikimedia.org/wiki/File:Bhairabi_Temple.jpg |
 | 297 | 373 | Gupteswar Devalaya | `373-gupteswar-devalaya.jpg` | 720×494 | Dhanju4u | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Singri_Gupteswar_Temple_Hill_Ruin_Remains.jpg |
-| 298 | 374 | Rudrapada Temple | — (honest fallback) | — | — | — | — | Pending verified free exterior |
+| 298 | 374 | Rudrapada Temple | — (pending fallback) | — | — | — | — | — |
 | 299 | 375 | Dimapur Kalibari | `375-dimapur-kalibari.jpg` | 960×1280 | Royroydeb | CC BY-SA 4.0 | `https://creativecommons.org/licenses/by-sa/4.0` | https://commons.wikimedia.org/wiki/File:Dimapur_Kalibari.jpg |
-| 300 | 376 | Somnath Mahadev Temple, Dabhel | — (honest fallback) | — | — | — | — | Pending verified free exterior |
+| 300 | 376 | Somnath Mahadev Temple, Dabhel | — (pending fallback) | — | — | — | — | — |

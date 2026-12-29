@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}YatraSetu: Indian Destination Explorer &amp; Trip Planner{% endblock %}</title>
     <meta name="description" content="{% block meta_description %}Explore {{ catalog_total_count or 'curated' }} Indian destinations across States and UTs, compare 8-component indicative budgets from New Delhi, Kolkata, and Bengaluru, and build private multi-stop itineraries.{% endblock %}">
+    {% block robots %}{% endblock %}
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="canonical" href="{% block canonical %}{{ canonical_url }}{% endblock %}">
     <!-- Open Graph & Social Card Metadata (SSR rendered for crawlers) -->
