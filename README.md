@@ -387,7 +387,7 @@ The GitHub Actions workflow runs on pushes and pull requests to `main`. It:
 5. Runs the automated unit and integration test suite.
 6. Runs `pip-audit` against `requirements-lock.txt`.
 
-The latest recorded comprehensive Phase 6.4 test report documents **191 tests: 190 passed, 0 failed, and 1 optional live-link test skipped**. The GitHub Actions run for the current `main` commit also completed successfully, including the test and dependency-audit jobs. Browser QA in the Phase 6.4 report records 59 checks across seven viewports.
+The latest recorded comprehensive Phase 6.4 test report documents **191 tests: 190 passed, 0 failed, and 1 optional live-link test skipped**. The Phase 6.4 implementation commit passed the GitHub Actions test and dependency-audit jobs. A new CI run is triggered for commits pushed to `main`. Browser QA in the Phase 6.4 report records 59 checks across seven viewports.
 
 ## Security approach
 
