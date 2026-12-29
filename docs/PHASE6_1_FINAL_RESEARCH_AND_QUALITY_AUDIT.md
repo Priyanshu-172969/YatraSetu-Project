@@ -2,9 +2,9 @@
 
 - **Audit & reconciliation date:** `2026-12-28`
 - **Repository:** `Priyanshu-172969/YatraSetu-Project`
-- **Branch:** `v2-complete-redesign` (starting commit: `34b494a5e8ac909ddf5d75cadc30d09c74243dc2`)
+- **Branch:** `v2-complete-redesign` (starting commit: `34b494a5e8ac909ddf5d75cadc30d09c74243dc2`; Phase 6.1 commit: `5a5b59a72724217cd16e7051db6f26886bb97c48`, pushed to `newrepo`)
 - **Active CSV catalogue:** **300 / 300** temples (`serial_no` `1–300`, unchanged `destination_id`s; `0` added, `0` deleted).
-- **Approval state:** **NOT committed, NOT pushed, NOT synced to local MySQL.** Pre-existing unstaged ` D AUDIT.md` left untouched.
+- **Approval & sync state:** **Phase 6.1 committed and pushed** (`5a5b59a72724217cd16e7051db6f26886bb97c48` on `newrepo` `v2-complete-redesign`); **GitHub Actions CI run succeeded** (owner-confirmed; `gh` CLI unavailable locally). **Local MySQL is NOT synced** (remains at `140` active rows pending backup + approved upsert). Pre-existing unstaged ` D AUDIT.md` left untouched. *(These documentation-only corrections remain local until reviewed.)*
 
 ---
 
@@ -206,11 +206,11 @@
 
 ### Explicit Active-File vs Alternative-Candidate Reconciliation for IDs `139`, `363`, `365`
 
-| ID | Temple | **Active File Inspected (High-Res)** | **Alternative Candidates Rejected** | Final Status |
+| ID | Temple | **Active File Visually Inspected** | **Alternative Candidates Rejected** | Final Status |
 |---:|---|---|---|---|
-| `139` | Neelkanth Mahadev Temple, Rishikesh | `139-neelkanth-mahadev-temple-rishikesh.jpg` (`384×429`, `PD-self`) — **AUTHENTIC** (Hindi signboard reads `नीलकण्ठ महादेव मन्दिर`, tiered Garhwali/Dravidian shikhara, **zero watermark**), low resolution. | `File:Neelkanth_mahadev_mandir.jpg` (`1600×1200`) — **alternative candidate rejected** (actually Mughal/Rajasthani arched masonry, wrong temple). | **RETAINED WITH LIMITATION** (`384×429`) |
-| `363` | Salasar Balaji Temple | `363-salasar-balaji-temple.jpg` (`1080×1161`, `CC BY-SA 4.0`) — **FAILED:** deity close-up carrying **overlaid `@salasarbalaji` / `SalasarBalajiLiveDarshan` social-media icons & orange emblem branding** along bottom edge. **Removed from disk & registry.** | `File:Salasar_balaji_01.jpg` (**Dreamstime watermark** — rejected); `File:Salasar,_rajisthan.jpg` (clean outdoor statue, not main temple facade — held as optional owner choice). | **DEMOTED → PENDING** |
-| `365` | Mehandipur Balaji Temple | `365-mehandipur-balaji-temple.jpg` (`770×578`, `CC BY-SA 4.0`) — **AUTHENTIC** exterior Rajput/chhatri facade with pilgrims, **zero watermark**, moderate/low resolution (`770×578`). | `Mehandipur_balaji.jpg` & `Mehndipur balaji(hanuman temple).jpg` (letterboxed statues), `Mehandipur-Balaji-Temple.png` (banner w/ yellow text), `Mehandipur Balaji todabhim.jpg` (pink-line scan) — **all alternative candidates rejected**. | **RETAINED WITH LIMITATION** (`770×578`) |
+| `139` | Neelkanth Mahadev Temple, Rishikesh | `139-neelkanth-mahadev-temple-rishikesh.jpg` (`384×429`, `PD-self`) — **AUTHENTIC** (Hindi signboard reads `नीलकण्ठ महादेव मन्दिर`, tiered Garhwali/Dravidian shikhara, **zero watermark**), **low resolution (`384×429`)**. | `File:Neelkanth_mahadev_mandir.jpg` (`1600×1200`) — **alternative candidate rejected** (actually Mughal/Rajasthani arched masonry, wrong temple). | **RETAINED WITH LIMITATION** (`384×429`) |
+| `363` | Salasar Balaji Temple | `363-salasar-balaji-temple.jpg` (`1080×1161`, `CC BY-SA 4.0`) — **FAILED:** deity close-up carrying **overlaid `@salasarbalaji` / `SalasarBalajiLiveDarshan` social-media icons & orange emblem branding** along bottom edge. **Removed from disk & registry.** | `File:Salasar_balaji_01.jpg` (**Dreamstime watermark** — rejected); `File:Salasar,_rajisthan.jpg` (clean outdoor statue, not main temple facade — **not substituted**; kept aside pending an explicit owner decision). | **DEMOTED → PENDING** |
+| `365` | Mehandipur Balaji Temple | `365-mehandipur-balaji-temple.jpg` (`770×578`, `CC BY-SA 4.0`) — **AUTHENTIC** exterior Rajput/chhatri facade with pilgrims, **zero watermark**, **moderate/low resolution (`770×578`)**. | `Mehandipur_balaji.jpg` & `Mehndipur balaji(hanuman temple).jpg` (letterboxed statues), `Mehandipur-Balaji-Temple.png` (banner w/ yellow text), `Mehandipur Balaji todabhim.jpg` (pink-line scan) — **all alternative candidates rejected**. | **RETAINED WITH LIMITATION** (`770×578`) |
 
 - **Active pending IDs (`17`):** `[161, 188, 189, 190, 203, 205, 207, 209, 210, 286, 289, 341, 348, 363, 367, 374, 376]`
 - **Retained with resolution limitation (`20`):** `[20, 93, 95, 106, 139, 143, 196, 202, 204, 225, 230, 234, 294, 299, 300, 333, 365, 371, 372, 373]`
@@ -251,9 +251,9 @@ s_deep = any(not is_homepage(u) for u in split_supporting_urls(supporting_source
 
 ## 8. Completed vs Unresolved vs Approval-Required
 
-- **Completed in this reconciliation:** All `128` detail rejections diagnosed & reconciled with `--update-existing-details` dry-run (`0` rejected, `0` empty overwrites, `0` VARCHAR overflows); ID `363` active watermarked image demoted & removed; active files `139` & `365` verified at high-res and separated from rejected alternatives; ID `317` finalized (`Historic Temple`); all `77` new URLs rechecked (`0` `404/410`); confidence formula documented & reproduced (`71/171/58`); image register reconciled (`283 / 300`).
-- **Unresolved (documented honestly, no fabrication):** `17` pending images (incl. `363`), `20` resolution-limited retained photos, `9` optional human-review images, `217` homepage-only primary URLs, `67` homepage-only supporting sets, `36` HTTP supporting URLs, technical non-live `.gov.in` endpoints (`DNS/TLS/timeout/403/405/refused`), `297` unbudgeted destinations, `4` deferred States/UTs, and open scholarly caveats (`317, 320, 341, 344, 348, 373, 376`).
-- **Approval-required before executing:** (1) Local `git commit` + `git push` to `newrepo v2-complete-redesign` (leaving ` D AUDIT.md` untouched); (2) Full `mysqldump` backup + controlled `python import_data.py --apply --update-existing-details` on local MySQL (`140` → `300`); (3) Optional decision on whether to leave ID `363` pending or use the clean statue-only `File:Salasar,_rajisthan.jpg`.
+- **Completed in this reconciliation:** All `128` detail rejections diagnosed & reconciled with `--update-existing-details` dry-run (`0` rejected, `0` empty overwrites, `0` VARCHAR overflows); ID `363` active watermarked image demoted & removed (remains **pending**); active files `139` (`384×429`, low resolution) & `365` (`770×578`, moderate/low resolution) visually inspected, retained with documented resolution limitations, and separated from rejected alternatives; ID `317` finalized (`Historic Temple`); all `77` new URLs rechecked (`0` `404/410`); confidence formula documented & reproduced (`71/171/58`); image register reconciled (`283 / 300`). Phase 6.1 code/data/image changes are committed and pushed as `5a5b59a72724217cd16e7051db6f26886bb97c48` on `newrepo` `v2-complete-redesign` (GitHub Actions CI run succeeded).
+- **Unresolved (documented honestly, no fabrication):** `17` pending images (incl. `363`, which remains pending — do not substitute the statue-only `File:Salasar,_rajisthan.jpg` without an explicit owner decision), `20` resolution-limited retained photos (incl. `139` at `384×429` and `365` at `770×578`), `9` optional human-review images, `217` homepage-only primary URLs, `67` homepage-only supporting sets, `36` HTTP supporting URLs, technical non-live `.gov.in` endpoints (`DNS/TLS/timeout/403/405/refused`), `297` unbudgeted destinations, `4` deferred States/UTs, and open scholarly caveats (`317, 320, 341, 344, 348, 373, 376`).
+- **Approval-required before executing:** **Local MySQL synchronisation only** — take a full `mysqldump` backup first, then execute `python import_data.py --apply --update-existing-details` on local MySQL (`140` → `300`). *(These documentation-only updates also remain uncommitted/unpushed pending review.)*
 
 ---
 
