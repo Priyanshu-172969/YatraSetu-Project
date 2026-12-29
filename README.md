@@ -1,180 +1,442 @@
-# YatraSetu: Bharat Temple Heritage Platform (Phases 1–4 — 300 Active Temples)
+# YatraSetu
 
-> **Tagline:** Explore India. Plan Better. Travel Further.  
-> **Stack:** Python 3.13 (Flask 3.1 Blueprints), MySQL Community Server 8.0+, Authlib (OAuth 2.0/OIDC), Jinja2, Vanilla CSS3, Vanilla JavaScript  
-> **Branch:** `v2-complete-redesign`
+### Bharat's Temple Heritage Explorer & Pilgrimage Planner
 
----
+[![CI](https://github.com/Priyanshu-172969/YatraSetu-Project/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Priyanshu-172969/YatraSetu-Project/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-3.1-black?logo=flask)
+![MySQL](https://img.shields.io/badge/MySQL-8.0%2B-4479A1?logo=mysql&logoColor=white)
+![Project status](https://img.shields.io/badge/Status-Active%20Development-2E7D5B)
 
-## 1. What YatraSetu Delivers
+YatraSetu is a research-led web application for exploring India's temple heritage and organising personal pilgrimage itineraries. It brings together a structured temple catalogue, historical and architectural context, visitor-planning information, source references, image credits, saved places, and account-based trip planning in one Flask application.
 
-YatraSetu is a research-backed **Temple Heritage Platform of Bharat** covering **300 active CSV temples** across **Phases 1–4** (32 States/UTs) with an independent sequential **`serial_no` (1–300)** catalogue number alongside permanent **`destination_id`** primary keys.
+The project has evolved from a general Indian destination explorer into a focused **Bharat Temple Heritage Platform**. Its current catalogue contains **300 active temples across 32 of India's 36 States and Union Territories**, supported by a multi-user application, a MySQL data model, a documented image registry, automated tests, and a GitHub Actions CI pipeline.
 
-- **Active 300-Temple Catalog (`serial_no` 1–300):**
-  - **Phase 1: Northern India (`serial_no` 1–70, `destination_id` `15, 16, 20, 72, 81–146`):** **70 verified temples** across 8 States/UTs (UP, Delhi, Punjab, Haryana, Rajasthan, Himachal Pradesh, Uttarakhand, Jammu & Kashmir; West Bengal excluded from Phase 1).
-  - **Phase 2: Central, Maharashtra, Islands & Northeast (`serial_no` 71–140, `destination_id` `147–216`):** **70 temples** across Madhya Pradesh (12), Chhattisgarh (10), Maharashtra (18), Andaman & Nicobar Islands (4), Assam (11), Arunachal Pradesh (2), Meghalaya (2), Manipur (5), Sikkim (2), and Tripura (4). Lakshadweep, Nicobar, Mizoram, and Nagaland were independently audited — zero mosques/churches/monasteries were misclassified (see [docs/TEMPLE_EXCLUSIONS.md](docs/TEMPLE_EXCLUSIONS.md)).
-  - **Phase 3: Southern India (`serial_no` 141–210, `destination_id` `217–286`):** **70 verified temples** across Andhra Pradesh (13), Telangana (12), Karnataka (14), Kerala (11), Tamil Nadu (14), and Puducherry (6 — incl. Karaikal & Mahe). Full research log: [docs/PHASE3_SOUTHERN_TEMPLE_RESEARCH.md](docs/PHASE3_SOUTHERN_TEMPLE_RESEARCH.md).
-  - **Phase 4: Miscellaneous & West Bengal (`serial_no` 211–300, `destination_id` `287–376`):** **90 verified Hindu temples** featuring comprehensive West Bengal coverage (40) alongside Odisha (11), Jharkhand (7), Bihar (5), Gujarat (7), Goa (6), Rajasthan (4), Haryana (1), Punjab (2), Assam (5), Nagaland (1), and Dadra & Nagar Haveli and Daman & Diu (1). Full research log: [docs/PHASE4_WEST_BENGAL_AND_MISCELLANEOUS_RESEARCH.md](docs/PHASE4_WEST_BENGAL_AND_MISCELLANEOUS_RESEARCH.md). *(Note: Synchronised to local MySQL on **December 29, 2026** via `python import_data.py --apply --update-existing-details` after a verified external `mysqldump` backup and restore test: `300` active + `76` inactive `destination_core` rows, `300` `destination_details`, `9` `budget_estimates`, and `3` `users` / `3` `auth_tokens` preserved.)*
-  - **Independent `serial_no` System:** Public sequential numbering (`1–300`, `UNIQUE`, `CHECK` enforced on active rows, `NULL` allowed only for inactive archived rows) orders catalogue views (`ORDER BY serial_no ASC`), while `destination_id` remains unchanged for URLs, saved places, trips, and budget foreign keys.
-  - **Images & Budgets:** **283 / 300** verified Wikimedia Commons photographs (updated through Phases 5, 6, 6.1, and 6.4: Phase 6.1 added `310`, upgraded `262`, demoted `363` due to overlaid branding; Phase 6.4 fixed wrong-temple **`ID 82`** and upgraded **`20, 91, 196, 202, 300, 371`**) with `400px`/`800px` WebP responsive variants and complete `license_url` metadata documented in [docs/IMAGE_CREDITS.md](docs/IMAGE_CREDITS.md) and [docs/PHASE6_4_COMPREHENSIVE_QUALITY_AND_PRODUCT_READINESS_REPORT.md](docs/PHASE6_4_COMPREHENSIVE_QUALITY_AND_PRODUCT_READINESS_REPORT.md) (**17** pending verified free-licensed exterior photos render clean fallback cards; zero unrelated substitutes). **9** preserved indicative budget routes remain for IDs `15, 16, 20` — zero fabricated fares for the remaining **297** temples.
-  - **Phase 5, 6, 6.1 & 6.4 Quality Audits (Not Expansions):** Phase 5 audited all 300 images and detail records ([docs/PHASE5_IMAGE_AUDIT.md](docs/PHASE5_IMAGE_AUDIT.md), [docs/PHASE5_DESTINATION_DETAIL_AUDIT.md](docs/PHASE5_DESTINATION_DETAIL_AUDIT.md), [docs/PHASE5_CORRECTIONS_AND_SOURCES.md](docs/PHASE5_CORRECTIONS_AND_SOURCES.md)); Phase 6 closed empty `license_url` gaps and repaired 8 dead primary links ([docs/PHASE6_QUALITY_CLOSURE_REPORT.md](docs/PHASE6_QUALITY_CLOSURE_REPORT.md)); Phase 6.1 reconciled `629` unique URLs (`0` `404/410`), promoted `41` live official deep links (`83/300` deep primary URLs), resolved `ID 310` from the physical WBHC Heritage Board plaque, finalized `ID 317` as `Historic Temple`, removed watermarked active `ID 363`, and added opt-in `--update-existing-details` upsert mode ([docs/PHASE6_1_FINAL_RESEARCH_AND_QUALITY_AUDIT.md](docs/PHASE6_1_FINAL_RESEARCH_AND_QUALITY_AUDIT.md)). **Phase 6.4 (local, uncommitted)** replaced wrong-temple `ID 82`, upgraded 6 active images (`20, 91, 196, 202, 300, 371`), removed hijacked `kukke.org` (`→ jeniuscloud.id`) from `ID 243`, documented upstream Odisha Tourism `Parasurameswar` mismatch, improved `76` `destination_details` CSV rows (`94/300` deep primary URLs, `57` homepage-only supporting sets, `Low` confidence `58 → 39`, `<100`-word descriptions `19 → 11`, `650` tracked unique URLs), added `noindex, nofollow` across `26` restricted/auth/admin/error templates, fixed stale landing copy, hardened `tests/db_test_guard.py`, and passed `59` headless Chrome CDP viewport checks (`0` overflow, `0` console errors, `0` CSP violations). See [docs/PHASE6_4_COMPREHENSIVE_QUALITY_AND_PRODUCT_READINESS_REPORT.md](docs/PHASE6_4_COMPREHENSIVE_QUALITY_AND_PRODUCT_READINESS_REPORT.md). Active catalogue remains strictly **300** temples across **32 / 36** States/UTs (Mizoram, Ladakh, Chandigarh, Lakshadweep deferred).
-- **Separate Non-Destructive Archives:**
-  - `data/future_phases/`: **21 future-phase temples**, **21 researched details**, **33 budget rows**, and **21 image metadata/variant entries** retained for later regional expansions.
-  - `data/excluded_destinations.csv`, `data/excluded_budget_estimates.csv`, and [docs/TEMPLE_EXCLUSIONS.md](docs/TEMPLE_EXCLUSIONS.md): **55 excluded/borderline non-temple records** and **108 archived budget rows**.
-- **Dark-Toned Bottle Green, Bone & Vermillion Heritage Identity:**
-  - Full-bleed dark Bottle Green (`#0a1b13` / `#0e241a` / `#122e21`) editorial atmosphere, crisp Bone typography/hairlines (`#f5f0e3` / `#eae2ce`), and restrained Vermillion focal accents (`#be3518` / `#f37252`) — WCAG AA verified.
-  - **Original Reelipse-Inspired Destination Orbit** (`#destinationOrbit`): interactive photograph-led elliptical orbit with pointer drag, touch swipe, Prev/Next buttons, `ArrowLeft`/`ArrowRight` keyboard controls, explicit Pause/Resume toggle, hover/focus pause, and `prefers-reduced-motion` support (zero external animation libraries).
-  - **7 Curated Collections** (`/collections`, `/collections/<slug>`) including *Underrated Heritage & Regional Wonders*.
-  - **Regional India Explorers** across all **32 / 36** represented States & UTs (`Mizoram`, `Ladakh`, `Chandigarh`, and `Lakshadweep` not yet included).
-  - Enhanced **Destination Explorer** (`/destinations`) with Search, Region, State/UT, Category filters, removable filter chips, scroll-position restoration, and bookmarking.
-  - **Data Transparency & Accessible FAQ** sections, plus `/privacy`, `/terms`, `/robots.txt`, `/sitemap.xml`, and `1200×630` Open Graph preview (`static/images/og-preview.png`).
-- **Multi-User Authentication (Three Official Methods):**
-  1. **Email & Password** (`/register`, `/login`, `/verify-email`, `/forgot-password`, `/reset-password/<token>`) with Werkzeug scrypt hashing, SHA-256 hashed single-use expiring tokens, zero account enumeration, and DB `session_version` revocation.
-  2. **Google OAuth 2.0 / OIDC** (`/auth/google`, PKCE S256, state + verified email check, via Authlib).
-  3. **GitHub OAuth** (`/auth/github`, state + private verified primary email handling via Authlib).
-  - *Honest unconfigured state:* No fake OAuth buttons or pretended email delivery. Unconfigured providers show clear setup notices until real credentials are provided in `.env`.
-- **Personal Account & Ownership Isolation (`/account*`, `/trips*`):**
-  - Dashboard with live DB metrics (`/account`), My Trips & planning history (`/account/trips`), Saved Destinations (`/account/saved` with optimistic heart toggle + failure rollback), Profile & connected OAuth linking/unlinking (`/account/profile`), Security/password & sign-out-all-devices (`/account/security`), and transactional account deletion (`/account/delete`).
-  - Strict owner isolation: every trip/stop/saved route verifies `user_id` on the server; cross-user requests return `404` (`302 /login` for guests on GET, `401` on POST).
-- **Separate Protected Admin Workspace:**
-  - Environment-configured credentials (`ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH`) strictly independent from traveller accounts.
-  - Hidden from ordinary logged-out primary navigation; accessible at `/admin/login` → `/manage/destinations`.
-  - New **Legacy Unassigned Trips Governance** (`/manage/legacy-trips`) isolates pre-V3 `user_id IS NULL` itineraries exclusively for administrators.
-- **Complete Security Hardening (including Phase 4 Remediation):**
-  - Strict `Content-Security-Policy` (`script-src 'self'`, `style-src 'self'`, zero `'unsafe-inline'`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, `Cache-Control: no-store` on sensitive routes.
-  - Persistent MySQL-backed sliding-window rate limiter (`rate_limits` table storing SHA-256 hashed keys only) that **fails closed (503)** instead of silently falling back to memory outside testing/explicit dev opt-in, plus `ipaddress`-validated `TRUSTED_PROXY_COUNT` client IP extraction.
-  - `APP_ENV=production` fail-fast validation rejecting missing, short (<32 char), or placeholder `SECRET_KEY` and forcing `DEBUG=False`.
-  - Non-enumerating `/register` response (identical HTTP status, redirect, and flash across duplicate, new, unconfigured-SMTP, and failed-SMTP outcomes), `GET` confirmation + CSRF-protected `POST` atomic email verification consumption, and `503` (not `/login` redirect) when DB fails during authenticated session lookup.
-  - Zero raw DB/host/port/env-var details in public error pages (`503`, `400`, `500`), flashes, or FAQs; server-side pagination (`per_page=20`) on `/manage/destinations`.
-  - Full modular Blueprints (`blueprints/`) and Services (`services/`) architecture plus GitHub Actions CI workflow at `.github/workflows/ci.yml` configured with `MYSQL_*` database environment variables matching `config.py`.
+> **Project status:** YatraSetu is under active development. This README documents the committed implementation on `main` as it stands today. It distinguishes implemented features from integrations and data areas that still require configuration or further work.
 
 ---
 
-## 2. Architecture & Database Schema (10 InnoDB Tables)
+## Contents
 
+- [Product overview](#product-overview)
+- [Temple catalogue](#temple-catalogue)
+- [Research, sources, and media](#research-sources-and-media)
+- [Application features](#application-features)
+- [Technology stack](#technology-stack)
+- [Architecture](#architecture)
+- [Database](#database)
+- [Getting started](#getting-started)
+- [Configuration](#configuration)
+- [Database setup and data import](#database-setup-and-data-import)
+- [Running the application](#running-the-application)
+- [Tests and continuous integration](#tests-and-continuous-integration)
+- [Known limitations and current priorities](#known-limitations-and-current-priorities)
+- [Project documentation](#project-documentation)
+
+## Product overview
+
+YatraSetu is designed to make temple heritage easier to discover and pilgrimage planning easier to organise. Visitors can explore temples by name, region, state, and category; open individual temple records for contextual information; save places to an account; and build multi-stop trips.
+
+The product combines three related areas:
+
+1. **Heritage discovery:** a structured, region-aware catalogue with temple descriptions, traditions, visitor information, and references.
+2. **Personal planning:** saved destinations, private itineraries, trip stops, notes, and account-level planning history.
+3. **Data transparency:** explicit image attribution, source registers, documented research caveats, and clear limitations where information or media is not yet available.
+
+## Temple catalogue
+
+The active catalogue is organised into four research and expansion phases. `serial_no` is the public-facing catalogue order; `destination_id` is the stable internal identifier used by application routes and database relationships. The two identifiers must not be treated as interchangeable.
+
+| Phase | Coverage | Catalogue serials | Records |
+|---|---|---:|---:|
+| Phase 1 | Northern India | 1–70 | 70 |
+| Phase 2 | Central India, Maharashtra, island territories, and Northeast India | 71–140 | 70 |
+| Phase 3 | Southern India | 141–210 | 70 |
+| Phase 4 | West Bengal and other regional additions | 211–300 | 90 |
+| **Total** | **32 represented States/UTs** | **1–300** | **300** |
+
+The catalogue includes a range of temple traditions and architectural contexts, including Shaiva, Vaishnava, Shakta and Devi, Jain, Buddhist, Sun, rock-cut and cave, and historic temple sites. Records are not limited to the most widely known pilgrimage destinations; regional shrines and less widely documented heritage sites are also represented.
+
+Each active temple has a core record and a corresponding detail record. The core dataset stores its serial number, permanent ID, name, locality, district, State/UT, category, phase, region group, and tradition. The detail dataset contains:
+
+- Historical, cultural, and architectural description.
+- Best time to visit and practical travel context.
+- Major attractions and visitor information.
+- Entry-fee and opening-hours notes where available.
+- Primary and supporting source URLs.
+- Local languages.
+
+Four States/UTs are not yet represented in the active 300-temple catalogue: **Chandigarh, Ladakh, Lakshadweep, and Mizoram**. Separate excluded-record and future-phase datasets are retained so that research and scope decisions are not silently lost.
+
+## Research, sources, and media
+
+### Research and source quality
+
+The catalogue is backed by temple-specific research records and source references. Quality work has been carried out in successive audits covering record consistency, descriptions, source links, disputed historical claims, visitor policies, and image accuracy.
+
+The Phase 6.4 source audit tracked **650 unique URLs**. At the time of that audit, 562 were classified as live or verified through a successful source check and no confirmed `404` or `410` URLs remained. Other URLs were affected by timeouts, TLS or DNS failures, access restrictions, or method restrictions. A failed automated request does not necessarily mean that a source is permanently unavailable, and a live URL is not, by itself, proof that every claim on a page is correct.
+
+Where historical dates, local traditions, temple affiliations, or visitor policies remain disputed, the project records the caveat rather than presenting an uncertain claim as settled fact. Source and visitor information can change; visitors should confirm current timings, access rules, registration requirements, and fees with the relevant temple authority or official administration before travelling.
+
+### Photographs and attribution
+
+- **283 of 300** active catalogue records currently have verified local photographs recorded in the image registry.
+- Images use permissive or public-domain licensing, with photographer, licence, and source information maintained in [`docs/IMAGE_CREDITS.md`](docs/IMAGE_CREDITS.md).
+- Responsive **400 px and 800 px WebP variants** are generated and registered where available.
+- **17 records** still use an honest fallback presentation while a suitable, verifiable photograph is pending. The application does not substitute an unrelated temple image merely to fill a card.
+- Image metadata is stored in `static/images/destinations/image_metadata.json`; responsive variants are described in `static/images/destinations/variants.json`.
+
+## Application features
+
+### Discovery and browsing
+
+- Editorial landing page and a photograph-led temple discovery experience.
+- Search across temple names and location information.
+- Region, State/UT, and category filtering in the destination explorer.
+- Individual temple detail pages with research, visitor information, image attribution, and source references.
+- **25 curated collections** that group temples by region, architectural theme, tradition, and heritage interest.
+- Regional coverage summaries and catalogue statistics.
+- Public information pages, a privacy page, terms page, `robots.txt`, and `sitemap.xml`.
+
+### Traveller accounts
+
+- Email-and-password registration and sign-in.
+- Email verification, verification resend, password reset, and sign-out.
+- Optional Google OpenID Connect and GitHub OAuth sign-in through Authlib, when valid provider credentials are configured.
+- Account dashboard with personal trip and saved-place summaries.
+- Saved destinations with a responsive save/unsave interaction.
+- Profile and connected-provider management.
+- Security settings, recent-authentication checks for sensitive account actions, and sign-out-all-devices/session revocation.
+- Account deletion with database-side ownership handling.
+
+### Private trip planning
+
+- Create, view, edit, and delete personal trip plans.
+- Add temple destinations as trip stops, update stop notes, remove stops, and change stop order.
+- Keep trip plans, saved destinations, and stop operations scoped to the authenticated account.
+- Guest-facing trip overview with sign-in prompts; trip creation and private trip data require authentication.
+
+### Separate administration
+
+- A dedicated administrator sign-in, configured independently of traveller accounts.
+- Protected destination management routes for creating, editing, and deleting catalogue records.
+- A separate view for legacy trips that have not yet been assigned to a traveller account.
+
+### Interface and accessibility
+
+The frontend uses a restrained **Bottle Green, Bone, and Vermillion** visual identity, with responsive layouts, editorial typography, temple photography, and custom CSS and JavaScript. Interactive elements include keyboard support and reduced-motion handling where appropriate. The Phase 6.4 browser audit recorded 59 headless Chrome checks across seven viewport sizes, with no horizontal overflow, browser-console errors, or Content Security Policy violations in that test run.
+
+## Technology stack
+
+| Layer | Technologies |
+|---|---|
+| Runtime | Python 3.13 |
+| Web framework | Flask 3.1, Flask Blueprints, Jinja2 |
+| Database | MySQL 8.0+, InnoDB |
+| Database access | `mysql-connector-python`, parameterised SQL, transaction helpers |
+| Authentication | Werkzeug password hashing, Authlib OAuth/OIDC |
+| Security | Session-bound CSRF protection, MySQL-backed rate limiting, security headers, input and redirect validation |
+| Frontend | HTML5, custom CSS3, vanilla JavaScript |
+| Data | CSV catalogue and detail datasets, JSON image metadata |
+| Quality | Python `unittest`, GitHub Actions, MySQL service container, `pip-audit` |
+
+`requirements.txt` specifies supported dependency ranges. `requirements-lock.txt` records pinned dependency versions for repeatable installation and CI.
+
+## Architecture
+
+The application is organised around an app entry point, focused route Blueprints, and reusable service modules.
+
+```text
+YatraSetu-Project/
+├── app.py                         # Flask application setup and shared configuration
+├── config.py                      # Environment-based application configuration
+├── db.py                           # MySQL connection and transaction helpers
+├── blueprints/
+│   ├── public.py                   # Home, discovery, destinations, collections, budgets, SEO
+│   ├── auth.py                     # Registration, login, verification, reset, OAuth
+│   ├── account.py                  # Dashboard, saved places, profile, security, deletion
+│   ├── trips.py                    # Private trip and stop operations
+│   └── admin.py                    # Separate administrator workspace
+├── services/
+│   ├── auth_helpers.py             # User/admin session and authorization helpers
+│   ├── catalog_service.py          # Regions, curated collections, and FAQs
+│   ├── email_service.py            # SMTP email delivery
+│   ├── oauth_service.py            # Google and GitHub OAuth/OIDC integration
+│   ├── rate_limit.py               # Persistent rate limiting
+│   ├── security.py                 # Password, token, URL, and response security helpers
+│   └── db_proxy.py                 # Database delegation used by routes and tests
+├── templates/                      # Jinja templates for public, auth, account, admin, and trip pages
+├── static/                          # CSS, JavaScript, logos, destination photographs, image metadata
+├── sql/
+│   ├── schema.sql                   # Canonical additive MySQL schema
+│   ├── migrations/                  # Versioned SQL migrations
+│   └── data_dictionary.md           # Table and column reference
+├── data/
+│   ├── excluded_destinations.csv    # Excluded or archived catalogue candidates
+│   ├── excluded_budget_estimates.csv
+│   └── future_phases/               # Research prepared for possible later expansions
+├── docs/                            # Research, image credits, audits, and design/database notes
+├── tests/                           # Unit, regression, security, importer, and integration tests
+├── destination_core.csv             # Canonical active temple catalogue
+├── destination_details.csv          # One detail record per active temple
+├── budget_estimates.csv             # Explicitly limited prototype budget estimates
+├── init_db.py                       # Safe database initialization
+├── migrate_db.py                    # Additive V2-to-V3 database migration
+├── import_data.py                   # CSV validation, dry-run, and import utility
+└── requirements-lock.txt            # Pinned dependencies
 ```
-app.py                      # App factory, CSRF, security headers, endpoint bindings
-config.py                   # Full env configuration (MySQL, Auth, OAuth, SMTP, Proxy)
-db.py                       # Parameterized MySQL connector & transaction context manager
-init_db.py / migrate_db.py  # Safe additive initialization & idempotent V2->V3 migration
-services/
-  db_proxy.py               # Patch-friendly DB delegation for unittest + live MySQL
-  security.py               # Password policy, scrypt, token hashing, CSP/headers, URL safety
-  rate_limit.py             # Persistent MySQL rate limiter (+ memory fallback in tests)
-  email_service.py          # SMTP TLS/SSL sender (honest unconfigured mode)
-  auth_helpers.py           # Independent user (session_version) & admin decorators
-  oauth_service.py          # Official Authlib Google OIDC (PKCE) & GitHub OAuth
-  catalog_service.py        # Regions, curated collections, factual FAQs
-blueprints/
-  public.py                 # Home, Explore, Detail, Collections, Budgets, Legal, SEO
-  auth.py                   # Register, Login, Verify, Reset, Google/GitHub OAuth, Link/Unlink
-  account.py                # Dashboard, My Trips, Saved, Profile, Security, Delete
-  trips.py                  # Guest preview (/trips) & owner-scoped CRUD/stop operations
-  admin.py                  # Admin auth, Destination CRUD, Legacy Unassigned Trips
-sql/
-  schema.sql                # Canonical V3 10-table schema (non-destructive)
-  migrations/v3_001_multi_user_auth.sql
-  data_dictionary.md
+
+## Database
+
+The canonical MySQL schema contains ten InnoDB tables:
+
+| Table | Purpose |
+|---|---|
+| `destination_core` | Stable temple IDs, public serial numbers, region, phase, category, and active status |
+| `destination_details` | One-to-one temple descriptions, visitor notes, and source references |
+| `budget_estimates` | Itemised prototype travel-budget estimates |
+| `users` | Traveller accounts and session-version state |
+| `oauth_accounts` | Linked Google and GitHub identities |
+| `auth_tokens` | Hashed, expiring verification and password-reset tokens |
+| `saved_destinations` | Traveller-owned saved temples |
+| `trip_plans` | Traveller-owned itinerary headers |
+| `trip_plan_destinations` | Ordered stops within a trip |
+| `rate_limits` | Persistent rate-limit buckets |
+
+The SQL schema and migration runner are designed to be additive and non-destructive. `init_db.py` creates missing schema objects; `migrate_db.py` provides dry-run, apply, and verification modes for existing V2 installations. Database changes should still be preceded by a verified backup.
+
+## Getting started
+
+### Prerequisites
+
+- Python **3.13**.
+- MySQL Community Server **8.0 or later**.
+- Git.
+- A MySQL account with the privileges needed to create and initialise the configured development database.
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Priyanshu-172969/YatraSetu-Project.git
+cd YatraSetu-Project
 ```
 
-**Tables:** `destination_core` (300 active + 76 inactive archived rows = 376 total in local MySQL), `destination_details` (300 rows in local MySQL), `budget_estimates` (9 preserved Phase 1 rows, `CHECK`-enforced 8-component sum), `users` (3 preserved rows), `oauth_accounts`, `auth_tokens` (3 preserved rows), `saved_destinations`, `trip_plans` (nullable `user_id` FK preserving legacy trips), `trip_plan_destinations`, `rate_limits`.
+### 2. Create and activate a virtual environment
 
-See **[docs/er_diagram_and_normalization.md](docs/er_diagram_and_normalization.md)** and **[sql/data_dictionary.md](sql/data_dictionary.md)**.
+**Windows PowerShell**
 
----
-
-## 3. Setup & Configuration Guide
-
-### 3.1 Install Dependencies
 ```powershell
-pip install -r requirements.txt
+py -3.13 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements-lock.txt
 ```
 
-### 3.2 Configure `.env`
+**macOS / Linux**
+
+```bash
+python3.13 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements-lock.txt
+```
+
+### 3. Create your local environment file
+
+Copy the example configuration:
+
 ```powershell
 Copy-Item .env.example .env
 ```
-Fill in:
-1. **Flask Secret Key:**
-   ```powershell
-   python -c "import secrets; print(secrets.token_hex(32))"
-   ```
-   Set `SECRET_KEY=<generated>` and `APP_BASE_URL=http://127.0.0.1:5000` (or your HTTPS production domain).
-2. **MySQL Credentials:** `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD`.
-3. **Administrator Credentials:**
-   ```powershell
-   python generate_admin_hash.py
-   ```
-   Set `ADMIN_USERNAME` and `ADMIN_PASSWORD_HASH` in `.env` (fail-closed if omitted).
-4. **Google OAuth 2.0 (Optional — activates Google sign-in button):**
-   - In Google Cloud Console → APIs & Services → Credentials → Create **OAuth 2.0 Client ID** (Web Application).
-   - Authorized Redirect URI: `<APP_BASE_URL>/auth/google/callback` (e.g., `http://127.0.0.1:5000/auth/google/callback`).
-   - Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (and optionally `GOOGLE_REDIRECT_URI`).
-5. **GitHub OAuth (Optional — activates GitHub sign-in button):**
-   - In GitHub Settings → Developer Settings → **OAuth Apps** → New OAuth App.
-   - Authorization Callback URL: `<APP_BASE_URL>/auth/github/callback`.
-   - Set `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` (and optionally `GITHUB_REDIRECT_URI`).
-6. **Catalog Sign-In Gate (`LOGIN_REQUIRED_FOR_CATALOG`):**
-   - Defaults to `1` (`True`): guests see the public landing page on `/`, while `/discover`, `/destinations`, `/budgets`, `/collections`, and `/trips` require signing in (or a valid administrator session).
-   - Because `REQUIRE_EMAIL_VERIFICATION` also defaults to `1`, choose one option so newly registered users can actually sign in:
-     - **Real email (recommended / required for `APP_ENV=production`):** Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM_EMAIL`, `SMTP_FROM_NAME`, and `SMTP_USE_TLS=1` in `.env` (never commit `.env` or write credentials into code).
-     - **Local demo only (non-production):** Set `REQUIRE_EMAIL_VERIFICATION=0` in `.env` so local demo accounts can sign in immediately without SMTP while honestly remaining marked unverified.
-   - To restore public guest browsing of the catalog, set `LOGIN_REQUIRED_FOR_CATALOG=0`.
-7. **SMTP Email Delivery (Optional in dev — required for live verification/reset emails):**
-   - Set `SMTP_HOST`, `SMTP_PORT` (`587` TLS / `465` SSL), `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM_EMAIL`, `SMTP_FROM_NAME`, `SMTP_USE_TLS=1`.
-   - Note: While SMTP is unconfigured in local dev, accounts remain pending-verification honestly (no fake email claims).
 
-### 3.3 Back Up, Initialize & Migrate Database
-```powershell
-# Always back up first on existing databases:
-mysqldump -h 127.0.0.1 -u root -p --single-transaction yatrasetu_db > yatrasetu_backup.sql
+On macOS or Linux:
 
-# Fresh DB initialization:
-python init_db.py
+```bash
+cp .env.example .env
+```
+
+Edit `.env` and configure at least the local application secret and MySQL connection:
+
+```dotenv
+APP_ENV=development
+SECRET_KEY=replace-with-a-long-random-secret
+APP_BASE_URL=http://127.0.0.1:5000
+MYSQL_HOST=127.0.0.1
+MYSQL_PORT=3306
+MYSQL_DATABASE=yatrasetu_db
+MYSQL_USER=your_mysql_user
+MYSQL_PASSWORD=your_mysql_password
+```
+
+Generate a suitable development secret with:
+
+```bash
+python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+Never commit `.env`, database credentials, OAuth secrets, SMTP credentials, or real production secrets.
+
+## Configuration
+
+### Email verification and password reset
+
+Email verification is enabled by default. To deliver verification and password-reset messages, configure the SMTP settings in `.env` (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM_EMAIL`, `SMTP_FROM_NAME`, and the appropriate TLS/SSL setting).
+
+For a local-only demonstration without an SMTP server, email verification can be disabled with `REQUIRE_EMAIL_VERIFICATION=0`. Do not use that setting as a substitute for a properly configured production email service.
+
+### Google and GitHub sign-in
+
+OAuth support is implemented but requires credentials from the respective provider. Configure `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` for Google, or `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` for GitHub. Register the matching callback URLs:
+
+- Google: `${APP_BASE_URL}/auth/google/callback`
+- GitHub: `${APP_BASE_URL}/auth/github/callback`
+
+Unconfigured providers are not treated as active authentication methods.
+
+### Administrator access
+
+The administrator workspace is separate from traveller accounts. Generate a password hash with:
+
+```bash
+python generate_admin_hash.py
+```
+
+Set `ADMIN_USERNAME` and `ADMIN_PASSWORD_HASH` in `.env`. Do not use a plain-text administrator password in application code or commit it to the repository.
+
+### Catalogue access
+
+`LOGIN_REQUIRED_FOR_CATALOG` defaults to `1`. In this mode, the public landing page remains available, while catalogue and planning areas require sign-in. Set it to `0` in a development environment to allow guest browsing of the catalogue.
+
+## Database setup and data import
+
+Start MySQL, confirm the connection values in `.env`, and run the following for a fresh local database:
+
+```bash
+# Validate CSV structure and references without accessing MySQL
 python import_data.py --validate-only
+
+# Create the configured database and any missing application tables
+python init_db.py
+
+# Inspect the proposed import inside a rolled-back transaction
 python import_data.py --dry-run
+
+# Apply the validated catalogue, detail, and budget rows
 python import_data.py --apply
+```
 
-# Syncing an existing Phase 1–2 local MySQL DB (completed Dec 29, 2026) — MANDATORY backup first:
-mysqldump -h 127.0.0.1 -u root -p --single-transaction yatrasetu_db > yatrasetu_backup.sql
-python import_data.py --dry-run --update-existing-details
-python import_data.py --apply --update-existing-details
+The importer validates headers, record relationships, URLs, required fields, dates, and budget arithmetic. Its default import path preserves existing records and does not silently overwrite conflicting details.
 
-# Upgrading existing V2 (5-table) -> V3 (10-table) safely:
+### Existing V2 database
+
+Back up the database before migration. Then inspect and apply the additive migration:
+
+```bash
 python migrate_db.py --dry-run
 python migrate_db.py --apply
 python migrate_db.py --verify
 ```
 
-### 3.4 Run Locally
-```powershell
-python app.py
-# Visit http://127.0.0.1:5000
-# Admin workspace: http://127.0.0.1:5000/admin/login
+### Updating existing temple details
+
+The optional `--update-existing-details` flag explicitly updates existing detail rows from the current CSV. It is not part of the ordinary import path. Before using it on an existing database, take and verify a database backup, review the dry-run output, and confirm the target database:
+
+```bash
+python import_data.py --dry-run --update-existing-details
+python import_data.py --apply --update-existing-details
 ```
 
-### 3.5 Production Deployment Notes
-- Run behind a WSGI server (e.g., Gunicorn or Waitress) with HTTPS termination — never `app.run(debug=True)`.
-- Set `FLASK_DEBUG=0`, `SESSION_COOKIE_SECURE=1`, a persistent 64-char `SECRET_KEY`, and accurate `TRUSTED_PROXY_COUNT` (e.g. `1` behind Nginx/Caddy/Railway).
-- Use a dedicated least-privilege MySQL user (not `root`).
-- Run `pip-audit` prior to public launch.
+Do not point development or test commands at a production database.
+
+## Running the application
+
+Once the database has been initialised and the data imported:
+
+```bash
+python app.py
+```
+
+Open [http://127.0.0.1:5000](http://127.0.0.1:5000). The administrator sign-in page is available at `/admin/login` after administrator credentials have been configured.
+
+## Tests and continuous integration
+
+Run tests against a dedicated, isolated test database. The database safety guard rejects unsafe database targets for live database tests.
+
+**Windows PowerShell**
+
+```powershell
+$env:APP_ENV = 'testing'
+$env:MYSQL_DATABASE = 'yatrasetu_test'
+python -m unittest discover -s tests -q
+```
+
+**macOS / Linux**
+
+```bash
+export APP_ENV=testing
+export MYSQL_DATABASE=yatrasetu_test
+python -m unittest discover -s tests -q
+```
+
+The GitHub Actions workflow runs on pushes and pull requests to `main`. It:
+
+1. Starts an isolated MySQL 8.0 service container.
+2. Installs the pinned dependencies.
+3. Validates the CSV datasets without database access.
+4. Initialises the schema, runs migration verification, and imports the catalogue into the CI database.
+5. Runs the automated unit and integration test suite.
+6. Runs `pip-audit` against `requirements-lock.txt`.
+
+The latest recorded comprehensive Phase 6.4 test report documents **191 tests: 190 passed, 0 failed, and 1 optional live-link test skipped**. The GitHub Actions run for the current `main` commit also completed successfully, including the test and dependency-audit jobs. Browser QA in the Phase 6.4 report records 59 checks across seven viewports.
+
+## Security approach
+
+Security controls implemented in the current application include:
+
+- Session-bound CSRF tokens for state-changing requests.
+- Werkzeug `scrypt` password hashing and constant-time credential comparisons.
+- Hashed, expiring, single-use email-verification and password-reset tokens.
+- MySQL-backed sliding-window rate limiting, configured to fail closed in production rather than silently switching to in-memory storage.
+- Content Security Policy and additional response security headers.
+- Secure session-cookie settings and production startup validation.
+- Parameterised SQL queries, transaction handling, input validation, and safe redirect checks.
+- Server-side ownership checks for trips, stops, and saved destinations.
+- Resource limits and row-level locking around sensitive trip and saved-place operations.
+- A separate administrator authentication and authorisation boundary.
+
+These controls are implementation measures, not a security certification. Production security still depends on correct secret management, deployment configuration, database privileges, HTTPS, email-provider setup, and operational monitoring.
+
+## Known limitations and current priorities
+
+YatraSetu is a growing project, and the following limits are intentional and documented:
+
+1. **Photograph coverage:** 17 of the 300 active temple records still need a suitable, verifiable, permissively licensed photograph. Those records use a fallback rather than an unrelated image.
+2. **Travel budgets:** `budget_estimates.csv` currently contains 9 prototype estimates for three temple IDs (`15`, `16`, and `20`). They are not live train, bus, flight, hotel, or local-transport quotations. The other 297 active temples do not have budget estimates in the current dataset.
+3. **Visitor information:** Opening hours, entry policies, seasonal access, registration requirements, and fees can change. They are not live feeds and should be rechecked with official authorities before a journey.
+4. **External services:** Email delivery and Google/GitHub OAuth require valid credentials and provider configuration.
+5. **Research coverage:** Some source websites restrict automated access or experience network failures. A small number of records retain explicit historical or attribution caveats pending stronger primary evidence.
+6. **Geographic coverage:** The active catalogue currently represents 32 of 36 States/UTs. Chandigarh, Ladakh, Lakshadweep, and Mizoram remain outside the active catalogue.
+
+Current improvement areas include closing the remaining image gaps, expanding carefully sourced budget coverage, continuing regional research, refreshing visitor information, and extending functional, accessibility, and browser testing as the application evolves.
+
+## Project documentation
+
+- [`docs/IMAGE_CREDITS.md`](docs/IMAGE_CREDITS.md) — photograph sources, photographers, licences, and image status.
+- [`docs/PHASE3_SOUTHERN_TEMPLE_RESEARCH.md`](docs/PHASE3_SOUTHERN_TEMPLE_RESEARCH.md) — Phase 3 regional research.
+- [`docs/PHASE4_WEST_BENGAL_AND_MISCELLANEOUS_RESEARCH.md`](docs/PHASE4_WEST_BENGAL_AND_MISCELLANEOUS_RESEARCH.md) — Phase 4 regional research.
+- [`docs/PHASE5_IMAGE_AUDIT.md`](docs/PHASE5_IMAGE_AUDIT.md) — catalogue-wide image audit.
+- [`docs/PHASE5_DESTINATION_DETAIL_AUDIT.md`](docs/PHASE5_DESTINATION_DETAIL_AUDIT.md) — destination-detail research audit.
+- [`docs/PHASE6_QUALITY_CLOSURE_REPORT.md`](docs/PHASE6_QUALITY_CLOSURE_REPORT.md) — Phase 6 source and data-quality closure.
+- [`docs/PHASE6_1_FINAL_RESEARCH_AND_QUALITY_AUDIT.md`](docs/PHASE6_1_FINAL_RESEARCH_AND_QUALITY_AUDIT.md) — Phase 6.1 research and reconciliation.
+- [`docs/PHASE6_4_COMPREHENSIVE_QUALITY_AND_PRODUCT_READINESS_REPORT.md`](docs/PHASE6_4_COMPREHENSIVE_QUALITY_AND_PRODUCT_READINESS_REPORT.md) — Phase 6.4 quality, image, browser, test, and dependency audit.
+- [`docs/TEMPLE_EXCLUSIONS.md`](docs/TEMPLE_EXCLUSIONS.md) — excluded and borderline catalogue records.
+- [`docs/er_diagram_and_normalization.md`](docs/er_diagram_and_normalization.md) — database relationships and normalisation.
+- [`sql/data_dictionary.md`](sql/data_dictionary.md) — MySQL tables, columns, and constraints.
 
 ---
 
-## 4. Verification Results
+## Repository
 
-- **CSV Validation (`python import_data.py --validate-only`):** Passed — `300 destinations, 300 details, 9 budget estimates` (warning logged for `297` unbudgeted destinations; zero fabricated fares).
-- **Unit + Regression Suite:** `$env:APP_ENV='testing'; $env:MYSQL_DATABASE='yatrasetu_test'; python -m unittest discover -s tests -q` → **191 tests (190 passed, 0 failed, 1 opt-in live-link check skipped unless `RUN_LIVE_LINK_CHECKS=1`)**, including Phase 5, Phase 6, Phase 6.1, Phase 6.3, and hardened Phase 6.4 fail-closed test-DB isolation suites (`^yatrasetu_(?:test|ci)(?:_[a-z0-9_]+)?$` + `APP_ENV=testing`); see [docs/PHASE6_4_COMPREHENSIVE_QUALITY_AND_PRODUCT_READINESS_REPORT.md](docs/PHASE6_4_COMPREHENSIVE_QUALITY_AND_PRODUCT_READINESS_REPORT.md).
-- **Image Registry (`static/images/destinations/image_metadata.json` & `variants.json`):** **283 / 300** verified Wikimedia Commons photographs with `400px`/`800px` WebP variants, `0` empty `license_url`, `17` honest pending fallbacks (incl. `ID 363` demoted due to overlaid branding; `ID 82` wrong-temple fixed and `20, 91, 196, 202, 300, 371` upgraded in Phase 6.4; credits in [docs/IMAGE_CREDITS.md](docs/IMAGE_CREDITS.md)).
-- **Local & CI Database Synchronisation:** GitHub Actions CI runs `init_db.py`, `migrate_db.py --apply`, and `import_data.py --apply` against an **isolated temporary MySQL 8.0 container** (`yatrasetu_ci`). Automated local live-DB tests require an isolated test database (`APP_ENV=testing`, `MYSQL_DATABASE=yatrasetu_test` or `yatrasetu_ci`) via the fail-closed guard in `tests/db_test_guard.py`. On **December 29, 2026**, following a verified full external `mysqldump` backup and temporary restore test, local `yatrasetu_db` was synchronised with the Phase 6.1 CSV baseline (`destination_core`: Inserted `160` / Skipped `140` / Rejected `0` = `300` active + `76` inactive = `376` total; `destination_details`: Inserted `160` / Updated `128` / Skipped `12` / Rejected `0` = `300` total; `budget_estimates`: Inserted `0` / Skipped `9` / Rejected `0` = `9` total; existing `users` (`3`) and `auth_tokens` (`3`) preserved identically). **Phase 6.4 CSV updates (`76` `destination_details` rows) have been applied only to `yatrasetu_test`**; a rolled-back dry-run against `yatrasetu_db` verified `0` core changes, `76` detail updates, `224` skipped, `0` rejected, leaving `yatrasetu_db` byte-for-byte unchanged pending approval.
-- **Headless Chrome Responsive QA (Phase 6.4, on `yatrasetu_test`):** **59 checks across 7 viewports** (`320×640` through `1440×900`): `0` horizontal overflows, `0` console errors, `0` CSP violations (valid `application/ld+json`), `0` `robots` meta issues, working CSRF save/unsave toggle and logout flow.
-- **Dependency Audit (`pip-audit -r requirements-lock.txt`):** Passed in Phase 6.4 (`scratch/ci_venv`) — **`No known vulnerabilities found`**.
+**GitHub:** [Priyanshu-172969/YatraSetu-Project](https://github.com/Priyanshu-172969/YatraSetu-Project)
 
----
-
-## 5. Honest Limitations & Pending Configuration
-1. **External OAuth & SMTP Credentials Pending:** Google/GitHub OAuth and SMTP email verification/reset flows are implemented and unit-tested; live browser sign-in and outbound mail require real `.env` credentials.
-2. **Data-Quality Exceptions Tracked Openly:** `17` temples still lack verified free-licensed exterior photos on Commons (incl. `ID 363` demoted due to branding/watermark — kept pending; no statue-only substitution without an explicit decision), `15` active photos carry documented resolution limitations (incl. `139` at `384×429` and `365` at `770×578`), `4` carry optional human-review flags (`88, 111, 116, 184`), `206` primary URLs remain authority homepages, `11` descriptions remain under `100` words where official facts are sparse, and `297` destinations lack verified budget estimates. `ID 317` (`Ichhai Ghosher Deul`) is finalized as `Historic Temple` with conflicting government date ranges noted honestly. See [docs/PHASE6_4_COMPREHENSIVE_QUALITY_AND_PRODUCT_READINESS_REPORT.md](docs/PHASE6_4_COMPREHENSIVE_QUALITY_AND_PRODUCT_READINESS_REPORT.md).
-3. **Local MySQL Synchronisation Status:** Local `yatrasetu_db` holds the Phase 6.1-synchronised dataset (`300` active + `76` inactive `destination_core`, `300` `destination_details`, `9` `budget_estimates`, `3` `users`, `3` `auth_tokens`). **Phase 6.4 CSV updates (`76` `destination_details` rows) are NOT yet applied to `yatrasetu_db`** (verified via rolled-back dry-run only; `yatrasetu_db` checksums unchanged). `destination_core.AUTO_INCREMENT` remains `999002` (harmless gap — reset not requested). Automated live-DB tests are isolated to `yatrasetu_test` / `yatrasetu_ci` via `tests/db_test_guard.py`.
-4. **Committed, Pushed & CI Status:** Phase 6.1 reconciliation (`5a5b59a72724217cd16e7051db6f26886bb97c48`), Phase 6.1 docs reconciliation (`7ce00c5d0cf860f562060220213b13ba341d46e0`), and **Phase 6.3 test isolation (`d1fdf8ecd7cf43a92df27016a92e299695bc96ff`, CI run `52508406562`)** are all pushed on `newrepo` `v2-complete-redesign` with passing GitHub Actions CI. **Phase 6.4 changes remain local pending user review.**
-5. **Pre-Launch Hardening Opportunities:** Fill the 6 `[OWNER TO CONFIRM]` placeholders in `templates/public/privacy.html` before public launch, configure real OAuth/SMTP credentials in `.env`, and consider adding CAPTCHA/Turnstile on public auth forms before large-scale traffic.
+Development is currently consolidated on the `main` branch. The project will continue to evolve as catalogue research, application functionality, and quality assurance progress.
