@@ -22,6 +22,7 @@ from import_data import (
     validate_all_datasets,
 )
 from services.catalog_service import CURATED_COLLECTIONS, REGION_MAP
+from tests.db_test_guard import require_isolated_test_db
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 PHASE1_IDS = {15, 16, 20, 72} | set(range(81, 147))
@@ -200,9 +201,9 @@ class TestTempleHeritageTransformation(unittest.TestCase):
         self.assertIn('Phase 2: Central, Maharashtra, Islands & Northeast', REGION_MAP)
 
     def test_live_mysql_temple_catalog_integrity(self):
-        ok, _ = real_db.check_db_connection()
+        ok, msg = require_isolated_test_db(real_db)
         if not ok:
-            self.skipTest("MySQL unavailable")
+            self.skipTest(f"Isolated test MySQL unavailable: {msg}")
         active_count = real_db.fetch_one("SELECT COUNT(*) AS c FROM destination_core WHERE is_active=1")['c']
         # Phase 3 & 4 CSVs intentionally await explicit approval before `import_data.py --apply`:
         # verify pre-apply Phase 1+2 state (140), post-P3 state (210), or post-P4 state (300).
@@ -250,9 +251,10 @@ class TestTempleHeritageTransformation(unittest.TestCase):
 
     def test_legacy_out_of_scope_deactivation_preserves_user_links(self):
         """Migration regression test: out-of-scope legacy IDs become is_active=0, serial_no=NULL while preserving trips & saved places."""
-        ok, _ = real_db.check_db_connection()
+        ok, db_or_msg = require_isolated_test_db(real_db)
         if not ok:
-            self.skipTest("MySQL unavailable")
+            self.skipTest(f"Isolated test MySQL unavailable: {db_or_msg}")
+        self.assertNotEqual(db_or_msg.lower(), 'yatrasetu_db')
 
         tag = uuid.uuid4().hex[:8]
         legacy_dest_id = 999001

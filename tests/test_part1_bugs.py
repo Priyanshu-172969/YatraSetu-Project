@@ -9,6 +9,7 @@ from urllib.parse import quote
 
 from app import app, format_inr, get_destination_image, reset_image_metadata_cache
 import db as real_db
+from tests.db_test_guard import require_isolated_test_db
 
 
 class TestPart1BugFixes(unittest.TestCase):
@@ -227,10 +228,10 @@ class TestPart1BugFixes(unittest.TestCase):
                 self.assertNotIn(forbidden, content, f"Found {forbidden!r} in {rel}")
 
     def test_live_mysql_admin_distinct_stop_count(self):
-        """Item 2 live DB check (skips gracefully if MySQL offline): verifies no join multiplication."""
-        ok, _ = real_db.check_db_connection()
+        """Item 2 live DB check (skips gracefully if isolated test MySQL offline): verifies no join multiplication."""
+        ok, msg = require_isolated_test_db(real_db)
         if not ok:
-            self.skipTest("MySQL unavailable")
+            self.skipTest(f"Isolated test MySQL unavailable: {msg}")
         row = real_db.fetch_one("""
             SELECT c.destination_id, COUNT(DISTINCT s.stop_id) AS distinct_stops
             FROM destination_core c

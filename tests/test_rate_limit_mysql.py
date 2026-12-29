@@ -20,6 +20,7 @@ from services.rate_limit import (
     reset_limit,
 )
 from services.security import mask_ip
+from tests.db_test_guard import require_isolated_test_db
 
 
 class TestMaskIPHelper(unittest.TestCase):
@@ -34,9 +35,9 @@ class TestMaskIPHelper(unittest.TestCase):
 class TestMySQLRateLimiterIntegration(unittest.TestCase):
 
     def setUp(self):
-        ok, _ = real_db.check_db_connection()
+        ok, msg = require_isolated_test_db(real_db)
         if not ok:
-            self.skipTest("MySQL unavailable for live rate-limiter integration tests")
+            self.skipTest(f"Isolated test MySQL unavailable for live rate-limiter integration tests: {msg}")
 
         self.tag = uuid.uuid4().hex[:12]
         self.action = f"rl_it_{self.tag}"

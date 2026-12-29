@@ -22,6 +22,7 @@ from services.oauth_service import extract_github_identity, extract_google_ident
 from services.rate_limit import clear_memory_limits
 from services.security import hash_password, hash_token, validate_password_strength, sanitize_avatar_url
 import db as real_db
+from tests.db_test_guard import require_isolated_test_db
 
 
 def _csrf_from_html(html):
@@ -366,9 +367,9 @@ class TestV3AuthHeadersSEOAndIsolation(unittest.TestCase):
 
     def test_live_mysql_multi_user_end_to_end(self):
         """End-to-end live MySQL test: registration, verification token, login, ownership isolation, saved places, delete."""
-        ok, _ = real_db.check_db_connection()
+        ok, msg = require_isolated_test_db(real_db)
         if not ok:
-            self.skipTest("MySQL unavailable")
+            self.skipTest(f"Isolated test MySQL unavailable: {msg}")
 
         tag = uuid.uuid4().hex[:8]
         email_a = f"v3_qa_a_{tag}@example.test"

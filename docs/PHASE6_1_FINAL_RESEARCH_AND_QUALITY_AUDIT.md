@@ -4,7 +4,7 @@
 - **Repository:** `Priyanshu-172969/YatraSetu-Project`
 - **Branch:** `v2-complete-redesign` (starting commit: `34b494a5e8ac909ddf5d75cadc30d09c74243dc2`; Phase 6.1 commit: `5a5b59a72724217cd16e7051db6f26886bb97c48`, pushed to `newrepo`)
 - **Active CSV catalogue:** **300 / 300** temples (`serial_no` `1–300`, unchanged `destination_id`s; `0` added, `0` deleted).
-- **Approval & sync state:** **Phase 6.1 committed and pushed** (`5a5b59a72724217cd16e7051db6f26886bb97c48` on `newrepo` `v2-complete-redesign`); **GitHub Actions CI run succeeded** (owner-confirmed; `gh` CLI unavailable locally). **Local MySQL is NOT synced** (remains at `140` active rows pending backup + approved upsert). Pre-existing unstaged ` D AUDIT.md` left untouched. *(These documentation-only corrections remain local until reviewed.)*
+- **Approval & sync state:** **Phase 6.1 committed and pushed** (`5a5b59a72724217cd16e7051db6f26886bb97c48`, followed by docs commit `7ce00c5d0cf860f562060220213b13ba341d46e0` on `newrepo` `v2-complete-redesign`); **GitHub Actions CI succeeded** on both commits. **Local MySQL (`yatrasetu_db`) synchronised on December 29, 2026** via `python import_data.py --apply --update-existing-details` (`300` active + `76` inactive `destination_core`, `300` `destination_details`, `9` `budget_estimates`, `3` `users`, `3` `auth_tokens` preserved). Pre-existing unstaged ` D AUDIT.md` left untouched. *(Phase 6.3 updates remain local until reviewed.)*
 
 ---
 
@@ -28,7 +28,7 @@
 
 ## 2. Diagnosis & Resolution of All 128 Rejected Local MySQL `destination_details` Records
 
-- **Local MySQL state (read-only verified; zero writes executed):** `10` InnoDB tables; `destination_core`: **`140` active** (`70` Phase 1 + `70` Phase 2) + **`76` inactive**; `destination_details`: **`140`**; `budget_estimates`: **`9`**; `users`: **`3`**; `trip_plans`: **`0`**; `saved_destinations`: **`0`**.
+- **Pre-sync local MySQL baseline (historical snapshot prior to December 29, 2026 sync):** `10` InnoDB tables; `destination_core`: `140` active (`70` Phase 1 + `70` Phase 2) + `76` inactive; `destination_details`: `140`; `budget_estimates`: `9`; `users`: `3`; `auth_tokens`: `3`; `trip_plans`: `0`; `saved_destinations`: `0`.
 - **Exact root cause:** `import_data.py` is intentionally **append-only by default** — whenever an existing MySQL row differs on any field from the CSV, it marks the row `Rejected` and rolls back the transaction to prevent silent overwrites. **Zero** schema incompatibilities, **zero** validation errors, and **zero** `VARCHAR` overflows were found across all 300 rows.
 - **Exact dry-run breakdown (140 Phase 1–2 rows + 160 Phase 3–4 rows):**
   - `destination_core`: Inserted **`160`**, Skipped **`140`**, Rejected **`0`** *(all 140 active DB core rows match CSV 100%; ID `317` is in Phase 4 so it is part of the 160 inserts)*.
@@ -38,11 +38,11 @@
 - **Controlled upsert strategy implemented (`import_data.py`):**
   - Added explicit opt-in flag **`--update-existing-details`** (defaults to `False` so default `--apply`/`--dry-run` keeps strict append-only rollback safety).
   - Updates only changed `destination_details` fields via parameterized `UPDATE`, **refuses any non-empty → empty overwrite**, leaves `destination_core`/`budget_estimates` conflict-protected, and never touches `users`, `trip_plans`, or `saved_destinations`.
-- **Reconciled dry-run command result (`python import_data.py --dry-run --update-existing-details`):**
-  - `destination_core`: **Inserted `160`, Skipped `140`, Rejected `0`**
-  - `destination_details`: **Inserted `160`, Updated `128`, Skipped `12`, Rejected `0`**
-  - `budget_estimates`: **Inserted `0`, Skipped `9`, Rejected `0`**
-  - **`[OK] Dry-run completed cleanly. All database changes rolled back.`** *(No actual MySQL write performed.)*
+- **Reconciled dry-run command result (pre-sync check) & completed sync (December 29, 2026):**
+  - `destination_core`: **Inserted `160`, Skipped `140`, Rejected `0`** (`300` active + `76` inactive = `376` total after `--apply`)
+  - `destination_details`: **Inserted `160`, Updated `128`, Skipped `12`, Rejected `0`** (`300` total after `--apply`)
+  - `budget_estimates`: **Inserted `0`, Skipped `9`, Rejected `0`** (`9` total after `--apply`)
+  - Executed on **December 29, 2026** with `python import_data.py --apply --update-existing-details` following a verified full external `mysqldump` backup and temporary restore test; transaction committed cleanly with existing `users` (`3`) and `auth_tokens` (`3`) preserved identically.
 
 ### Complete List of All 128 Conflicting (Upgradable) Phase 1–2 `destination_details` IDs
 
@@ -245,7 +245,7 @@ s_deep = any(not is_homepage(u) for u in split_supporting_urls(supporting_source
 
 - **Budget coverage:** **`9` rows covering `3 / 300` destinations** (`15, 16, 20` × `{New Delhi, Kolkata, Bengaluru}`), all passing exact 8-component math (`date_checked=2026-10-25`), all marked `Low (prototype; live fares not verified)`. **`297` destinations remain honestly unbudgeted.**
 - **Geographical coverage:** **`32 / 36` States/UTs** (`Mizoram, Ladakh, Chandigarh, Lakshadweep` remain deferred — Chandi Mandir is in Haryana; Hemis/Alchi are gompas; Lakshadweep has mosques/excavated Buddhist remains).
-- **Local MySQL:** Untouched (`140` active Phase 1–2 rows, `76` inactive, `140` details, `9` budgets, `3` users, `0` trips, `0` saved). Controlled upsert verified **dry-run only** (`160 Inserted, 128 Updated, 12 Skipped, 0 Rejected`).
+- **Local MySQL (synchronised December 29, 2026):** `300` active destinations (`70` P1 + `70` P2 + `70` P3 + `90` P4) + `76` inactive historical records (`376` `destination_core` total), `300` `destination_details`, `9` `budget_estimates`, `3` `users`, `3` `auth_tokens`, `0` `oauth_accounts` / `rate_limits` / `saved_destinations` / `trip_plans` / `trip_plan_destinations`. Applied via `python import_data.py --apply --update-existing-details` (`160` core inserted, `160` details inserted, `128` details updated, `12` skipped, `9` budgets skipped, `0` rejected) after a verified external `mysqldump` backup and restore test.
 
 ---
 
@@ -253,7 +253,7 @@ s_deep = any(not is_homepage(u) for u in split_supporting_urls(supporting_source
 
 - **Completed in this reconciliation:** All `128` detail rejections diagnosed & reconciled with `--update-existing-details` dry-run (`0` rejected, `0` empty overwrites, `0` VARCHAR overflows); ID `363` active watermarked image demoted & removed (remains **pending**); active files `139` (`384×429`, low resolution) & `365` (`770×578`, moderate/low resolution) visually inspected, retained with documented resolution limitations, and separated from rejected alternatives; ID `317` finalized (`Historic Temple`); all `77` new URLs rechecked (`0` `404/410`); confidence formula documented & reproduced (`71/171/58`); image register reconciled (`283 / 300`). Phase 6.1 code/data/image changes are committed and pushed as `5a5b59a72724217cd16e7051db6f26886bb97c48` on `newrepo` `v2-complete-redesign` (GitHub Actions CI run succeeded).
 - **Unresolved (documented honestly, no fabrication):** `17` pending images (incl. `363`, which remains pending — do not substitute the statue-only `File:Salasar,_rajisthan.jpg` without an explicit owner decision), `20` resolution-limited retained photos (incl. `139` at `384×429` and `365` at `770×578`), `9` optional human-review images, `217` homepage-only primary URLs, `67` homepage-only supporting sets, `36` HTTP supporting URLs, technical non-live `.gov.in` endpoints (`DNS/TLS/timeout/403/405/refused`), `297` unbudgeted destinations, `4` deferred States/UTs, and open scholarly caveats (`317, 320, 341, 344, 348, 373, 376`).
-- **Approval-required before executing:** **Local MySQL synchronisation only** — take a full `mysqldump` backup first, then execute `python import_data.py --apply --update-existing-details` on local MySQL (`140` → `300`). *(These documentation-only updates also remain uncommitted/unpushed pending review.)*
+- **Approval-required / follow-up items:** Local MySQL synchronisation is **complete** (December 29, 2026). Remaining optional approvals are: (1) resetting `destination_core.AUTO_INCREMENT` from `999002` to `377` now that automated tests are isolated to `yatrasetu_test` / `yatrasetu_ci`, and (2) reviewing/committing Phase 6.3 test-isolation and documentation updates.
 
 ---
 

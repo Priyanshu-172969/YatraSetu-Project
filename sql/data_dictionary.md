@@ -5,7 +5,7 @@ No destructive statements exist in `sql/schema.sql` or `sql/migrations/v3_001_mu
 
 ---
 
-## 1. `destination_core` (Public Temple Heritage Catalog — 300 CSV rows: Phases 1–4; 140 currently applied in local MySQL pending full `mysqldump` backup and `python import_data.py --apply --update-existing-details`)
+## 1. `destination_core` (Public Temple Heritage Catalog — 300 active + 76 inactive historical rows = 376 total in local MySQL; synchronised December 29, 2026 via `python import_data.py --apply --update-existing-details`)
 | Column | Type | Null | Key / Constraint | Description |
 |---|---|---|---|---|
 | `destination_id` | `INT` | NO | PK, AUTO_INCREMENT | Permanent internal temple primary key (Phase 1: `15, 16, 20, 72, 81–146`; Phase 2: `147–216`; Phase 3: `217–286`; Phase 4: `287–376`; never renumbered) |
@@ -23,18 +23,18 @@ No destructive statements exist in `sql/schema.sql` or `sql/migrations/v3_001_mu
 
 `CHECK (chk_active_serial_no)`: `is_active = 0 OR (serial_no IS NOT NULL AND serial_no >= 1)`.
 
-## 2. `destination_details` (1:1 Companion — 300 CSV rows; 140 currently in local MySQL)
+## 2. `destination_details` (1:1 Companion — 300 rows in local MySQL; synchronised December 29, 2026: 160 inserted, 128 updated, 12 skipped, 0 rejected)
 - `destination_id` (`INT`, PK & FK → `destination_core.destination_id`, `ON DELETE CASCADE`)
 - `description`, `best_time_to_visit`, `how_to_reach`, `major_attractions`, `entry_fee_text`, `opening_hours_text`, `primary_official_source_url`, `supporting_source_urls`, `local_languages`
 
-## 3. `budget_estimates` (1:N — 9 preserved Phase 1 rows for IDs 15, 16, 20; 0 fabricated Phase 2–4 fares)
+## 3. `budget_estimates` (1:N — 9 preserved Phase 1 rows for IDs 15, 16, 20; 0 fabricated Phase 2–4 fares; unchanged during December 29, 2026 sync)
 - Surrogate PK: `budget_id`; Natural candidate key: `UNIQUE (destination_id, starting_city)` (`uq_dest_start_city`)
 - FK: `destination_id` → `destination_core.destination_id` (`ON DELETE CASCADE`)
 - 8 cost components (`DECIMAL(10,2)`): `long_distance_round_trip_cost_inr`, `onward_transport_cost_inr`, `local_transport_cost_inr`, `accommodation_cost_inr`, `food_and_water_cost_inr`, `entry_and_mandatory_fees_inr`, `other_essential_cost_inr`, `contingency_cost_inr`
 - Controlled derived column: `estimated_total_budget_inr` enforced to equal the exact 8-component sum via `CHECK (chk_budget_total_exact_sum)`
 - Non-negativity and duration range checks (`chk_budget_non_negative`, `chk_budget_durations`)
 
-## 4. `users` (New in V3 — Registered Traveller Accounts)
+## 4. `users` (New in V3 — Registered Traveller Accounts; 3 existing rows preserved during December 29, 2026 sync)
 | Column | Type | Null | Key / Constraint | Description |
 |---|---|---|---|---|
 | `user_id` | `INT` | NO | PK, AUTO_INCREMENT | Traveller account identifier |
@@ -58,7 +58,7 @@ No destructive statements exist in `sql/schema.sql` or `sql/migrations/v3_001_mu
 - `UNIQUE (user_id, provider)` (`uq_oauth_user_provider`): one link per provider per user
 - Zero permanently stored OAuth access or refresh tokens
 
-## 6. `auth_tokens` (New in V3 — Single-Use Hashed Tokens)
+## 6. `auth_tokens` (New in V3 — Single-Use Hashed Tokens; 3 existing rows preserved during December 29, 2026 sync)
 - `token_id` (PK), `user_id` (FK → `users.user_id`, `ON DELETE CASCADE`)
 - `token_hash` (`CHAR(64)`, UNIQUE `uq_auth_token_hash`): SHA-256 hex digest only (never plaintext)
 - `purpose` (`ENUM('email_verify','password_reset','email_change')`), `target_email` (`VARCHAR(255) NULL`)
