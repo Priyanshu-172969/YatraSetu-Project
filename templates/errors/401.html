@@ -12,6 +12,7 @@
         </svg>
     </div>
     <span class="error-code error-code--warning tabular-nums">401</span>
+    {% if is_admin_route %}
     <h1 class="error-heading">Administrator Authentication Required</h1>
     <p class="error-copy">
         Your request requires an active administrator session. Please sign in to continue to the management workspace.
@@ -20,5 +21,15 @@
         <a href="{{ url_for('admin_login') }}" class="btn btn-primary btn-pill">Admin Login</a>
         <a href="{{ url_for('home') }}" class="btn btn-secondary btn-pill">Return Home</a>
     </div>
+    {% else %}
+    <h1 class="error-heading">Sign In Required</h1>
+    <p class="error-copy">
+        Your session has expired or you need to be signed in to complete this action. Please sign in and try again.
+    </p>
+    <div class="error-actions">
+        <a href="{{ url_for('auth.login') }}" class="btn btn-primary btn-pill">Sign In</a>
+        <a href="{{ url_for('home') }}" class="btn btn-secondary btn-pill">Return Home</a>
+    </div>
+    {% endif %}
 </div>
 {% endblock %}

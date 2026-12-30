@@ -350,7 +350,14 @@ def create_app():
 
     @flask_app.errorhandler(401)
     def handle_unauthorized(error):
-        return render_template('errors/401.html'), 401
+        p = (request.path or '').lower()
+        is_admin_route = (
+            p.startswith('/admin')
+            or p.startswith('/manage')
+            or p.startswith('/destinations/new')
+            or p.endswith(('/edit', '/delete', '/restore')) and p.startswith('/destinations/')
+        )
+        return render_template('errors/401.html', is_admin_route=is_admin_route), 401
 
     @flask_app.errorhandler(403)
     def handle_forbidden(error):

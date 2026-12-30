@@ -91,6 +91,19 @@ class TestPhaseAFixes(unittest.TestCase):
         resp2 = c.post('/admin/login', data={'csrf_token': 'ascii-csrf-token-123', 'username': 'प्रशासक', 'password': 'wrong'})
         self.assertEqual(resp2.status_code, 401)
 
+    def test_a4_401_page_distinguishes_traveller_vs_admin_routes(self):
+        # Unauthenticated traveller POST returns traveller sign-in 401, not admin message
+        resp_user = self.client.post('/trips/create', data={'trip_name': 'Expired'})
+        self.assertEqual(resp_user.status_code, 401)
+        html_user = resp_user.get_data(as_text=True)
+        self.assertIn('Sign In Required', html_user)
+        self.assertNotIn('Administrator Authentication Required', html_user)
+
+        # Unauthenticated admin route still displays admin 401
+        resp_admin = self.client.post('/destinations/1/delete')
+        self.assertEqual(resp_admin.status_code, 401)
+        self.assertIn('Administrator Authentication Required', resp_admin.get_data(as_text=True))
+
 
 if __name__ == '__main__':
     unittest.main()
