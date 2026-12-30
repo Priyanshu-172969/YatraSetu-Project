@@ -345,6 +345,11 @@ def create_app():
         flask_app.logger.error("Service unavailable (DB/throttling) on %s %s: %s", request.method, request.path, type(error).__name__)
         return render_template('errors/db_unavailable.html'), 503
 
+    @flask_app.errorhandler(DatabaseQueryError)
+    def handle_db_query_error(error):
+        flask_app.logger.error("Database query error on %s %s: %s", request.method, request.path, type(error).__name__)
+        return render_template('errors/500.html'), 500
+
     @flask_app.errorhandler(400)
     def handle_bad_request(error):
         desc = getattr(error, 'description', 'The request could not be processed. Please refresh the page and try again.')

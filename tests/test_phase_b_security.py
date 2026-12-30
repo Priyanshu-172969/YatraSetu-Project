@@ -205,6 +205,17 @@ class TestPhaseBSecurity(unittest.TestCase):
         self.assertIn('2 trip plans', joined)
         self.assertIn('3 stops', joined)
 
+    def test_b7_database_query_error_returns_clean_500(self):
+        from db import DatabaseQueryError
+        with patch('blueprints.public.check_db_connection', return_value=(True, 'ok')), \
+             patch('blueprints.public.fetch_all', side_effect=DatabaseQueryError("Database error (1146): Table 'secret.tbl' missing")):
+            resp = self.client.get('/')
+        self.assertEqual(resp.status_code, 500)
+        body = resp.get_data(as_text=True)
+        self.assertIn('Server Operation Encountered an Issue', body)
+        self.assertNotIn('1146', body)
+        self.assertNotIn('secret.tbl', body)
+
 
 if __name__ == '__main__':
     unittest.main()
