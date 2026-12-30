@@ -9,7 +9,12 @@ from flask import Blueprint, abort, current_app, flash, jsonify, redirect, rende
 from db import DatabaseConnectionError
 from services.auth_helpers import clear_user_session, ensure_csrf_token, get_current_user, has_recent_auth, record_recent_auth, user_login_required
 from services.db_proxy import fetch_all, fetch_one, get_db_cursor
-from services.email_service import is_email_configured, send_email_change_verification
+from services.email_service import (
+    is_email_configured,
+    send_email_async,
+    send_email_change_verification,
+    send_security_notice_email,
+)
 from services.oauth_service import is_github_configured, is_google_configured
 from services.rate_limit import check_and_consume, get_client_ip, reset_limit
 from services.security import (
@@ -502,6 +507,16 @@ def security():
                     cursor.execute("SELECT session_version FROM users WHERE user_id = %s", (uid,))
                     new_ver = cursor.fetchone()['session_version']
                 session['user_session_version'] = int(new_ver)
+                base = (current_app.config.get('APP_BASE_URL') or request.url_root).rstrip('/')
+                send_email_async(
+                    current_app._get_current_object(),
+                    send_security_notice_email,
+                    user['email'],
+                    user['display_name'],
+                    "Your password was changed",
+                    "Your YatraSetu password was updated and all other active sessions were signed out.",
+                    f"{base}{url_for('account.security')}",
+                )
                 current_app.logger.info("Password updated user_id=%s", uid)
                 flash("Password updated and all other sessions signed out.", "success")
                 return redirect(url_for('account.security'))

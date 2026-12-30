@@ -222,3 +222,23 @@ def send_email_change_verification(to_email, display_name, verify_url, expires_h
         footnote="If you did not request an email change, ignore this message. Your current account email remains active.",
     )
     return _send_smtp(to_email, subject, text, html)
+
+
+def send_security_notice_email(to_email, display_name, event_title, event_summary, action_url):
+    """Notifies the account owner after email change, password change, or password reset."""
+    subject = f"YatraSetu security notice: {event_title}"
+    text = (
+        f"Hello {display_name},\n\n"
+        f"{event_summary}\n\n"
+        f"Review your account security here: {action_url}\n\n"
+        f"If you did not perform this change, reset your password immediately."
+    )
+    html = _brand_html(
+        title=event_title,
+        greeting=f"Hello {display_name},",
+        intro=event_summary,
+        button_label="Review Security Settings",
+        action_url=action_url,
+        footnote="If you did not perform this change, reset your password immediately and contact the site administrator.",
+    )
+    return _send_smtp(to_email, subject, text, html)

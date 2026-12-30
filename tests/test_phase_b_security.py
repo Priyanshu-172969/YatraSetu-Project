@@ -91,6 +91,56 @@ class TestPhaseBSecurity(unittest.TestCase):
             })
             self.assertEqual(r_del.status_code, 429)
 
+    def test_b3_email_change_revokes_sessions_and_notifies_old_address(self):
+        from datetime import datetime, timedelta, timezone
+        future = (datetime.now(timezone.utc) + timedelta(hours=2)).replace(tzinfo=None)
+        executed = []
+        dispatched = []
+        fake_cur = MagicMock()
+        fake_cur.fetchone.side_effect = [
+            {'token_id': 5, 'user_id': 11, 'purpose': 'email_change', 'target_email': 'new@example.com', 'expires_at': future, 'used_at': None},
+            {'email': 'old@example.com', 'display_name': 'Priya'},
+            None,
+            {'session_version': 4},
+        ]
+        fake_cur.rowcount = 1
+        fake_cur.execute.side_effect = lambda sql, params=None: executed.append((sql, params))
+        cm = MagicMock()
+        cm.__enter__.return_value = fake_cur
+        cm.__exit__.return_value = False
+        with patch('blueprints.auth.get_db_cursor', return_value=cm), \
+             patch('blueprints.auth.send_email_async', side_effect=lambda app_obj, fn, *a, **kw: dispatched.append((fn.__name__, a))):
+            resp = self.client.post('/verify-email/' + ('b' * 32))
+        self.assertEqual(resp.status_code, 302)
+        self.assertTrue(any('session_version = session_version + 1' in s for s, _ in executed))
+        self.assertEqual(dispatched[0][0], 'send_security_notice_email')
+        self.assertEqual(dispatched[0][1][0], 'old@example.com')
+
+    def test_b3_password_change_sends_security_notice(self):
+        from services.rate_limit import _MEM_BUCKETS
+        _MEM_BUCKETS.clear()
+        self._login_session(auth_time=time.time())
+        pw_hash = generate_password_hash('OldPass123!')
+        dispatched = []
+        fake_cur = MagicMock()
+        fake_cur.fetchone.return_value = {'session_version': 2}
+        cm = MagicMock()
+        cm.__enter__.return_value = fake_cur
+        cm.__exit__.return_value = False
+        with patch('services.auth_helpers.fetch_one', return_value=self.user), \
+             patch('blueprints.account.fetch_one', return_value={'password_hash': pw_hash}), \
+             patch('blueprints.account.get_db_cursor', return_value=cm), \
+             patch('blueprints.account.send_email_async', side_effect=lambda app_obj, fn, *a, **kw: dispatched.append((fn.__name__, a))):
+            resp = self.client.post('/account/security', data={
+                'action': 'change_password',
+                'current_password': 'OldPass123!',
+                'new_password': 'NewStrongPassword456!',
+                'confirm_password': 'NewStrongPassword456!',
+            })
+        self.assertEqual(resp.status_code, 302)
+        self.assertEqual(dispatched[0][0], 'send_security_notice_email')
+        self.assertEqual(dispatched[0][1][0], 'priya@example.com')
+
 
 if __name__ == '__main__':
     unittest.main()

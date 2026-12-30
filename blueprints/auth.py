@@ -28,6 +28,7 @@ from services.email_service import (
     send_email_async,
     send_existing_account_notice,
     send_password_reset_email,
+    send_security_notice_email,
     send_verification_email,
 )
 from services.oauth_service import (
@@ -265,6 +266,13 @@ def verify_email_token(token):
             if row['purpose'] == 'email_change' and row.get('target_email'):
                 new_email = normalize_email(row['target_email'])
                 cursor.execute(
+                    "SELECT email, display_name FROM users WHERE user_id = %s",
+                    (row['user_id'],)
+                )
+                prev_user = cursor.fetchone()
+                old_email = (prev_user.get('email') if isinstance(prev_user, dict) else '') or ''
+                display_name = (prev_user.get('display_name') if isinstance(prev_user, dict) else '') or 'Traveller'
+                cursor.execute(
                     "SELECT user_id FROM users WHERE email = %s AND user_id <> %s",
                     (new_email, row['user_id'])
                 )
@@ -273,11 +281,25 @@ def verify_email_token(token):
                     return redirect(url_for('account.profile') if get_current_user() else url_for('auth.login'))
                 cursor.execute("""
                     UPDATE users
-                    SET email = %s, pending_email = NULL, email_verified = 1
+                    SET email = %s, pending_email = NULL, email_verified = 1, session_version = session_version + 1
                     WHERE user_id = %s
                 """, (new_email, row['user_id']))
-                current_app.logger.info("Email change verified for user_id=%s", row['user_id'])
-                flash("Your new email address has been verified and updated.", "success")
+                cursor.execute("SELECT session_version FROM users WHERE user_id = %s", (row['user_id'],))
+                ver_row = cursor.fetchone()
+                if session.get('user_id') == row['user_id'] and isinstance(ver_row, dict) and ver_row.get('session_version'):
+                    session['user_session_version'] = int(ver_row['session_version'])
+                if old_email and old_email != new_email:
+                    send_email_async(
+                        current_app._get_current_object(),
+                        send_security_notice_email,
+                        old_email,
+                        display_name,
+                        "Your email address was changed",
+                        "Your YatraSetu account email address was updated and all other active sessions were signed out.",
+                        _abs_url(url_for('auth.forgot_password')),
+                    )
+                current_app.logger.info("Email change verified and other sessions revoked for user_id=%s", row['user_id'])
+                flash("Your new email address has been verified and other sessions were signed out.", "success")
                 return redirect(url_for('account.profile') if get_current_user() else url_for('auth.login'))
 
             cursor.execute("UPDATE users SET email_verified = 1 WHERE user_id = %s", (row['user_id'],))
@@ -485,7 +507,7 @@ def reset_password(token):
         if request.method == 'POST':
             password = request.form.get('password') or ''
             confirm_password = request.form.get('confirm_password') or ''
-            user = fetch_one("SELECT user_id, email FROM users WHERE user_id = %s", (tok['user_id'],))
+            user = fetch_one("SELECT user_id, display_name, email FROM users WHERE user_id = %s", (tok['user_id'],))
             errors = {}
             ok, msg = validate_password_strength(password, email=(user['email'] if user else ''))
             if not ok:
@@ -519,6 +541,16 @@ def reset_password(token):
 
             session.clear()
             ensure_csrf_token()
+            if user and user.get('email'):
+                send_email_async(
+                    current_app._get_current_object(),
+                    send_security_notice_email,
+                    user['email'],
+                    user.get('display_name') or 'Traveller',
+                    "Your password was reset",
+                    "Your YatraSetu password was just reset and all previous active sessions were signed out.",
+                    _abs_url(url_for('auth.forgot_password')),
+                )
             current_app.logger.info("Password reset completed for user_id=%s", tok['user_id'])
             flash("Password updated! All previous sessions were signed out. Please sign in with your new password.", "success")
             return redirect(url_for('auth.login'))
