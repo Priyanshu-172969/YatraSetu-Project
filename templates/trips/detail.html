@@ -231,20 +231,20 @@
                     <select id="destination_id" name="destination_id" class="form-control" required data-combobox="true" data-combobox-placeholder="Search temple or state...">
                         <option value="">-- Choose Destination --</option>
                         {% for d in all_destinations %}
-                            <option value="{{ d.destination_id }}">{{ d.place_name }} ({{ d.state_ut }})</option>
+                            <option value="{{ d.destination_id }}" {% if stop_form and (stop_form.destination_id | string) == (d.destination_id | string) %}selected{% endif %}>{{ d.place_name }} ({{ d.state_ut }})</option>
                         {% endfor %}
                     </select>
                 </div>
 
                 <div class="form-group">
                     <label class="form-label" for="planned_days">Stop Stay Duration (Days) *</label>
-                    <input type="number" id="planned_days" name="planned_days" class="form-control tabular-nums" value="1" min="1" max="30" required>
+                    <input type="number" id="planned_days" name="planned_days" class="form-control tabular-nums" value="{{ (stop_form.planned_days if stop_form and stop_form.planned_days else '1') }}" min="1" max="30" required>
                     <span class="form-hint">Days spent at this destination (1–30)</span>
                 </div>
 
                 <div class="form-group">
                     <label class="form-label" for="stop_notes">Stop Notes (Optional)</label>
-                    <textarea id="stop_notes" name="stop_notes" class="form-control" rows="2" placeholder="Activities planned, arrival timing..."></textarea>
+                    <textarea id="stop_notes" name="stop_notes" class="form-control" rows="2" placeholder="Activities planned, arrival timing...">{{ (stop_form.stop_notes if stop_form else '') }}</textarea>
                 </div>
 
                 <button type="submit" class="btn btn-primary btn-pill w-full">

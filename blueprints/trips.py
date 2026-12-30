@@ -4,7 +4,7 @@ Guests visiting /trips see an informative public overview with Sign In / Sign Up
 Every create/view/edit/delete/stop route requires authentication AND enforces strict user_id ownership.
 """
 
-from flask import abort, current_app, flash, redirect, render_template, request, url_for
+from flask import abort, current_app, flash, redirect, render_template, request, session, url_for
 from werkzeug.exceptions import HTTPException
 from db import DatabaseConnectionError
 from services.auth_helpers import catalog_login_required, get_current_user, user_login_required
@@ -32,7 +32,8 @@ def trip_list():
             ORDER BY t.updated_at DESC, t.trip_id DESC
         """, (user['user_id'],))
 
-        return render_template('trips/list.html', trips=trips, starting_cities=starting_cities)
+        form_values = session.pop('trip_create_draft', None) or {}
+        return render_template('trips/list.html', trips=trips, starting_cities=starting_cities, form_values=form_values)
     except DatabaseConnectionError:
         current_app.logger.error("Trip list DB unavailable")
         return render_template('errors/db_unavailable.html'), 503
@@ -46,26 +47,37 @@ def trip_create():
         starting_city = request.form.get('starting_city', '').strip()
         planned_duration_raw = request.form.get('planned_duration_days', '1').strip()
         notes = request.form.get('notes', '').strip()
+        draft = {
+            'trip_name': trip_name[:150],
+            'starting_city': starting_city[:100],
+            'planned_duration_days': planned_duration_raw[:16],
+            'notes': notes[:2000],
+        }
 
         if not trip_name or not starting_city:
+            session['trip_create_draft'] = draft
             flash("Trip name and starting city are required.", "error")
             return redirect(url_for('trip_list'))
 
         if len(trip_name) > 150 or len(starting_city) > 100:
+            session['trip_create_draft'] = draft
             flash("Trip name or starting city exceeds the maximum allowed length.", "error")
             return redirect(url_for('trip_list'))
 
         max_notes = int(current_app.config.get('MAX_TRIP_NOTES_LENGTH', 2000))
         if len(notes) > max_notes:
+            session['trip_create_draft'] = draft
             flash(f"Trip notes must be {max_notes} characters or fewer.", "error")
             return redirect(url_for('trip_list'))
 
         try:
             days = int(planned_duration_raw)
             if days < 1 or days > 90:
+                session['trip_create_draft'] = draft
                 flash("Planned trip duration must be between 1 and 90 days.", "error")
                 return redirect(url_for('trip_list'))
         except (ValueError, TypeError):
+            session['trip_create_draft'] = draft
             flash("Planned duration must be a valid number of days (1-90).", "error")
             return redirect(url_for('trip_list'))
 
@@ -119,7 +131,8 @@ def trip_detail(trip_id):
         """, (trip_id, user['user_id']))
 
         all_destinations = fetch_all("SELECT serial_no, destination_id, place_name, state_ut FROM destination_core WHERE is_active = 1 ORDER BY serial_no ASC, destination_id ASC")
-        return render_template('trips/detail.html', trip=trip, stops=stops, all_destinations=all_destinations)
+        stop_draft = session.pop(f'stop_draft_{trip_id}', None) or {}
+        return render_template('trips/detail.html', trip=trip, stops=stops, all_destinations=all_destinations, stop_form=stop_draft)
     except DatabaseConnectionError:
         current_app.logger.error("Trip detail DB unavailable")
         return render_template('errors/db_unavailable.html'), 503
@@ -141,26 +154,37 @@ def trip_edit(trip_id):
             starting_city = request.form.get('starting_city', '').strip()
             planned_duration_raw = request.form.get('planned_duration_days', '1').strip()
             notes = request.form.get('notes', '').strip()
+            edit_draft = {
+                'trip_name': trip_name[:150],
+                'starting_city': starting_city[:100],
+                'planned_duration_days': planned_duration_raw[:16],
+                'notes': notes[:2000],
+            }
 
             if not trip_name or not starting_city:
+                session[f'trip_edit_draft_{trip_id}'] = edit_draft
                 flash("Trip name and starting city are required.", "error")
                 return redirect(url_for('trip_edit', trip_id=trip_id))
 
             if len(trip_name) > 150 or len(starting_city) > 100:
+                session[f'trip_edit_draft_{trip_id}'] = edit_draft
                 flash("Trip name or starting city exceeds the maximum allowed length.", "error")
                 return redirect(url_for('trip_edit', trip_id=trip_id))
 
             max_notes = int(current_app.config.get('MAX_TRIP_NOTES_LENGTH', 2000))
             if len(notes) > max_notes:
+                session[f'trip_edit_draft_{trip_id}'] = edit_draft
                 flash(f"Trip notes must be {max_notes} characters or fewer.", "error")
                 return redirect(url_for('trip_edit', trip_id=trip_id))
 
             try:
                 days = int(planned_duration_raw)
                 if days < 1 or days > 90:
+                    session[f'trip_edit_draft_{trip_id}'] = edit_draft
                     flash("Planned trip duration must be between 1 and 90 days.", "error")
                     return redirect(url_for('trip_edit', trip_id=trip_id))
             except (ValueError, TypeError):
+                session[f'trip_edit_draft_{trip_id}'] = edit_draft
                 flash("Planned duration must be a valid number of days (1-90).", "error")
                 return redirect(url_for('trip_edit', trip_id=trip_id))
 
@@ -170,9 +194,14 @@ def trip_edit(trip_id):
                 WHERE trip_id = %s AND user_id = %s
             """, (trip_name, starting_city, days, notes if notes else None, trip_id, user['user_id']))
 
+            session.pop(f'trip_edit_draft_{trip_id}', None)
             flash("Trip plan details updated.", "success")
             return redirect(url_for('trip_detail', trip_id=trip_id))
 
+        edit_draft = session.pop(f'trip_edit_draft_{trip_id}', None)
+        if edit_draft:
+            trip = dict(trip)
+            trip.update(edit_draft)
         city_rows = fetch_all("SELECT DISTINCT starting_city FROM budget_estimates ORDER BY starting_city ASC")
         starting_cities = [r['starting_city'] for r in city_rows if isinstance(r, dict) and 'starting_city' in r]
         return render_template('trips/edit.html', trip=trip, starting_cities=starting_cities)
@@ -225,9 +254,15 @@ def trip_add_stop(trip_id):
         dest_id_raw = request.form.get('destination_id', '').strip()
         planned_days_raw = request.form.get('planned_days', '1').strip()
         stop_notes = request.form.get('stop_notes', '').strip()
+        stop_draft = {
+            'destination_id': dest_id_raw[:20],
+            'planned_days': planned_days_raw[:16],
+            'stop_notes': stop_notes[:1000],
+        }
 
         max_stop_notes = int(current_app.config.get('MAX_STOP_NOTES_LENGTH', 1000))
         if len(stop_notes) > max_stop_notes:
+            session[f'stop_draft_{trip_id}'] = stop_draft
             flash(f"Stop notes must be {max_stop_notes} characters or fewer.", "error")
             return redirect(url_for('trip_detail', trip_id=trip_id))
 
@@ -235,22 +270,27 @@ def trip_add_stop(trip_id):
             dest_id = int(dest_id_raw)
             dest = fetch_one("SELECT destination_id FROM destination_core WHERE destination_id = %s AND is_active = 1", (dest_id,))
             if not dest:
+                session[f'stop_draft_{trip_id}'] = stop_draft
                 flash("Selected destination does not exist.", "error")
                 return redirect(url_for('trip_detail', trip_id=trip_id))
         except (ValueError, TypeError):
+            session[f'stop_draft_{trip_id}'] = stop_draft
             flash("Invalid destination selected.", "error")
             return redirect(url_for('trip_detail', trip_id=trip_id))
 
         try:
             planned_days = int(planned_days_raw)
             if planned_days < 1 or planned_days > 30:
+                session[f'stop_draft_{trip_id}'] = stop_draft
                 flash("Stop duration must be between 1 and 30 days.", "error")
                 return redirect(url_for('trip_detail', trip_id=trip_id))
         except (ValueError, TypeError):
+            session[f'stop_draft_{trip_id}'] = stop_draft
             flash("Planned stop duration must be a valid number between 1 and 30 days.", "error")
             return redirect(url_for('trip_detail', trip_id=trip_id))
 
         max_stops = int(current_app.config.get('MAX_STOPS_PER_TRIP', 40))
+        is_duplicate = False
         with get_db_cursor(commit=True) as cursor:
             cursor.execute(
                 "SELECT trip_id FROM trip_plans WHERE trip_id = %s AND user_id = %s FOR UPDATE",
@@ -263,6 +303,11 @@ def trip_add_stop(trip_id):
                 flash(f"This itinerary has reached the maximum of {max_stops} stops.", "warning")
                 return redirect(url_for('trip_detail', trip_id=trip_id))
             cursor.execute(
+                "SELECT stop_id FROM trip_plan_destinations WHERE trip_id = %s AND destination_id = %s LIMIT 1",
+                (trip_id, dest_id),
+            )
+            is_duplicate = bool(cursor.fetchone())
+            cursor.execute(
                 "SELECT COALESCE(MAX(visit_order), 0) + 1 AS next_order "
                 "FROM trip_plan_destinations WHERE trip_id = %s",
                 (trip_id,)
@@ -273,7 +318,10 @@ def trip_add_stop(trip_id):
                 VALUES (%s, %s, %s, %s, %s)
             """, (trip_id, dest_id, next_order, planned_days, stop_notes if stop_notes else None))
 
-        flash("Destination stop added to itinerary.", "success")
+        if is_duplicate:
+            flash("Stop added. Note: this destination already appeared earlier in your itinerary.", "warning")
+        else:
+            flash("Destination stop added to itinerary.", "success")
         return redirect(url_for('trip_detail', trip_id=trip_id))
     except DatabaseConnectionError:
         current_app.logger.error("Trip add_stop DB unavailable")
@@ -375,6 +423,7 @@ def trip_add_stop_from_dest(destination_id):
             return redirect(url_for('destination_detail', destination_id=destination_id))
 
         max_stops = int(current_app.config.get('MAX_STOPS_PER_TRIP', 40))
+        is_duplicate = False
         with get_db_cursor(commit=True) as cursor:
             cursor.execute(
                 "SELECT trip_id FROM trip_plans WHERE trip_id = %s AND user_id = %s FOR UPDATE",
@@ -387,6 +436,11 @@ def trip_add_stop_from_dest(destination_id):
                 flash(f"This itinerary has reached the maximum of {max_stops} stops.", "warning")
                 return redirect(url_for('trip_detail', trip_id=trip_id))
             cursor.execute(
+                "SELECT stop_id FROM trip_plan_destinations WHERE trip_id = %s AND destination_id = %s LIMIT 1",
+                (trip_id, destination_id),
+            )
+            is_duplicate = bool(cursor.fetchone())
+            cursor.execute(
                 "SELECT COALESCE(MAX(visit_order), 0) + 1 AS next_order "
                 "FROM trip_plan_destinations WHERE trip_id = %s",
                 (trip_id,)
@@ -397,7 +451,10 @@ def trip_add_stop_from_dest(destination_id):
                 VALUES (%s, %s, %s, %s, %s)
             """, (trip_id, destination_id, next_order, planned_days, None))
 
-        flash("Destination added to your selected itinerary!", "success")
+        if is_duplicate:
+            flash("Destination added. Note: it already appeared earlier in this itinerary.", "warning")
+        else:
+            flash("Destination added to your selected itinerary!", "success")
         return redirect(url_for('trip_detail', trip_id=trip_id))
     except DatabaseConnectionError:
         current_app.logger.error("Trip add_stop_from_dest DB unavailable")

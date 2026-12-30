@@ -537,5 +537,33 @@
                 el.classList.add('is-revealed');
             });
         }
+        // 10. Prevent Double Submission on POST Forms (D8)
+        document.addEventListener('submit', function (e) {
+            const form = e.target;
+            if (!form || e.defaultPrevented || form.classList.contains('js-save-dest-form')) return;
+            if ((form.getAttribute('method') || '').toLowerCase() !== 'post') return;
+            if (form.dataset.submitting === 'true') {
+                e.preventDefault();
+                return;
+            }
+            form.dataset.submitting = 'true';
+            form.setAttribute('aria-busy', 'true');
+            const submitBtns = Array.from(form.querySelectorAll('button[type="submit"], input[type="submit"]'));
+            window.setTimeout(function () {
+                submitBtns.forEach(function (btn) {
+                    btn.disabled = true;
+                });
+            }, 0);
+        });
+
+        window.addEventListener('pageshow', function () {
+            document.querySelectorAll('form[data-submitting="true"]').forEach(function (form) {
+                delete form.dataset.submitting;
+                form.removeAttribute('aria-busy');
+                form.querySelectorAll('button[type="submit"], input[type="submit"]').forEach(function (btn) {
+                    btn.disabled = false;
+                });
+            });
+        });
     });
 })();

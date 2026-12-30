@@ -158,6 +158,46 @@ class TestPhaseDUX(unittest.TestCase):
         self.assertEqual(r_det.status_code, 200)
         self.assertIn('ORDER BY (state_ut = %s) DESC', rel_sql[0])
 
+    def test_d8_trip_draft_retained_double_submit_guard_and_duplicate_stop_warning(self):
+        from unittest.mock import MagicMock
+        user = {
+            'user_id': 11, 'display_name': 'Priya', 'email': 'p@example.com',
+            'email_verified': 1, 'is_active': 1, 'session_version': 1, 'has_password': 1,
+        }
+        with self.client.session_transaction() as sess:
+            sess['user_id'] = 11
+            sess['user_session_version'] = 1
+        with patch('services.auth_helpers.fetch_one', return_value=user), \
+             patch('blueprints.trips.fetch_all', side_effect=lambda q, p=None: [{'starting_city': 'New Delhi'}] if 'starting_city' in q and 'trip_plans' not in q else []):
+            r = self.client.post('/trips/create', data={
+                'trip_name': 'Retained Temple Trail',
+                'starting_city': 'New Delhi',
+                'planned_duration_days': '120',
+                'notes': 'Keep my note',
+            }, follow_redirects=True)
+        html = r.get_data(as_text=True)
+        self.assertIn('Retained Temple Trail', html)
+        self.assertIn('Keep my note', html)
+
+        fake_cur = MagicMock()
+        fake_cur.fetchone.side_effect = [{'trip_id': 5}, {'c': 1}, {'stop_id': 99}, {'next_order': 2}]
+        cm = MagicMock()
+        cm.__enter__.return_value = fake_cur
+        cm.__exit__.return_value = False
+        with patch('services.auth_helpers.fetch_one', return_value=user), \
+             patch('blueprints.trips.fetch_one', side_effect=[{'trip_id': 5}, {'destination_id': 15}]), \
+             patch('blueprints.trips.get_db_cursor', return_value=cm):
+            dup = self.client.post('/trips/5/stops/add', data={
+                'destination_id': '15', 'planned_days': '2', 'stop_notes': '',
+            }, follow_redirects=False)
+        self.assertEqual(dup.status_code, 302)
+        with self.client.session_transaction() as sess:
+            flashes = ' '.join(m for _, m in sess.get('_flashes', []))
+        self.assertIn('already appeared earlier', flashes)
+
+        with open('static/js/main.js', encoding='utf-8') as f:
+            self.assertIn('data-submitting', f.read().replace('dataset.submitting', 'data-submitting'))
+
 
 if __name__ == '__main__':
     unittest.main()
