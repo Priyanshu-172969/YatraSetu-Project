@@ -7,6 +7,7 @@ ensuring parameterized queries, transaction safety, and clean resource cleanup.
 import logging
 import os
 import threading
+import time
 import mysql.connector
 from mysql.connector import Error as MySQLError
 from mysql.connector import PoolError, pooling
@@ -26,6 +27,14 @@ def _pool_size():
     except (ValueError, TypeError):
         size = 8
     return max(1, min(size, 32))
+
+
+def _pool_wait_timeout():
+    try:
+        timeout = float(os.getenv('MYSQL_POOL_WAIT_TIMEOUT', '5.0'))
+    except (ValueError, TypeError):
+        timeout = 5.0
+    return max(0.0, min(timeout, 30.0))
 
 
 def reset_connection_pool():
@@ -88,7 +97,19 @@ def get_db_connection(include_database=True):
     try:
         if include_database:
             pool = _get_or_create_pool(config)
-            return pool.get_connection()
+            deadline = time.monotonic() + _pool_wait_timeout()
+            delay = 0.01
+            while True:
+                try:
+                    return pool.get_connection()
+                except PoolError as err:
+                    if 'pool exhausted' not in str(err).lower():
+                        raise
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        raise
+                    time.sleep(min(delay, remaining))
+                    delay = min(delay * 1.5, 0.05)
         return mysql.connector.connect(**config)
     except (MySQLError, PoolError) as err:
         # Log technical diagnostics server-side; never expose credentials or raw driver details to visitors

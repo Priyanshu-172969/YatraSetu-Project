@@ -30,6 +30,38 @@ class TestPhaseCPerformance(unittest.TestCase):
         self.assertEqual(fake_pool.get_connection.call_count, 2)
         db_mod.reset_connection_pool()
 
+    def test_c1_connection_pool_waits_briefly_when_exhausted(self):
+        db_mod.reset_connection_pool()
+        fake_conn = MagicMock()
+        fake_pool = MagicMock()
+        fake_pool.get_connection.side_effect = [
+            db_mod.PoolError('Failed getting connection; pool exhausted'),
+            db_mod.PoolError('Failed getting connection; pool exhausted'),
+            fake_conn,
+        ]
+        try:
+            with patch('db.pooling.MySQLConnectionPool', return_value=fake_pool), \
+                 patch.dict('os.environ', {'MYSQL_POOL_WAIT_TIMEOUT': '0.5'}), \
+                 patch('db.time.sleep') as mock_sleep:
+                conn = db_mod.get_db_connection(include_database=True)
+            self.assertIs(conn, fake_conn)
+            self.assertEqual(fake_pool.get_connection.call_count, 3)
+            self.assertEqual(mock_sleep.call_count, 2)
+        finally:
+            db_mod.reset_connection_pool()
+
+    def test_c1_connection_pool_fails_after_exhaustion_timeout(self):
+        db_mod.reset_connection_pool()
+        fake_pool = MagicMock()
+        fake_pool.get_connection.side_effect = db_mod.PoolError('Failed getting connection; pool exhausted')
+        try:
+            with patch('db.pooling.MySQLConnectionPool', return_value=fake_pool), \
+                 patch.dict('os.environ', {'MYSQL_POOL_WAIT_TIMEOUT': '0.02'}):
+                with self.assertRaises(db_mod.DatabaseConnectionError):
+                    db_mod.get_db_connection(include_database=True)
+        finally:
+            db_mod.reset_connection_pool()
+
     def test_c1_discover_uses_consolidated_stats_and_no_duplicate_scan(self):
         self.app.config['LOGIN_REQUIRED_FOR_CATALOG'] = False
         fetch_one_calls = []
