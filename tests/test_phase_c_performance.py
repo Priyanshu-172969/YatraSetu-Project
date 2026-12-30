@@ -109,6 +109,17 @@ class TestPhaseCPerformance(unittest.TestCase):
             if img_res.status_code == 200:
                 self.assertNotEqual(img_res.headers.get('Content-Encoding'), 'gzip')
 
+    def test_c4_discover_shows_first_6_collections_with_total_link(self):
+        self.app.config['LOGIN_REQUIRED_FOR_CATALOG'] = False
+        with patch('blueprints.public.fetch_one', return_value={
+            'total_destinations': 300, 'total_states': 32, 'total_categories': 11, 'total_budgets': 9,
+        }), patch('blueprints.public.fetch_all', return_value=[]):
+            resp = self.client.get('/discover')
+        self.assertEqual(resp.status_code, 200)
+        html = resp.get_data(as_text=True)
+        self.assertEqual(html.count('class="collection-figure"'), 6)
+        self.assertIn('View all 29 collections', html)
+
 
 if __name__ == '__main__':
     unittest.main()

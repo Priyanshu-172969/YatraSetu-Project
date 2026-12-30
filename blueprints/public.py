@@ -233,16 +233,18 @@ def discover():
             ORDER BY serial_no ASC, destination_id ASC
         """)
         by_id = {int(r['destination_id']): r for r in preview_rows if isinstance(r, dict) and 'destination_id' in r}
-        collections = []
+        all_collections = []
         for col in CURATED_COLLECTIONS:
             matched = [by_id[did] for did in col['destination_ids'] if did in by_id]
             lead_id = matched[0]['destination_id'] if matched else (col['destination_ids'][0] if col['destination_ids'] else None)
-            collections.append({
+            all_collections.append({
                 **col,
                 'count': len(matched) if matched else len(col['destination_ids']),
                 'lead_destination_id': lead_id,
                 'sample_names': [m['place_name'] for m in matched[:3]],
             })
+        total_collections = len(all_collections)
+        collections = all_collections[:6]
 
         # Orbit showcase picks reuse preview_rows (avoids a duplicate full-table scan)
         orbit_picks = []
@@ -274,6 +276,7 @@ def discover():
             discoveries=discoveries,
             regions=regions,
             collections=collections,
+            total_collections=total_collections,
             orbit_picks=orbit_picks,
             faqs=FAQS,
             saved_ids=saved_ids,

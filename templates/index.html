@@ -126,7 +126,7 @@
                 <h2 id="collectionsHeading" class="ed-section-title">Themed Journeys Across the Subcontinent</h2>
                 <p class="ed-section-sub">Editorial groupings drawn strictly from verified YatraSetu catalogue records.</p>
             </div>
-            <a href="{{ url_for('public.collections_index') }}" class="btn btn-secondary btn-pill btn-sm">All Collections &rarr;</a>
+            <a href="{{ url_for('public.collections_index') }}" class="btn btn-secondary btn-pill btn-sm">View all {{ total_collections or collections|length }} collections &rarr;</a>
         </div>
 
         <div class="editorial-bento">
