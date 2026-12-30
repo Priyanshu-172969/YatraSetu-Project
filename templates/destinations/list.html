@@ -26,15 +26,8 @@
                    class="form-control"
                    placeholder="e.g. Kedarnath, Bhojeshwar, Kamakhya..."
                    value="{{ search_query }}"
-                   list="destinationSuggestions"
+                   data-combobox-options="{{ (place_names or []) | tojson | forceescape }}"
                    autocomplete="off">
-            <datalist id="destinationSuggestions">
-                {% if place_names %}
-                    {% for name in place_names %}
-                        <option value="{{ name }}"></option>
-                    {% endfor %}
-                {% endif %}
-            </datalist>
         </div>
 
         <div class="form-group">

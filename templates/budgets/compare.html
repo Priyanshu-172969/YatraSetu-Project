@@ -16,7 +16,7 @@
     <form method="GET" action="{{ url_for('budget_compare') }}" class="filter-form">
         <div class="form-group">
             <label class="form-label" for="destSelector">Select Destination to Compare</label>
-            <select id="destSelector" name="destination_id" class="form-control" data-auto-submit="true">
+            <select id="destSelector" name="destination_id" class="form-control" data-combobox="true" data-combobox-placeholder="Type temple, city, or state...">
                 <option value="">-- Choose a Destination --</option>
                 {% for d in destinations %}
                     <option value="{{ d.destination_id }}" {% if selected_dest and selected_dest.destination_id == d.destination_id %}selected{% endif %}>

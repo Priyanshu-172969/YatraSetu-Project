@@ -4397,6 +4397,62 @@ select.form-control {
   }
 }
 
+/* Accessible Searchable Combobox (D1) */
+.ys-combobox {
+  position: relative;
+  width: 100%;
+}
+
+.ys-combobox__native {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.ys-combobox__listbox {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 60;
+  max-height: 260px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0.35rem;
+  list-style: none;
+  background: var(--ys-surface-card, #111b16);
+  border: 1px solid rgba(245, 240, 227, 0.2);
+  border-radius: 0.75rem;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.48);
+}
+
+.ys-combobox__option {
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.45rem;
+  color: var(--ys-bone-50, #f5f0e3);
+  font-size: 0.92rem;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.ys-combobox__option:hover,
+.ys-combobox__option.is-active {
+  background: rgba(214, 73, 42, 0.26);
+  color: #fffaf0;
+}
+
+.ys-combobox__empty {
+  padding: 0.65rem 0.75rem;
+  font-size: 0.88rem;
+  color: rgba(245, 240, 227, 0.68);
+}
+
 /* High Contrast / Forced Colors */
 @media (forced-colors: active) {
   .btn-save-dest,

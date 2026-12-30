@@ -688,5 +688,190 @@
                 ensureLoop();
             }
         }
+
+        // 12. Accessible Searchable Combobox (D1)
+        // Replaces large <select data-combobox="true"> and <input data-combobox-options="[...]">
+        // with one keyboard-navigable ARIA combobox while preserving native form submission.
+        function mountCombobox(inputEl, options, onSelect, allowFreeText) {
+            if (!inputEl || !Array.isArray(options) || options.length === 0) return;
+            const baseId = inputEl.id || ('ysCombo' + Math.random().toString(36).slice(2, 8));
+            const listId = baseId + '-listbox';
+            const wrapper = document.createElement('div');
+            wrapper.className = 'ys-combobox';
+            inputEl.parentNode.insertBefore(wrapper, inputEl);
+            wrapper.appendChild(inputEl);
+
+            const listbox = document.createElement('ul');
+            listbox.id = listId;
+            listbox.className = 'ys-combobox__listbox';
+            listbox.setAttribute('role', 'listbox');
+            listbox.hidden = true;
+            wrapper.appendChild(listbox);
+
+            inputEl.setAttribute('role', 'combobox');
+            inputEl.setAttribute('aria-autocomplete', 'list');
+            inputEl.setAttribute('aria-expanded', 'false');
+            inputEl.setAttribute('aria-controls', listId);
+            inputEl.setAttribute('aria-activedescendant', '');
+            inputEl.setAttribute('autocomplete', 'off');
+
+            let filtered = [];
+            let activeIdx = -1;
+
+            function closeList() {
+                listbox.hidden = true;
+                inputEl.setAttribute('aria-expanded', 'false');
+                inputEl.setAttribute('aria-activedescendant', '');
+                activeIdx = -1;
+            }
+
+            function highlight(idx) {
+                const nodes = listbox.querySelectorAll('[role="option"]');
+                nodes.forEach(function (node, i) {
+                    const selected = i === idx;
+                    node.classList.toggle('is-active', selected);
+                    node.setAttribute('aria-selected', selected ? 'true' : 'false');
+                    if (selected) {
+                        inputEl.setAttribute('aria-activedescendant', node.id);
+                        node.scrollIntoView({ block: 'nearest' });
+                    }
+                });
+                activeIdx = idx;
+                if (idx < 0) inputEl.setAttribute('aria-activedescendant', '');
+            }
+
+            function choose(opt) {
+                inputEl.value = opt.label;
+                if (typeof onSelect === 'function') onSelect(opt);
+                closeList();
+            }
+
+            function render(query) {
+                const q = (query || '').trim().toLowerCase();
+                filtered = q
+                    ? options.filter(function (o) { return o.searchText.indexOf(q) !== -1; })
+                    : options.slice();
+                const visible = filtered.slice(0, 40);
+                listbox.textContent = '';
+
+                if (visible.length === 0) {
+                    const empty = document.createElement('li');
+                    empty.className = 'ys-combobox__empty';
+                    empty.textContent = 'No matching temples';
+                    listbox.appendChild(empty);
+                } else {
+                    visible.forEach(function (opt, i) {
+                        const li = document.createElement('li');
+                        li.id = baseId + '-opt-' + i;
+                        li.className = 'ys-combobox__option';
+                        li.setAttribute('role', 'option');
+                        li.setAttribute('aria-selected', 'false');
+                        li.textContent = opt.label;
+                        li.addEventListener('mousedown', function (e) {
+                            e.preventDefault();
+                            choose(opt);
+                        });
+                        listbox.appendChild(li);
+                    });
+                }
+                listbox.hidden = false;
+                inputEl.setAttribute('aria-expanded', 'true');
+                activeIdx = -1;
+                inputEl.setAttribute('aria-activedescendant', '');
+            }
+
+            inputEl.addEventListener('focus', function () {
+                render(inputEl.value);
+            });
+
+            inputEl.addEventListener('input', function () {
+                if (!allowFreeText && typeof onSelect === 'function') {
+                    const exact = options.find(function (o) {
+                        return o.label.toLowerCase() === inputEl.value.trim().toLowerCase();
+                    });
+                    onSelect(exact || null);
+                }
+                render(inputEl.value);
+            });
+
+            inputEl.addEventListener('keydown', function (e) {
+                const maxIdx = Math.min(filtered.length, 40) - 1;
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    if (listbox.hidden) {
+                        render(inputEl.value);
+                    }
+                    if (maxIdx >= 0) highlight(activeIdx < maxIdx ? activeIdx + 1 : 0);
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    if (listbox.hidden) {
+                        render(inputEl.value);
+                    }
+                    if (maxIdx >= 0) highlight(activeIdx > 0 ? activeIdx - 1 : maxIdx);
+                } else if (e.key === 'Enter' && !listbox.hidden && activeIdx >= 0 && filtered[activeIdx]) {
+                    e.preventDefault();
+                    choose(filtered[activeIdx]);
+                } else if (e.key === 'Escape' && !listbox.hidden) {
+                    e.preventDefault();
+                    closeList();
+                }
+            });
+
+            inputEl.addEventListener('blur', function () {
+                window.setTimeout(closeList, 120);
+            });
+        }
+
+        // Enhance <select data-combobox="true">
+        document.querySelectorAll('select[data-combobox="true"]').forEach(function (selectEl) {
+            const opts = Array.from(selectEl.options)
+                .filter(function (o) { return o.value !== ''; })
+                .map(function (o) {
+                    const label = o.textContent.trim().replace(/\s+/g, ' ');
+                    return { value: o.value, label: label, searchText: label.toLowerCase() };
+                });
+            if (opts.length === 0) return;
+
+            const proxyId = (selectEl.id || 'select') + '-combobox';
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.id = proxyId;
+            input.className = selectEl.className || 'form-control';
+            input.placeholder = selectEl.getAttribute('data-combobox-placeholder') || 'Type to search...';
+
+            const currentOpt = opts.find(function (o) { return o.value === selectEl.value; });
+            if (currentOpt) input.value = currentOpt.label;
+
+            const labelEl = selectEl.id ? document.querySelector('label[for="' + CSS.escape(selectEl.id) + '"]') : null;
+            if (labelEl) labelEl.setAttribute('for', proxyId);
+
+            selectEl.setAttribute('data-combobox-input', proxyId);
+            selectEl.setAttribute('tabindex', '-1');
+            selectEl.setAttribute('aria-hidden', 'true');
+            selectEl.classList.add('ys-combobox__native');
+            selectEl.parentNode.insertBefore(input, selectEl);
+
+            mountCombobox(input, opts, function (opt) {
+                selectEl.value = opt ? opt.value : '';
+                selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+            }, false);
+        });
+
+        // Enhance <input data-combobox-options="[...]">
+        document.querySelectorAll('input[data-combobox-options]').forEach(function (inputEl) {
+            let names = [];
+            try {
+                names = JSON.parse(inputEl.getAttribute('data-combobox-options') || '[]');
+            } catch (err) {
+                names = [];
+            }
+            const opts = names
+                .filter(function (n) { return typeof n === 'string' && n.trim(); })
+                .map(function (n) {
+                    const label = n.trim();
+                    return { value: label, label: label, searchText: label.toLowerCase() };
+                });
+            mountCombobox(inputEl, opts, null, true);
+        });
     });
 })();

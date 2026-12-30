@@ -53,7 +53,7 @@ class TestUIRefinements(unittest.TestCase):
         self.assertFalse(is_valid_http_url(None))
 
     def test_search_suggestions_rendered_from_destinations(self):
-        """Verifies destination name datalist suggestions are rendered in Destination Explorer."""
+        """Verifies destination name combobox suggestions are rendered in Destination Explorer (D1)."""
         mock_destinations = [
             {'destination_id': 1, 'place_name': 'Taj Mahal', 'locality_city': 'Agra', 'district': 'Agra', 'state_ut': 'Uttar Pradesh', 'category': 'Heritage', 'description': 'Mausoleum'}
         ]
@@ -73,10 +73,10 @@ class TestUIRefinements(unittest.TestCase):
                 res = self.client.get('/destinations')
                 self.assertEqual(res.status_code, 200)
                 html = res.data.decode('utf-8')
-                self.assertIn('list="destinationSuggestions"', html)
-                self.assertIn('<datalist id="destinationSuggestions">', html)
-                self.assertIn('<option value="Taj Mahal">', html)
-                self.assertIn('<option value="Hampi">', html)
+                self.assertNotIn('<datalist', html)
+                self.assertIn('data-combobox-options=', html)
+                self.assertIn('Taj Mahal', html)
+                self.assertIn('Hampi', html)
 
     def test_invalid_url_scheme_rejected_on_destination_create(self):
         """Verifies invalid URL scheme is rejected with a friendly message and input preserved for authenticated admin."""

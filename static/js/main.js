@@ -481,22 +481,15 @@
                 if (invalidCount > 0) {
                     e.preventDefault();
                     if (firstInvalid) {
-                        firstInvalid.focus();
+                        const proxyId = firstInvalid.getAttribute('data-combobox-input');
+                        const focusEl = proxyId ? document.getElementById(proxyId) : firstInvalid;
+                        if (focusEl && typeof focusEl.focus === 'function') focusEl.focus();
                     }
                 }
             });
         });
 
-        // 7. Progressive Auto-Submit Controls (e.g. Budget Destination Selector)
-        document.querySelectorAll('[data-auto-submit="true"]').forEach(function (control) {
-            control.addEventListener('change', function () {
-                if (this.form) {
-                    this.form.submit();
-                }
-            });
-        });
-
-        // 8. Quick Filter Reset Helper
+        // 7. Quick Filter Reset Helper
         const clearFilterBtn = document.getElementById('clearFiltersBtn');
         if (clearFilterBtn) {
             clearFilterBtn.addEventListener('click', function () {

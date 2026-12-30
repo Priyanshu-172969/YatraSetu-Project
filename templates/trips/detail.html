@@ -228,7 +228,7 @@
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="form-group">
                     <label class="form-label" for="destination_id">Select Destination *</label>
-                    <select id="destination_id" name="destination_id" class="form-control" required>
+                    <select id="destination_id" name="destination_id" class="form-control" required data-combobox="true" data-combobox-placeholder="Search temple or state...">
                         <option value="">-- Choose Destination --</option>
                         {% for d in all_destinations %}
                             <option value="{{ d.destination_id }}">{{ d.place_name }} ({{ d.state_ut }})</option>
