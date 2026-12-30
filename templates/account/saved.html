@@ -63,12 +63,21 @@
             {% if total_pages and total_pages > 1 %}
                 <nav class="pagination" aria-label="Saved destinations pages" data-saved-pagination data-current-page="{{ current_page }}">
                     {% if current_page > 1 %}
-                        <a href="{{ url_for('account.saved_places', page=current_page - 1) }}" class="btn btn-secondary btn-pill btn-sm">&laquo; Previous</a>
+                        <a href="{{ url_for('account.saved_places', page=current_page - 1) }}" class="page-link">&laquo; Prev</a>
+                    {% endif %}
+                    {% for p in pagination_window(current_page, total_pages) %}
+                        {% if p is none %}
+                            <span class="page-ellipsis" aria-hidden="true">&hellip;</span>
+                        {% else %}
+                            <a href="{{ url_for('account.saved_places', page=p) }}"
+                               class="page-link tabular-nums {% if p == current_page %}active{% endif %}"
+                               {% if p == current_page %}aria-current="page"{% endif %}>{{ p }}</a>
+                        {% endif %}
+                    {% endfor %}
+                    {% if current_page < total_pages %}
+                        <a href="{{ url_for('account.saved_places', page=current_page + 1) }}" class="page-link">Next &raquo;</a>
                     {% endif %}
                     <span id="savedPaginationInfo" class="form-hint tabular-nums">Page {{ current_page }} of {{ total_pages }} ({{ total_matches }} total)</span>
-                    {% if current_page < total_pages %}
-                        <a href="{{ url_for('account.saved_places', page=current_page + 1) }}" class="btn btn-secondary btn-pill btn-sm">Next &raquo;</a>
-                    {% endif %}
                 </nav>
             {% endif %}
             <div id="savedEmptyState" class="empty-state" hidden>

@@ -232,6 +232,28 @@ def category_badge(category):
     return 'badge-default'
 
 
+def pagination_window(current_page, total_pages, radius=1):
+    """Returns compact page numbers with None for ellipses (e.g. [1, None, 4, 5, 6, None, 34])."""
+    try:
+        cur = int(current_page)
+        tot = int(total_pages)
+    except (ValueError, TypeError):
+        return []
+    if tot <= 1:
+        return []
+    pages = {1, tot}
+    for p in range(max(1, cur - radius), min(tot, cur + radius) + 1):
+        pages.add(p)
+    out = []
+    prev = None
+    for p in sorted(pages):
+        if prev is not None and p - prev > 1:
+            out.append(None)
+        out.append(p)
+        prev = p
+    return out
+
+
 def create_app():
     Config.validate_production_config()
     flask_app = Flask(__name__)
@@ -241,6 +263,7 @@ def create_app():
     flask_app.jinja_env.globals['csrf_token'] = generate_csrf_token
     flask_app.jinja_env.globals['get_destination_image'] = get_destination_image
     flask_app.jinja_env.globals['category_badge'] = category_badge
+    flask_app.jinja_env.globals['pagination_window'] = pagination_window
     flask_app.jinja_env.filters['split_urls'] = split_urls
     flask_app.jinja_env.filters['format_location'] = format_location
     flask_app.jinja_env.filters['format_inr'] = format_inr

@@ -4481,6 +4481,15 @@ select.form-control {
   color: rgba(245, 240, 227, 0.68);
 }
 
+.page-ellipsis {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  color: rgba(245, 240, 227, 0.65);
+  user-select: none;
+}
+
 /* High Contrast / Forced Colors */
 @media (forced-colors: active) {
   .btn-save-dest,

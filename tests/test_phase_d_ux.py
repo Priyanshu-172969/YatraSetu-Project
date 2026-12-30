@@ -98,6 +98,26 @@ class TestPhaseDUX(unittest.TestCase):
         self.assertIn('id="explorerFilterToggle"', html)
         self.assertIn('aria-controls="explorerFilterPanel"', html)
 
+    def test_d6_window_pagination_renders_ellipses_for_large_sets(self):
+        from app import pagination_window
+        self.assertEqual(pagination_window(1, 1), [])
+        self.assertEqual(pagination_window(1, 5), [1, 2, None, 5])
+        self.assertEqual(pagination_window(10, 34), [1, None, 9, 10, 11, None, 34])
+        self.assertEqual(pagination_window(34, 34), [1, None, 33, 34])
+        sample = [{
+            'serial_no': 1, 'destination_id': 15, 'place_name': 'Kedarnath Temple',
+            'locality_city': 'Kedarnath', 'district': 'Rudraprayag',
+            'state_ut': 'Uttarakhand', 'category': 'Shaiva Temple', 'has_budget': 1,
+        }]
+        with patch('blueprints.public.fetch_all', return_value=sample), \
+             patch('blueprints.public.fetch_one', return_value={'total': 300}):
+            html = self.client.get('/destinations?page=15').get_data(as_text=True)
+        self.assertIn('page-ellipsis', html)
+        self.assertIn('page=14', html)
+        self.assertIn('page=16', html)
+        self.assertIn('page=34', html)
+        self.assertNotIn('page=20', html)
+
 
 if __name__ == '__main__':
     unittest.main()
