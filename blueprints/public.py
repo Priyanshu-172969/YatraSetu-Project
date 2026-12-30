@@ -9,7 +9,7 @@ from flask import Blueprint, Response, abort, current_app, redirect, render_temp
 from db import DatabaseConnectionError
 from services.auth_helpers import catalog_login_required, get_current_user
 from services.catalog_service import CURATED_COLLECTIONS, FAQS, REGION_MAP, get_collection_by_slug
-from services.db_proxy import check_db_connection, fetch_all, fetch_one
+from services.db_proxy import fetch_all, fetch_one
 
 
 public_bp = Blueprint('public', __name__)
@@ -80,10 +80,6 @@ def home():
         return redirect(url_for('account.dashboard'))
 
     try:
-        connected, msg = check_db_connection()
-        if not connected:
-            raise DatabaseConnectionError(msg)
-
         rows = fetch_all("""
             SELECT serial_no, destination_id, place_name, state_ut
             FROM destination_core
@@ -179,19 +175,25 @@ def home():
 @catalog_login_required
 def discover():
     try:
-        connected, msg = check_db_connection()
-        if not connected:
-            raise DatabaseConnectionError(msg)
-
+        stats_row = fetch_one("""
+            SELECT
+                COUNT(*) AS total_destinations,
+                COUNT(DISTINCT state_ut) AS total_states,
+                COUNT(DISTINCT category) AS total_categories,
+                (
+                    SELECT COUNT(*)
+                    FROM budget_estimates b
+                    INNER JOIN destination_core c2 ON b.destination_id = c2.destination_id
+                    WHERE c2.is_active = 1
+                ) AS total_budgets
+            FROM destination_core
+            WHERE is_active = 1
+        """) or {}
         stats = {
-            'total_destinations': fetch_one("SELECT COUNT(*) AS c FROM destination_core WHERE is_active = 1")['c'],
-            'total_states': fetch_one("SELECT COUNT(DISTINCT state_ut) AS c FROM destination_core WHERE is_active = 1")['c'],
-            'total_categories': fetch_one("SELECT COUNT(DISTINCT category) AS c FROM destination_core WHERE is_active = 1")['c'],
-            'total_budgets': fetch_one("""
-                SELECT COUNT(*) AS c FROM budget_estimates b
-                INNER JOIN destination_core c ON b.destination_id = c.destination_id
-                WHERE c.is_active = 1
-            """)['c'],
+            'total_destinations': stats_row.get('total_destinations', 0),
+            'total_states': stats_row.get('total_states', 0),
+            'total_categories': stats_row.get('total_categories', 0),
+            'total_budgets': stats_row.get('total_budgets', 0),
         }
 
         highlights = fetch_all("""
@@ -223,9 +225,9 @@ def discover():
         """)
         regions = [r for r in _compute_region_counts(state_counts) if r['dest_count'] > 0]
 
-        # Build collection previews with real DB destinations where available
+        # Build collection previews and orbit showcase from a single active-catalogue query
         preview_rows = fetch_all("""
-            SELECT serial_no, destination_id, place_name, state_ut, category
+            SELECT serial_no, destination_id, place_name, locality_city, state_ut, category
             FROM destination_core
             WHERE is_active = 1
             ORDER BY serial_no ASC, destination_id ASC
@@ -242,26 +244,19 @@ def discover():
                 'sample_names': [m['place_name'] for m in matched[:3]],
             })
 
-        # Also supply orbit showcase picks (diverse heritage + cultural + underrated photography)
-        orbit_candidates = fetch_all("""
-            SELECT c.serial_no, c.destination_id, c.place_name, c.locality_city, c.state_ut, c.category
-            FROM destination_core c
-            WHERE c.is_active = 1
-            ORDER BY c.serial_no ASC, c.destination_id ASC
-        """)
+        # Orbit showcase picks reuse preview_rows (avoids a duplicate full-table scan)
         orbit_picks = []
         get_img = current_app.jinja_env.globals.get('get_destination_image')
         preferred_ids = [20, 15, 81, 108, 119, 129, 141, 72, 90, 103]
-        by_orbit_id = {int(r['destination_id']): r for r in orbit_candidates if isinstance(r, dict) and 'destination_id' in r}
         for oid in preferred_ids:
-            row = by_orbit_id.get(oid)
+            row = by_id.get(oid)
             if row and get_img and get_img(oid):
                 orbit_picks.append(row)
             if len(orbit_picks) >= 8:
                 break
         if len(orbit_picks) < 8:
             seen_o = {int(x['destination_id']) for x in orbit_picks}
-            for row in orbit_candidates:
+            for row in preview_rows:
                 did = int(row['destination_id']) if isinstance(row, dict) and 'destination_id' in row else None
                 if did and did not in seen_o and get_img and get_img(did):
                     orbit_picks.append(row)

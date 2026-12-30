@@ -29,7 +29,8 @@ class TestFlaskRoutes(unittest.TestCase):
 
     def test_db_unavailable_graceful_handling(self):
         """Verifies that when MySQL is unreachable, app renders db_unavailable.html with 503 status."""
-        with patch('app.check_db_connection', return_value=(False, "Connection to 127.0.0.1:3306 refused")):
+        from db import DatabaseConnectionError
+        with patch('app.fetch_all', side_effect=DatabaseConnectionError("Connection to 127.0.0.1:3306 refused")):
             response = self.client.get('/')
             self.assertEqual(response.status_code, 503)
             self.assertIn(b"Service Temporarily Unavailable", response.data)
@@ -38,10 +39,12 @@ class TestFlaskRoutes(unittest.TestCase):
 
     def test_home_route_with_mocked_db(self):
         """Verifies that the home page renders stats and highlights correctly when DB returns data."""
-        mock_stats_dest = {'c': 30}
-        mock_stats_states = {'c': 18}
-        mock_stats_cats = {'c': 6}
-        mock_stats_budgets = {'c': 90}
+        mock_stats = {
+            'total_destinations': 30,
+            'total_states': 18,
+            'total_categories': 6,
+            'total_budgets': 90,
+        }
         mock_highlights = [
             {
                 'destination_id': 1,
@@ -54,25 +57,18 @@ class TestFlaskRoutes(unittest.TestCase):
         ]
 
         def mock_fetch_one(query, params=None):
-            if "destination_core" in query and "category" in query:
-                return mock_stats_cats
-            elif "destination_core" in query and "state_ut" in query:
-                return mock_stats_states
-            elif "destination_core" in query:
-                return mock_stats_dest
-            elif "budget_estimates" in query:
-                return mock_stats_budgets
+            if "total_destinations" in query:
+                return mock_stats
             return {'c': 0}
 
-        with patch('app.check_db_connection', return_value=(True, "Connected")):
-            with patch('app.fetch_one', side_effect=mock_fetch_one):
-                with patch('app.fetch_all', return_value=mock_highlights):
-                    response = self.client.get('/discover')
-                    self.assertEqual(response.status_code, 200)
-                    self.assertIn(b"YatraSetu", response.data)
-                    self.assertIn(b"Taj Mahal", response.data)
-                    self.assertIn(b"Uttar Pradesh", response.data)
-                    self.assertNotIn(b"/reports", response.data)
+        with patch('app.fetch_one', side_effect=mock_fetch_one):
+            with patch('app.fetch_all', return_value=mock_highlights):
+                response = self.client.get('/discover')
+                self.assertEqual(response.status_code, 200)
+                self.assertIn(b"YatraSetu", response.data)
+                self.assertIn(b"Taj Mahal", response.data)
+                self.assertIn(b"Uttar Pradesh", response.data)
+                self.assertNotIn(b"/reports", response.data)
 
     def test_destination_explorer_route_with_mocked_db(self):
         """Verifies destination explorer rendering, filters, and pagination parameters."""

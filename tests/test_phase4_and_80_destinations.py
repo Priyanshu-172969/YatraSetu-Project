@@ -43,7 +43,7 @@ class TestPhase4SecurityHardening(unittest.TestCase):
         mock_conn.close.assert_called_once()
 
     def test_db_unavailable_template_zero_disclosure(self):
-        with patch('app.check_db_connection', return_value=(False, "mysql://secret:pass@10.0.0.5:3306")):
+        with patch('app.fetch_all', side_effect=DatabaseConnectionError("mysql://secret:pass@10.0.0.5:3306")):
             res = self.client.get('/')
         self.assertEqual(res.status_code, 503)
         body = res.data.decode('utf-8')

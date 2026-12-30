@@ -5,12 +5,56 @@ ensuring parameterized queries, transaction safety, and clean resource cleanup.
 """
 
 import logging
+import os
+import threading
 import mysql.connector
 from mysql.connector import Error as MySQLError
+from mysql.connector import PoolError, pooling
 from contextlib import contextmanager
 from config import Config
 
 logger = logging.getLogger(__name__)
+
+_POOL_LOCK = threading.Lock()
+_POOL = None
+_POOL_KEY = None
+
+
+def _pool_size():
+    try:
+        size = int(os.getenv('MYSQL_POOL_SIZE', '8'))
+    except (ValueError, TypeError):
+        size = 8
+    return max(1, min(size, 32))
+
+
+def reset_connection_pool():
+    """Drops the cached connection pool reference (used on config changes or teardown)."""
+    global _POOL, _POOL_KEY
+    with _POOL_LOCK:
+        _POOL = None
+        _POOL_KEY = None
+
+
+def _get_or_create_pool(config):
+    global _POOL, _POOL_KEY
+    key = (
+        config.get('host'),
+        config.get('port'),
+        config.get('database'),
+        config.get('user'),
+    )
+    with _POOL_LOCK:
+        if _POOL is not None and _POOL_KEY == key:
+            return _POOL
+        _POOL = pooling.MySQLConnectionPool(
+            pool_name='yatrasetu_pool',
+            pool_size=_pool_size(),
+            pool_reset_session=True,
+            **config,
+        )
+        _POOL_KEY = key
+        return _POOL
 
 PUBLIC_DB_ERROR_MESSAGE = (
     "The service is temporarily unable to reach the database. "
@@ -30,17 +74,21 @@ class DatabaseQueryError(Exception):
 
 def get_db_connection(include_database=True):
     """
-    Creates and returns a raw connection to the MySQL server.
+    Returns a MySQL connection — pooled when targeting the application database,
+    or direct when include_database=False (bootstrap / connectivity probes).
     Raises DatabaseConnectionError if connection fails.
     """
     config = Config.get_db_config(include_database=include_database)
     try:
-        connection = mysql.connector.connect(**config)
-        return connection
-    except MySQLError as err:
+        if include_database:
+            pool = _get_or_create_pool(config)
+            return pool.get_connection()
+        return mysql.connector.connect(**config)
+    except (MySQLError, PoolError) as err:
         # Log technical diagnostics server-side; never expose credentials or raw driver details to visitors
-        logger.error("MySQL connection failed (%s:%s) errno=%s", Config.MYSQL_HOST, Config.MYSQL_PORT, err.errno)
-        error_msg = f"Unable to connect to MySQL at {Config.MYSQL_HOST}:{Config.MYSQL_PORT}. Error code {err.errno}."
+        errno = getattr(err, 'errno', 'pool')
+        logger.error("MySQL connection failed (%s:%s) errno=%s", Config.MYSQL_HOST, Config.MYSQL_PORT, errno)
+        error_msg = f"Unable to connect to MySQL at {Config.MYSQL_HOST}:{Config.MYSQL_PORT}. Error code {errno}."
         raise DatabaseConnectionError(error_msg) from None
 
 

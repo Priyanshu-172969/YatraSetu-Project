@@ -64,9 +64,7 @@ class TestCatalogGateAndLanding(unittest.TestCase):
             self.assertIn('Sign in to explore YatraSetu.', flashes)
 
     def test_public_routes_return_200_for_guest(self):
-        with patch('app.check_db_connection', return_value=(True, 'ok')), \
-             patch('blueprints.public.check_db_connection', return_value=(True, 'ok')), \
-             patch('blueprints.public.fetch_all', return_value=self._sample_rows()):
+        with patch('blueprints.public.fetch_all', return_value=self._sample_rows()):
             for path in (
                 '/',
                 '/login',
@@ -83,8 +81,7 @@ class TestCatalogGateAndLanding(unittest.TestCase):
                 self.assertEqual(res.status_code, 200, f"Public route {path} failed with {res.status_code}")
 
     def test_landing_page_exposes_minimal_data_only_and_no_search_or_prices(self):
-        with patch('blueprints.public.check_db_connection', return_value=(True, 'ok')), \
-             patch('blueprints.public.fetch_all', return_value=self._sample_rows()):
+        with patch('blueprints.public.fetch_all', return_value=self._sample_rows()):
             res = self.client.get('/')
             self.assertEqual(res.status_code, 200)
             html = res.data.decode('utf-8')
