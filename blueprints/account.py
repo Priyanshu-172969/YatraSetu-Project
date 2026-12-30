@@ -11,6 +11,7 @@ from services.auth_helpers import clear_user_session, ensure_csrf_token, get_cur
 from services.db_proxy import fetch_all, fetch_one, get_db_cursor
 from services.email_service import is_email_configured, send_email_change_verification
 from services.oauth_service import is_github_configured, is_google_configured
+from services.rate_limit import check_and_consume, get_client_ip, reset_limit
 from services.security import (
     generate_secure_token,
     hash_password,
@@ -296,6 +297,12 @@ def toggle_saved(destination_id):
         return redirect(url_for('destination_detail', destination_id=destination_id))
 
 
+def _pw_check_allowed(uid):
+    client_ip = get_client_ip(request, int(current_app.config.get('TRUSTED_PROXY_COUNT', 0)))
+    scope = f"{uid}:{client_ip}"
+    return check_and_consume('pw_check', scope, limit=5, window_seconds=300), scope
+
+
 @account_bp.route('/profile', methods=['GET', 'POST'])
 @user_login_required
 def profile():
@@ -321,10 +328,28 @@ def profile():
                 if not user.get('has_password'):
                     flash("Use a connected sign-in provider to re-verify your identity.", "warning")
                     return redirect(url_for('account.profile'))
+                allowed, rl_scope = _pw_check_allowed(uid)
+                if not allowed:
+                    flash("Too many incorrect password attempts. Please wait a few minutes and try again.", "error")
+                    links = fetch_all(
+                        "SELECT provider, provider_email, provider_email_verified, created_at FROM oauth_accounts WHERE user_id = %s",
+                        (uid,)
+                    )
+                    return render_template(
+                        'account/profile.html',
+                        account_user=user,
+                        linked_map={r['provider']: r for r in links},
+                        google_configured=is_google_configured(),
+                        github_configured=is_github_configured(),
+                        email_configured=is_email_configured(),
+                        has_recent_auth=has_recent_auth(),
+                        errors={'reauth_password': 'Too many attempts. Wait a few minutes.'},
+                    ), 429
                 row = fetch_one("SELECT password_hash FROM users WHERE user_id = %s", (uid,))
                 if not verify_password(row['password_hash'] if row else '', current_pw):
                     errors['reauth_password'] = "Current password is incorrect."
                 else:
+                    reset_limit('pw_check', rl_scope)
                     record_recent_auth()
                     flash("Identity re-verified for the next 10 minutes.", "success")
                     return redirect(url_for('account.profile'))
@@ -337,9 +362,28 @@ def profile():
                 elif new_email == user['email']:
                     errors['new_email'] = "That is already your current email address."
                 elif user.get('has_password'):
+                    allowed, rl_scope = _pw_check_allowed(uid)
+                    if not allowed:
+                        flash("Too many incorrect password attempts. Please wait a few minutes and try again.", "error")
+                        links = fetch_all(
+                            "SELECT provider, provider_email, provider_email_verified, created_at FROM oauth_accounts WHERE user_id = %s",
+                            (uid,)
+                        )
+                        return render_template(
+                            'account/profile.html',
+                            account_user=user,
+                            linked_map={r['provider']: r for r in links},
+                            google_configured=is_google_configured(),
+                            github_configured=is_github_configured(),
+                            email_configured=is_email_configured(),
+                            has_recent_auth=has_recent_auth(),
+                            errors={'current_password': 'Too many attempts. Wait a few minutes.'},
+                        ), 429
                     row = fetch_one("SELECT password_hash FROM users WHERE user_id = %s", (uid,))
                     if not verify_password(row['password_hash'] if row else '', current_pw):
                         errors['current_password'] = "Current password is incorrect."
+                    else:
+                        reset_limit('pw_check', rl_scope)
                 elif not has_recent_auth():
                     flash("For your security, please re-verify your identity with your connected provider before changing your email address.", "warning")
                     return redirect(url_for('account.profile'))
@@ -420,9 +464,23 @@ def security():
             confirm_pw = request.form.get('confirm_password') or ''
 
             if user.get('has_password'):
+                allowed, rl_scope = _pw_check_allowed(uid)
+                if not allowed:
+                    flash("Too many incorrect password attempts. Please wait a few minutes and try again.", "error")
+                    linked_providers = [
+                        r['provider'] for r in fetch_all("SELECT provider FROM oauth_accounts WHERE user_id = %s", (uid,))
+                    ]
+                    return render_template(
+                        'account/security.html',
+                        account_user=user,
+                        linked_providers=linked_providers,
+                        errors={'current_password': 'Too many attempts. Wait a few minutes.'},
+                    ), 429
                 row = fetch_one("SELECT password_hash FROM users WHERE user_id = %s", (uid,))
                 if not verify_password(row['password_hash'] if row else '', current_pw):
                     errors['current_password'] = "Current password is incorrect."
+                else:
+                    reset_limit('pw_check', rl_scope)
             elif not has_recent_auth():
                 flash("For your security, please re-verify your identity with your connected provider in Profile Settings before setting a password.", "warning")
                 return redirect(url_for('account.profile'))
@@ -476,10 +534,15 @@ def delete_account():
 
     try:
         if user.get('has_password'):
+            allowed, rl_scope = _pw_check_allowed(uid)
+            if not allowed:
+                flash("Too many incorrect password attempts. Please wait a few minutes and try again.", "error")
+                return redirect(url_for('account.profile')), 429
             row = fetch_one("SELECT password_hash FROM users WHERE user_id = %s", (uid,))
             if not verify_password(row['password_hash'] if row else '', current_pw):
                 flash("Incorrect password. Your account was not deleted.", "error")
                 return redirect(url_for('account.profile'))
+            reset_limit('pw_check', rl_scope)
         elif not has_recent_auth():
             flash("For your security, please re-verify your identity with your connected provider before permanently deleting your account.", "warning")
             return redirect(url_for('account.profile'))

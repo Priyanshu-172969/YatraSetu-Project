@@ -55,6 +55,42 @@ class TestPhaseBSecurity(unittest.TestCase):
         with self.client.session_transaction() as sess:
             self.assertGreater(sess['auth_time'], time.time() - 10)
 
+    def test_b2_current_password_checks_are_rate_limited(self):
+        from services.rate_limit import _MEM_BUCKETS
+        _MEM_BUCKETS.clear()
+        self._login_session(auth_time=time.time())
+        pw_hash = generate_password_hash('RealPass!23')
+        with patch('services.auth_helpers.fetch_one', return_value=self.user), \
+             patch('blueprints.account.fetch_one', return_value={'password_hash': pw_hash}), \
+             patch('blueprints.account.fetch_all', return_value=[]):
+            for _ in range(5):
+                self.client.post('/account/security', data={
+                    'action': 'change_password',
+                    'current_password': 'wrong',
+                    'new_password': 'NewStrongPassword123',
+                    'confirm_password': 'NewStrongPassword123',
+                })
+            r_sec = self.client.post('/account/security', data={
+                'action': 'change_password',
+                'current_password': 'wrong',
+                'new_password': 'NewStrongPassword123',
+                'confirm_password': 'NewStrongPassword123',
+            })
+            self.assertEqual(r_sec.status_code, 429)
+
+            r_email = self.client.post('/account/profile', data={
+                'action': 'change_email',
+                'new_email': 'newaddr@example.com',
+                'current_password': 'wrong',
+            })
+            self.assertEqual(r_email.status_code, 429)
+
+            r_del = self.client.post('/account/delete', data={
+                'confirm_delete': 'DELETE',
+                'current_password': 'wrong',
+            })
+            self.assertEqual(r_del.status_code, 429)
+
 
 if __name__ == '__main__':
     unittest.main()
