@@ -11,7 +11,7 @@
         <div class="page-header">
             <div>
                 <span class="micro-label">Personal Shortlist</span>
-                <h1 class="page-title mt-1">Saved Destinations</h1>
+                <h1 class="page-title mt-1">Saved Destinations (<span data-saved-count class="tabular-nums">{{ total_matches or 0 }}</span>)</h1>
                 <p class="page-subtitle">Destinations you bookmarked while exploring India — ready to compare budgets or add to an itinerary.</p>
             </div>
             <a href="{{ url_for('destination_list') }}" class="btn btn-secondary btn-pill">Explore More</a>
@@ -58,18 +58,23 @@
                 {% endfor %}
             </div>
             {% if total_pages and total_pages > 1 %}
-                <nav class="pagination" aria-label="Saved destinations pages">
+                <nav class="pagination" aria-label="Saved destinations pages" data-saved-pagination data-current-page="{{ current_page }}">
                     {% if current_page > 1 %}
                         <a href="{{ url_for('account.saved_places', page=current_page - 1) }}" class="btn btn-secondary btn-pill btn-sm">&laquo; Previous</a>
                     {% endif %}
-                    <span class="form-hint tabular-nums">Page {{ current_page }} of {{ total_pages }} ({{ total_matches }} total)</span>
+                    <span id="savedPaginationInfo" class="form-hint tabular-nums">Page {{ current_page }} of {{ total_pages }} ({{ total_matches }} total)</span>
                     {% if current_page < total_pages %}
                         <a href="{{ url_for('account.saved_places', page=current_page + 1) }}" class="btn btn-secondary btn-pill btn-sm">Next &raquo;</a>
                     {% endif %}
                 </nav>
             {% endif %}
+            <div id="savedEmptyState" class="empty-state" hidden>
+                <h2 class="empty-state-title">Your Shortlist Is Empty</h2>
+                <p class="empty-state-copy">Browse YatraSetu's {% if catalog_total_count %}{{ catalog_total_count }} {% endif %}curated Indian destinations and tap the heart button to save places here.</p>
+                <a href="{{ url_for('destination_list') }}" class="btn btn-primary btn-pill">Browse Destinations</a>
+            </div>
         {% else %}
-            <div class="empty-state">
+            <div id="savedEmptyState" class="empty-state">
                 <h2 class="empty-state-title">Your Shortlist Is Empty</h2>
                 <p class="empty-state-copy">Browse YatraSetu's {% if catalog_total_count %}{{ catalog_total_count }} {% endif %}curated Indian destinations and tap the heart button to save places here.</p>
                 <a href="{{ url_for('destination_list') }}" class="btn btn-primary btn-pill">Browse Destinations</a>

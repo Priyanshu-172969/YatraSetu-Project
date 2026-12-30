@@ -129,13 +129,17 @@
                     credentials: 'same-origin'
                 })
                     .then(function (resp) {
-                        if (resp.status === 401) {
-                            throw new Error('Please sign in to save destinations.');
-                        }
-                        if (!resp.ok) {
-                            throw new Error('Could not update saved place. Please try again.');
-                        }
-                        return resp.json();
+                        return resp.json()
+                            .catch(function () { return null; })
+                            .then(function (data) {
+                                if (resp.status === 401) {
+                                    throw new Error((data && data.error) || 'Please sign in to save destinations.');
+                                }
+                                if (!resp.ok) {
+                                    throw new Error((data && data.error) || 'Could not update saved place. Please try again.');
+                                }
+                                return data;
+                            });
                     })
                     .then(function (data) {
                         if (!data || !data.ok) {
@@ -148,9 +152,35 @@
                             btn.classList.add('is-pulse-confirm');
                         }
                         showToast(data.message || (data.saved ? 'Saved to your places.' : 'Removed from saved places.'), 'success');
+                        if (typeof data.saved_count === 'number') {
+                            document.querySelectorAll('[data-saved-count]').forEach(function (el) {
+                                el.textContent = String(data.saved_count);
+                            });
+                        }
                         if (form.getAttribute('data-remove-card-on-unsave') === 'true' && !data.saved) {
+                            const grid = form.closest('.card-grid');
                             const card = form.closest('article.card');
                             if (card) card.remove();
+                            const remainingCount = (typeof data.saved_count === 'number')
+                                ? data.saved_count
+                                : (grid ? grid.querySelectorAll('article.card').length : 0);
+                            const totalPages = Math.max(1, Math.ceil(remainingCount / 12));
+                            const pagNav = document.querySelector('[data-saved-pagination]');
+                            const pagInfo = document.getElementById('savedPaginationInfo');
+                            if (pagInfo) {
+                                const curPage = parseInt(pagNav ? pagNav.getAttribute('data-current-page') : '1', 10) || 1;
+                                const shownPage = Math.min(curPage, totalPages);
+                                pagInfo.textContent = 'Page ' + shownPage + ' of ' + totalPages + ' (' + remainingCount + ' total)';
+                            }
+                            if (pagNav && totalPages <= 1) {
+                                pagNav.hidden = true;
+                            }
+                            if (grid && grid.querySelectorAll('article.card').length === 0) {
+                                grid.hidden = true;
+                                const emptyEl = document.getElementById('savedEmptyState');
+                                if (emptyEl) emptyEl.hidden = false;
+                                if (pagNav) pagNav.hidden = remainingCount === 0 || totalPages <= 1;
+                            }
                         }
                     })
                     .catch(function (err) {

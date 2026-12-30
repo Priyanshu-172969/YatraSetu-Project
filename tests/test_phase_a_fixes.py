@@ -104,6 +104,29 @@ class TestPhaseAFixes(unittest.TestCase):
         self.assertEqual(resp_admin.status_code, 401)
         self.assertIn('Administrator Authentication Required', resp_admin.get_data(as_text=True))
 
+    def test_a5_saved_limit_json_and_js_error_surface(self):
+        fake_cur = MagicMock()
+        fake_cur.fetchone.side_effect = [None, {'user_id': 7}, {'c': 200}]
+        cm = MagicMock()
+        cm.__enter__.return_value = fake_cur
+        cm.__exit__.return_value = False
+        user_row = {'user_id': 7, 'display_name': 'T', 'email': 't@example.com', 'email_verified': 1, 'is_active': 1, 'session_version': 1, 'avatar_url': None, 'pending_email': None, 'has_password': 1, 'created_at': None, 'last_login_at': None}
+        with self.client.session_transaction() as sess:
+            sess['user_id'] = 7
+            sess['user_session_version'] = 1
+        with patch('services.auth_helpers.fetch_one', return_value=user_row), \
+             patch('blueprints.account.fetch_one', return_value={'destination_id': 15, 'place_name': 'Kedarnath'}), \
+             patch('blueprints.account.get_db_cursor', return_value=cm):
+            resp = self.client.post('/account/saved/toggle/15', headers={'X-Requested-With': 'fetch', 'Accept': 'application/json'})
+        self.assertEqual(resp.status_code, 400)
+        self.assertIn('maximum of 200', resp.get_json()['error'])
+        # Confirm v3.js reads JSON error payload before throwing on non-OK status
+        js = open('static/js/v3.js', encoding='utf-8').read()
+        self.assertIn('resp.json()', js)
+        self.assertIn('data && data.error', js)
+        self.assertIn('savedEmptyState', js)
+        self.assertIn('data-saved-count', js)
+
 
 if __name__ == '__main__':
     unittest.main()
