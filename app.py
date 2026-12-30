@@ -45,11 +45,15 @@ from blueprints.admin import (
     admin_login,
     admin_logout,
     assign_legacy_trip,
+    budget_create,
+    budget_delete,
+    budget_edit,
     delete_legacy_trip,
     destination_create,
     destination_delete,
     destination_edit,
     destination_restore,
+    manage_budgets,
     manage_destinations,
     manage_legacy_trips,
 )
@@ -502,6 +506,10 @@ def create_app():
     flask_app.add_url_rule('/manage/legacy-trips', endpoint='manage_legacy_trips', view_func=manage_legacy_trips)
     flask_app.add_url_rule('/manage/legacy-trips/<int:trip_id>/assign', endpoint='assign_legacy_trip', view_func=assign_legacy_trip, methods=['POST'])
     flask_app.add_url_rule('/manage/legacy-trips/<int:trip_id>/delete', endpoint='delete_legacy_trip', view_func=delete_legacy_trip, methods=['POST'])
+    flask_app.add_url_rule('/manage/budgets', endpoint='manage_budgets', view_func=manage_budgets)
+    flask_app.add_url_rule('/manage/budgets/new', endpoint='budget_create', view_func=budget_create, methods=['GET', 'POST'])
+    flask_app.add_url_rule('/manage/budgets/<int:budget_id>/edit', endpoint='budget_edit', view_func=budget_edit, methods=['GET', 'POST'])
+    flask_app.add_url_rule('/manage/budgets/<int:budget_id>/delete', endpoint='budget_delete', view_func=budget_delete, methods=['POST'])
 
     return flask_app
 

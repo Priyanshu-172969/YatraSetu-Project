@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block title %}{{ 'Edit' if is_edit else 'Add' }} Budget Estimate — YatraSetu Admin{% endblock %}
+
+{% block content %}
+<nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="{{ url_for('manage_budgets') }}">&larr; Budget Estimates</a>
+    <span aria-hidden="true">/</span>
+    <span>{{ 'Edit Estimate' if is_edit else 'Add Estimate' }}</span>
+</nav>
+
+<div class="page-header">
+    <div>
+        <span class="micro-label">Protected Admin Workspace</span>
+        <h1 class="page-title mt-1">{{ 'Edit Budget Estimate' if is_edit else 'Add Budget Estimate' }}</h1>
+        <p class="page-subtitle">The total estimate is automatically calculated on the server from the 8 components below.</p>
+    </div>
+</div>
+
+<div class="detail-section form-container">
+    <form method="POST" class="needs-validation stack" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        {% if is_edit %}
+            <div class="alert alert-info">
+                <div><strong>Destination:</strong> {{ budget.place_name }} ({{ budget.state_ut }})</div>
+            </div>
+        {% else %}
+            <div class="form-group">
+                <label class="form-label" for="destination_id">Destination *</label>
+                <select id="destination_id" name="destination_id" class="form-control" required data-combobox="true" data-combobox-placeholder="Search destination...">
+                    <option value="">-- Choose Destination --</option>
+                    {% for d in destinations %}
+                        <option value="{{ d.destination_id }}" {% if budget and (budget.destination_id | string) == (d.destination_id | string) %}selected{% endif %}>
+                            {{ d.place_name }} ({{ d.state_ut }})
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+        {% endif %}
+
+        <div class="form-grid-2-1">
+            <div class="form-group">
+                <label class="form-label" for="starting_city">Starting City *</label>
+                <input type="text" id="starting_city" name="starting_city" class="form-control" required maxlength="100" value="{{ budget.starting_city if budget else '' }}" placeholder="e.g. New Delhi">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="date_checked">Date Checked *</label>
+                <input type="date" id="date_checked" name="date_checked" class="form-control" required value="{{ budget.date_checked if budget else '' }}">
+            </div>
+        </div>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label class="form-label" for="trip_duration_days">Trip Duration (Days) *</label>
+                <input type="number" id="trip_duration_days" name="trip_duration_days" class="form-control tabular-nums" required min="1" max="90" value="{{ budget.trip_duration_days if budget else '3' }}">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="accommodation_nights">Accommodation Nights *</label>
+                <input type="number" id="accommodation_nights" name="accommodation_nights" class="form-control tabular-nums" required min="0" max="90" value="{{ budget.accommodation_nights if budget else '2' }}">
+            </div>
+        </div>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label class="form-label" for="transport_mode">Transport Mode *</label>
+                <input type="text" id="transport_mode" name="transport_mode" class="form-control" required maxlength="255" value="{{ budget.transport_mode if budget else '' }}">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="transport_class">Transport Class *</label>
+                <input type="text" id="transport_class" name="transport_class" class="form-control" required maxlength="255" value="{{ budget.transport_class if budget else '' }}">
+            </div>
+        </div>
+
+        <div class="form-grid-2">
+            <div class="form-group">
+                <label class="form-label" for="target_travel_period">Target Travel Period *</label>
+                <input type="text" id="target_travel_period" name="target_travel_period" class="form-control" required maxlength="255" value="{{ budget.target_travel_period if budget else '' }}">
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="confidence_level">Confidence Level *</label>
+                <input type="text" id="confidence_level" name="confidence_level" class="form-control" required maxlength="100" value="{{ budget.confidence_level if budget else 'Medium' }}">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="data_status">Data Status *</label>
+            <input type="text" id="data_status" name="data_status" class="form-control" required maxlength="100" value="{{ budget.data_status if budget else 'Indicative planning estimate' }}">
+        </div>
+
+        <h2 class="section-heading mt-2">8 Itemized Cost Components (INR)</h2>
+        <div class="form-grid-2">
+            {% for field_key, field_label in cost_fields %}
+                <div class="form-group">
+                    <label class="form-label" for="{{ field_key }}">{{ field_label }} *</label>
+                    <input type="number" step="0.01" min="0" id="{{ field_key }}" name="{{ field_key }}" class="form-control tabular-nums" required value="{{ budget[field_key] if budget and budget[field_key] is not none else '0.00' }}">
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="calculation_methodology">Calculation Methodology *</label>
+            <textarea id="calculation_methodology" name="calculation_methodology" class="form-control" rows="3" required>{{ budget.calculation_methodology if budget else '' }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="limitations">Limitations (Optional)</label>
+            <textarea id="limitations" name="limitations" class="form-control" rows="2">{{ (budget.limitations or '') if budget else '' }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="source_urls">Reference Source URLs (Optional, separated by |)</label>
+            <input type="text" id="source_urls" name="source_urls" class="form-control" data-url-list="http" value="{{ (budget.source_urls or '') if budget else '' }}">
+        </div>
+
+        <div class="form-actions-bar">
+            <a href="{{ url_for('manage_budgets') }}" class="btn btn-secondary btn-pill">Cancel</a>
+            <button type="submit" class="btn btn-primary btn-pill">{{ 'Save Changes' if is_edit else 'Create Estimate' }}</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

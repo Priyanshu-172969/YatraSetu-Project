@@ -5,6 +5,8 @@ Strictly isolated from registered traveller accounts (`user_id` never grants adm
 
 import hmac
 import time
+from datetime import date
+from decimal import Decimal, InvalidOperation
 from flask import abort, current_app, flash, redirect, render_template, request, session, url_for
 from werkzeug.exceptions import HTTPException
 from db import DatabaseConnectionError, escape_like
@@ -545,3 +547,281 @@ def delete_legacy_trip(trip_id):
         current_app.logger.error("Error deleting legacy trip %s: %s", trip_id, type(e).__name__)
         flash("Could not delete legacy itinerary.", "error")
         return redirect(url_for('manage_legacy_trips'))
+
+
+# ----------------------------------------------------------------------------
+# Admin Budget Estimates CRUD (E1) — server computes exact Decimal total
+# ----------------------------------------------------------------------------
+_BUDGET_COST_FIELDS = (
+    ('long_distance_round_trip_cost_inr', 'Long-distance round-trip transit'),
+    ('onward_transport_cost_inr', 'Onward transport'),
+    ('local_transport_cost_inr', 'Local transport'),
+    ('accommodation_cost_inr', 'Accommodation'),
+    ('food_and_water_cost_inr', 'Food and water'),
+    ('entry_and_mandatory_fees_inr', 'Entry and mandatory fees'),
+    ('other_essential_cost_inr', 'Other essentials'),
+    ('contingency_cost_inr', 'Contingency buffer'),
+)
+_BUDGET_MAX_COMPONENT = Decimal('99999999.99')
+
+
+def _parse_budget_form(require_dest=True):
+    errors = []
+    dest_id = None
+    dest_raw = (request.form.get('destination_id') or '').strip()
+    if require_dest:
+        if not (dest_raw and dest_raw.isascii() and dest_raw.isdigit() and int(dest_raw) > 0):
+            errors.append("Select a valid active destination.")
+        else:
+            dest_id = int(dest_raw)
+
+    starting_city = (request.form.get('starting_city') or '').strip()
+    if not starting_city or len(starting_city) > 100:
+        errors.append("Starting city is required (1 to 100 characters).")
+
+    try:
+        trip_days = int((request.form.get('trip_duration_days') or '').strip())
+        if trip_days < 1 or trip_days > 90:
+            errors.append("Trip duration must be between 1 and 90 days.")
+    except (ValueError, TypeError):
+        trip_days = None
+        errors.append("Trip duration must be a valid integer (1–90).")
+
+    try:
+        nights = int((request.form.get('accommodation_nights') or '').strip())
+        if nights < 0 or (trip_days is not None and nights > trip_days):
+            errors.append("Accommodation nights must be between 0 and trip duration days.")
+    except (ValueError, TypeError):
+        nights = None
+        errors.append("Accommodation nights must be a valid integer.")
+
+    transport_mode = (request.form.get('transport_mode') or '').strip()
+    transport_class = (request.form.get('transport_class') or '').strip()
+    target_travel_period = (request.form.get('target_travel_period') or '').strip()
+    calculation_methodology = (request.form.get('calculation_methodology') or '').strip()
+    confidence_level = (request.form.get('confidence_level') or '').strip()
+    data_status = (request.form.get('data_status') or '').strip()
+    limitations = (request.form.get('limitations') or '').strip()
+    source_urls = (request.form.get('source_urls') or '').strip()
+    date_raw = (request.form.get('date_checked') or '').strip()
+
+    for label, val, max_len in (
+        ('Transport mode', transport_mode, 255),
+        ('Transport class', transport_class, 255),
+        ('Target travel period', target_travel_period, 255),
+        ('Confidence level', confidence_level, 100),
+        ('Data status', data_status, 100),
+    ):
+        if not val or len(val) > max_len:
+            errors.append(f"{label} is required (up to {max_len} characters).")
+    if not calculation_methodology:
+        errors.append("Calculation methodology is required.")
+
+    try:
+        parsed_date = date.fromisoformat(date_raw)
+        date_checked = parsed_date.isoformat()
+    except ValueError:
+        date_checked = date_raw
+        errors.append("Date checked must be a valid YYYY-MM-DD date.")
+
+    if source_urls:
+        for u in _split_urls(source_urls):
+            if not is_valid_http_url(u):
+                errors.append("Source URLs must start with http:// or https:// (separated by | if multiple).")
+                break
+
+    costs = {}
+    total = Decimal('0.00')
+    for key, label in _BUDGET_COST_FIELDS:
+        raw_val = (request.form.get(key) or '').strip()
+        try:
+            d_val = Decimal(raw_val)
+            if not d_val.is_finite() or d_val < 0 or d_val > _BUDGET_MAX_COMPONENT:
+                raise InvalidOperation()
+            d_val = d_val.quantize(Decimal('0.01'))
+            costs[key] = d_val
+            total += d_val
+        except (InvalidOperation, ValueError):
+            errors.append(f"{label} must be a non-negative number.")
+
+    data = {
+        'destination_id': dest_id,
+        'starting_city': starting_city,
+        'trip_duration_days': trip_days,
+        'accommodation_nights': nights,
+        'transport_mode': transport_mode,
+        'transport_class': transport_class,
+        'target_travel_period': target_travel_period,
+        'calculation_methodology': calculation_methodology,
+        'confidence_level': confidence_level,
+        'data_status': data_status,
+        'date_checked': date_checked,
+        'limitations': limitations or None,
+        'source_urls': source_urls or None,
+        **costs,
+        'estimated_total_budget_inr': total.quantize(Decimal('0.01')),
+    }
+    return data, errors
+
+
+@admin_required
+def manage_budgets():
+    try:
+        dest_filter_raw = (request.args.get('destination_id') or '').strip()
+        dest_filter = int(dest_filter_raw) if (dest_filter_raw and dest_filter_raw.isascii() and dest_filter_raw.isdigit()) else None
+        params = []
+        where_sql = ""
+        if dest_filter:
+            where_sql = "WHERE b.destination_id = %s"
+            params.append(dest_filter)
+
+        budgets = fetch_all(f"""
+            SELECT b.*, c.place_name, c.state_ut, c.serial_no
+            FROM budget_estimates b
+            INNER JOIN destination_core c ON b.destination_id = c.destination_id
+            {where_sql}
+            ORDER BY c.serial_no ASC, b.destination_id ASC, b.starting_city ASC
+        """, params)
+        destinations = fetch_all(
+            "SELECT serial_no, destination_id, place_name, state_ut FROM destination_core WHERE is_active = 1 ORDER BY serial_no ASC, destination_id ASC"
+        )
+        return render_template(
+            'admin/budgets_manage.html',
+            budgets=budgets,
+            destinations=destinations,
+            selected_dest_id=dest_filter,
+        )
+    except DatabaseConnectionError:
+        current_app.logger.error("Admin manage_budgets DB unavailable")
+        return render_template('errors/db_unavailable.html'), 503
+
+
+@admin_required
+def budget_create():
+    try:
+        destinations = fetch_all(
+            "SELECT serial_no, destination_id, place_name, state_ut FROM destination_core WHERE is_active = 1 ORDER BY serial_no ASC, destination_id ASC"
+        )
+        if request.method == 'POST':
+            data, errors = _parse_budget_form(require_dest=True)
+            if not errors:
+                dest_exists = fetch_one(
+                    "SELECT destination_id FROM destination_core WHERE destination_id = %s AND is_active = 1",
+                    (data['destination_id'],),
+                )
+                if not dest_exists:
+                    errors.append("Selected destination does not exist or is archived.")
+                else:
+                    dup = fetch_one(
+                        "SELECT budget_id FROM budget_estimates WHERE destination_id = %s AND starting_city = %s",
+                        (data['destination_id'], data['starting_city']),
+                    )
+                    if dup:
+                        errors.append(f"A budget estimate from '{data['starting_city']}' already exists for that destination.")
+            if errors:
+                flash(errors[0], "error")
+                return render_template('admin/budget_form.html', budget=request.form, destinations=destinations, is_edit=False, cost_fields=_BUDGET_COST_FIELDS), 400
+
+            execute_query("""
+                INSERT INTO budget_estimates (
+                    destination_id, starting_city, trip_duration_days, accommodation_nights,
+                    transport_mode, transport_class, target_travel_period,
+                    long_distance_round_trip_cost_inr, onward_transport_cost_inr,
+                    local_transport_cost_inr, accommodation_cost_inr, food_and_water_cost_inr,
+                    entry_and_mandatory_fees_inr, other_essential_cost_inr, contingency_cost_inr,
+                    estimated_total_budget_inr, calculation_methodology, confidence_level,
+                    date_checked, data_status, limitations, source_urls
+                ) VALUES (
+                    %s, %s, %s, %s, %s, %s, %s,
+                    %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                    %s, %s, %s, %s, %s, %s
+                )
+            """, (
+                data['destination_id'], data['starting_city'], data['trip_duration_days'], data['accommodation_nights'],
+                data['transport_mode'], data['transport_class'], data['target_travel_period'],
+                data['long_distance_round_trip_cost_inr'], data['onward_transport_cost_inr'],
+                data['local_transport_cost_inr'], data['accommodation_cost_inr'], data['food_and_water_cost_inr'],
+                data['entry_and_mandatory_fees_inr'], data['other_essential_cost_inr'], data['contingency_cost_inr'],
+                data['estimated_total_budget_inr'], data['calculation_methodology'], data['confidence_level'],
+                data['date_checked'], data['data_status'], data['limitations'], data['source_urls'],
+            ))
+            current_app.logger.info("Admin created budget estimate dest_id=%s city=%s total=%s", data['destination_id'], data['starting_city'], data['estimated_total_budget_inr'])
+            flash(f"Budget estimate created (computed total: ₹{data['estimated_total_budget_inr']:,.2f}).", "success")
+            return redirect(url_for('manage_budgets', destination_id=data['destination_id']))
+
+        return render_template('admin/budget_form.html', budget=None, destinations=destinations, is_edit=False, cost_fields=_BUDGET_COST_FIELDS)
+    except DatabaseConnectionError:
+        current_app.logger.error("Admin budget_create DB unavailable")
+        return render_template('errors/db_unavailable.html'), 503
+
+
+@admin_required
+def budget_edit(budget_id):
+    try:
+        existing = fetch_one("""
+            SELECT b.*, c.place_name, c.state_ut
+            FROM budget_estimates b
+            INNER JOIN destination_core c ON b.destination_id = c.destination_id
+            WHERE b.budget_id = %s
+        """, (budget_id,))
+        if not existing:
+            abort(404)
+
+        if request.method == 'POST':
+            data, errors = _parse_budget_form(require_dest=False)
+            if not errors:
+                dup = fetch_one(
+                    "SELECT budget_id FROM budget_estimates WHERE destination_id = %s AND starting_city = %s AND budget_id <> %s",
+                    (existing['destination_id'], data['starting_city'], budget_id),
+                )
+                if dup:
+                    errors.append(f"Another estimate from '{data['starting_city']}' already exists for this destination.")
+            if errors:
+                form_data = dict(existing)
+                form_data.update(request.form)
+                flash(errors[0], "error")
+                return render_template('admin/budget_form.html', budget=form_data, destinations=[], is_edit=True, cost_fields=_BUDGET_COST_FIELDS), 400
+
+            execute_query("""
+                UPDATE budget_estimates
+                SET starting_city = %s, trip_duration_days = %s, accommodation_nights = %s,
+                    transport_mode = %s, transport_class = %s, target_travel_period = %s,
+                    long_distance_round_trip_cost_inr = %s, onward_transport_cost_inr = %s,
+                    local_transport_cost_inr = %s, accommodation_cost_inr = %s, food_and_water_cost_inr = %s,
+                    entry_and_mandatory_fees_inr = %s, other_essential_cost_inr = %s, contingency_cost_inr = %s,
+                    estimated_total_budget_inr = %s, calculation_methodology = %s, confidence_level = %s,
+                    date_checked = %s, data_status = %s, limitations = %s, source_urls = %s
+                WHERE budget_id = %s
+            """, (
+                data['starting_city'], data['trip_duration_days'], data['accommodation_nights'],
+                data['transport_mode'], data['transport_class'], data['target_travel_period'],
+                data['long_distance_round_trip_cost_inr'], data['onward_transport_cost_inr'],
+                data['local_transport_cost_inr'], data['accommodation_cost_inr'], data['food_and_water_cost_inr'],
+                data['entry_and_mandatory_fees_inr'], data['other_essential_cost_inr'], data['contingency_cost_inr'],
+                data['estimated_total_budget_inr'], data['calculation_methodology'], data['confidence_level'],
+                data['date_checked'], data['data_status'], data['limitations'], data['source_urls'],
+                budget_id,
+            ))
+            current_app.logger.info("Admin updated budget_id=%s total=%s", budget_id, data['estimated_total_budget_inr'])
+            flash(f"Budget estimate updated (computed total: ₹{data['estimated_total_budget_inr']:,.2f}).", "success")
+            return redirect(url_for('manage_budgets', destination_id=existing['destination_id']))
+
+        return render_template('admin/budget_form.html', budget=existing, destinations=[], is_edit=True, cost_fields=_BUDGET_COST_FIELDS)
+    except DatabaseConnectionError:
+        current_app.logger.error("Admin budget_edit DB unavailable")
+        return render_template('errors/db_unavailable.html'), 503
+
+
+@admin_required
+def budget_delete(budget_id):
+    try:
+        existing = fetch_one("SELECT budget_id, starting_city, destination_id FROM budget_estimates WHERE budget_id = %s", (budget_id,))
+        if not existing:
+            abort(404)
+        execute_query("DELETE FROM budget_estimates WHERE budget_id = %s", (budget_id,))
+        current_app.logger.info("Admin deleted budget_id=%s", budget_id)
+        flash(f"Deleted budget estimate for destination #{existing['destination_id']} ({existing['starting_city']}).", "success")
+        return redirect(url_for('manage_budgets', destination_id=existing['destination_id']))
+    except DatabaseConnectionError:
+        current_app.logger.error("Admin budget_delete DB unavailable")
+        return render_template('errors/db_unavailable.html'), 503

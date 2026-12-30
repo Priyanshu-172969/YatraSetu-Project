@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block title %}Manage Budget Estimates — YatraSetu Admin{% endblock %}
+
+{% block content %}
+<section class="admin-header-banner">
+    <div>
+        <span class="eyebrow-pill eyebrow-pill--light">Protected Admin Workspace</span>
+        <h1 class="auth-title font-display mt-2">Budget Estimates Management</h1>
+        <p class="auth-subtitle">Totals are always computed server-side from the 8 itemized cost components.</p>
+    </div>
+    <div class="cluster">
+        <a href="{{ url_for('budget_create') }}" class="btn btn-primary btn-pill">+ Add Budget Estimate</a>
+        <a href="{{ url_for('manage_destinations') }}" class="btn btn-outline-light btn-pill">&larr; Destinations</a>
+    </div>
+</section>
+
+<div class="filter-panel">
+    <form method="GET" action="{{ url_for('manage_budgets') }}" class="filter-form">
+        <div class="form-group">
+            <label class="form-label" for="budgetDestFilter">Filter by Destination</label>
+            <select id="budgetDestFilter" name="destination_id" class="form-control" data-combobox="true" data-combobox-placeholder="Search destination...">
+                <option value="">All Destinations</option>
+                {% for d in destinations %}
+                    <option value="{{ d.destination_id }}" {% if selected_dest_id == d.destination_id %}selected{% endif %}>
+                        {{ d.place_name }} ({{ d.state_ut }})
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary btn-pill">Filter</button>
+        <a href="{{ url_for('manage_budgets') }}" class="btn btn-secondary btn-pill">Reset</a>
+    </form>
+</div>
+
+<div class="table-responsive">
+    <table class="data-table data-table--responsive">
+        <thead>
+            <tr>
+                <th>Destination</th>
+                <th>Starting City</th>
+                <th class="text-center">Duration</th>
+                <th>Total (INR)</th>
+                <th>Confidence</th>
+                <th>Checked</th>
+                <th class="text-center">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if budgets %}
+                {% for b in budgets %}
+                    <tr>
+                        <td data-label="Destination">
+                            <a href="{{ url_for('budget_compare', destination_id=b.destination_id) }}" class="card-title">{{ b.place_name }}</a>
+                            <div class="form-hint">{{ b.state_ut }}</div>
+                        </td>
+                        <td data-label="Starting City">{{ b.starting_city }}</td>
+                        <td data-label="Duration" class="text-center tabular-nums">{{ b.trip_duration_days }}d / {{ b.accommodation_nights }}n</td>
+                        <td data-label="Total (INR)" class="tabular-nums"><strong>{{ b.estimated_total_budget_inr | format_inr }}</strong></td>
+                        <td data-label="Confidence">{{ b.confidence_level }}</td>
+                        <td data-label="Checked" class="tabular-nums">{{ b.date_checked }}</td>
+                        <td data-label="Actions">
+                            <div class="table-actions">
+                                <a href="{{ url_for('budget_edit', budget_id=b.budget_id) }}" class="btn btn-secondary btn-pill btn-sm">Edit</a>
+                                <button type="button"
+                                        class="btn btn-danger btn-pill btn-sm btn-delete-trigger"
+                                        data-action="{{ url_for('budget_delete', budget_id=b.budget_id) }}"
+                                        data-name="{{ b.place_name }} ({{ b.starting_city }})"
+                                        data-title="Delete budget estimate?"
+                                        data-warning="This permanently removes this origin-hub estimate row.">
+                                    Delete
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            {% else %}
+                <tr>
+                    <td colspan="7" class="table-cell-empty text-center page-subtitle">No budget estimates found.</td>
+                </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
