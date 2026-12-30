@@ -24,6 +24,8 @@ from services.auth_helpers import (
 from services.db_proxy import fetch_one, get_db_cursor
 from services.email_service import (
     is_email_configured,
+    send_email_async,
+    send_existing_account_notice,
     send_password_reset_email,
     send_verification_email,
 )
@@ -143,10 +145,23 @@ def register():
         try:
             if safe_next:
                 session['pending_auth_next'] = safe_next
-            existing = fetch_one("SELECT user_id FROM users WHERE email = %s", (email,))
+            # Equalize CPU hashing work between existing and new email registrations
+            pw_hash = hash_password(password)
+            app_obj = current_app._get_current_object()
+            existing = fetch_one("SELECT user_id, display_name FROM users WHERE email = %s", (email,))
             if existing:
-                # Zero account enumeration: never reveal whether this email is already registered
+                # Zero account enumeration: same hashing work, async email notice, identical response
                 current_app.logger.info("Duplicate registration attempt suppressed for email=%s", mask_email(email))
+                login_url = _abs_url(url_for('auth.login', next=safe_next) if safe_next else url_for('auth.login'))
+                reset_url = _abs_url(url_for('auth.forgot_password'))
+                send_email_async(
+                    app_obj,
+                    send_existing_account_notice,
+                    email,
+                    existing.get('display_name') or 'Traveller',
+                    login_url,
+                    reset_url,
+                )
                 flash(
                     "Thank you. If this email address is eligible for registration, "
                     "please check your inbox for verification instructions.",
@@ -154,7 +169,6 @@ def register():
                 )
                 return redirect(url_for('auth.verify_email_notice'))
 
-            pw_hash = hash_password(password)
             verify_hours = int(current_app.config.get('EMAIL_VERIFY_EXPIRY_HOURS', 24))
             with get_db_cursor(commit=True) as cursor:
                 cursor.execute("""
@@ -171,18 +185,7 @@ def register():
                 if safe_next else url_for('auth.verify_email_token', token=raw_token)
             )
             verify_url = _abs_url(verify_path)
-            email_result = send_verification_email(email, display_name, verify_url, expires_hours=verify_hours)
-
-            if email_result['sent']:
-                current_app.logger.info("Verification email sent for user_id=%s", user_id)
-            elif not email_result['configured']:
-                current_app.logger.warning(
-                    "Verification email skipped (SMTP unconfigured) for user_id=%s", user_id
-                )
-            else:
-                current_app.logger.warning(
-                    "Verification email delivery failed for user_id=%s", user_id
-                )
+            send_email_async(app_obj, send_verification_email, email, display_name, verify_url, expires_hours=verify_hours)
 
             # Identical external response across duplicate, new, unconfigured-SMTP, and failed-SMTP outcomes
             flash(
@@ -319,7 +322,7 @@ def resend_verification():
             with get_db_cursor(commit=True) as cursor:
                 raw_token = _issue_auth_token(cursor, user['user_id'], 'email_verify', timedelta(hours=verify_hours))
             verify_url = _abs_url(url_for('auth.verify_email_token', token=raw_token))
-            send_verification_email(user['email'], user['display_name'], verify_url, expires_hours=verify_hours)
+            send_email_async(current_app._get_current_object(), send_verification_email, user['email'], user['display_name'], verify_url, expires_hours=verify_hours)
     except Exception as exc:
         current_app.logger.error("Resend verification error: %s", type(exc).__name__)
 
@@ -450,7 +453,7 @@ def forgot_password():
                 with get_db_cursor(commit=True) as cursor:
                     raw_token = _issue_auth_token(cursor, user['user_id'], 'password_reset', timedelta(minutes=mins))
                 reset_url = _abs_url(url_for('auth.reset_password', token=raw_token))
-                send_password_reset_email(user['email'], user['display_name'], reset_url, expires_minutes=mins)
+                send_email_async(current_app._get_current_object(), send_password_reset_email, user['email'], user['display_name'], reset_url, expires_minutes=mins)
         except Exception as exc:
             current_app.logger.error("Forgot-password error: %s", type(exc).__name__)
 

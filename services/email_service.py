@@ -7,9 +7,24 @@ honestly returns {'sent': False, 'configured': False, ...}.
 import html as html_lib
 import smtplib
 import ssl
+import threading
 from email.message import EmailMessage
 from flask import current_app
 from services.security import mask_email
+
+
+def send_email_async(app_obj, sender_fn, *args, **kwargs):
+    """Dispatches transactional email outside the HTTP request thread so response timing does not leak account state."""
+    def _runner():
+        with app_obj.app_context():
+            try:
+                sender_fn(*args, **kwargs)
+            except Exception as exc:
+                app_obj.logger.error("Background email dispatch failed: %s", type(exc).__name__)
+
+    t = threading.Thread(target=_runner, name='yatrasetu-email', daemon=True)
+    t.start()
+    return t
 
 
 def _email_backend():
@@ -164,6 +179,27 @@ def send_password_reset_email(to_email, display_name, reset_url, expires_minutes
         button_label="Choose New Password",
         action_url=reset_url,
         footnote="If you did not request a password reset, you can safely ignore this message. Your password has not been changed.",
+    )
+    return _send_smtp(to_email, subject, text, html)
+
+
+def send_existing_account_notice(to_email, display_name, login_url, reset_url):
+    subject = "You already have a YatraSetu account"
+    text = (
+        f"Hello {display_name},\n\n"
+        f"Someone tried to register a new YatraSetu account using this email address, "
+        f"but an account already exists.\n\n"
+        f"Sign in here: {login_url}\n"
+        f"Forgot your password? Reset it here: {reset_url}\n\n"
+        f"If this wasn't you, no action is needed and your account remains safe."
+    )
+    html = _brand_html(
+        title="You Already Have an Account",
+        greeting=f"Hello {display_name},",
+        intro="A registration attempt was made using this email address, which is already linked to a YatraSetu account. You can sign in directly or reset your password if needed.",
+        button_label="Sign In to YatraSetu",
+        action_url=login_url,
+        footnote=f"Forgot your password? Reset it at {reset_url}. If this wasn't you, no action is required.",
     )
     return _send_smtp(to_email, subject, text, html)
 

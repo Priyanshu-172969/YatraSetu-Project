@@ -194,13 +194,17 @@ class TestPhaseAFixes(unittest.TestCase):
         cm.__enter__.return_value = fake_cur
         cm.__exit__.return_value = False
 
-        def capture_email(to_email, name, verify_url, expires_hours=24):
+        def capture_email(app_obj, fn, *args, **kwargs):
+            return fn(*args, **kwargs)
+
+        def record_verify(to_email, name, verify_url, expires_hours=24):
             captured['url'] = verify_url
             return {'sent': True, 'configured': True}
 
         with patch('blueprints.auth.fetch_one', return_value=None), \
              patch('blueprints.auth.get_db_cursor', return_value=cm), \
-             patch('blueprints.auth.send_verification_email', side_effect=capture_email):
+             patch('blueprints.auth.send_email_async', side_effect=capture_email), \
+             patch('blueprints.auth.send_verification_email', side_effect=record_verify):
             resp = self.client.post('/register', data={
                 'display_name': 'Asha Devi',
                 'email': 'asha@example.com',
@@ -227,6 +231,24 @@ class TestPhaseAFixes(unittest.TestCase):
         parsed = urlparse(v_resp.headers['Location'])
         self.assertEqual(parsed.path, '/login')
         self.assertEqual(parse_qs(parsed.query).get('next'), ['/destinations/20'])
+
+    def test_a9_duplicate_registration_hashes_and_sends_async_notice(self):
+        dispatched = []
+        with patch('blueprints.auth.fetch_one', return_value={'user_id': 9, 'display_name': 'Existing'}), \
+             patch('blueprints.auth.hash_password', return_value='scrypt:dummy') as mock_hash, \
+             patch('blueprints.auth.send_email_async', side_effect=lambda app_obj, fn, *a, **kw: dispatched.append((fn.__name__, a))):
+            resp = self.client.post('/register', data={
+                'display_name': 'Existing',
+                'email': 'existing@example.com',
+                'password': 'StrongPassword123!',
+                'confirm_password': 'StrongPassword123!',
+                'accept_terms': 'on',
+            })
+        self.assertEqual(resp.status_code, 302)
+        mock_hash.assert_called_once()
+        self.assertEqual(len(dispatched), 1)
+        self.assertEqual(dispatched[0][0], 'send_existing_account_notice')
+        self.assertEqual(dispatched[0][1][0], 'existing@example.com')
 
 
 if __name__ == '__main__':
