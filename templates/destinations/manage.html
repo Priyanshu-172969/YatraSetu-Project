@@ -91,6 +91,15 @@
             </select>
         </div>
 
+        <div class="form-group">
+            <label class="form-label" for="manageStatusSelect">Status</label>
+            <select id="manageStatusSelect" name="status" class="form-control">
+                <option value="active" {% if (selected_status or 'active') == 'active' %}selected{% endif %}>Active ({{ admin_stats.total_destinations if admin_stats else 0 }})</option>
+                <option value="archived" {% if selected_status == 'archived' %}selected{% endif %}>Archived ({{ admin_stats.archived_count if admin_stats else 0 }})</option>
+                <option value="all" {% if selected_status == 'all' %}selected{% endif %}>All Records</option>
+            </select>
+        </div>
+
         <button type="submit" class="btn btn-primary btn-pill">Filter</button>
         <button type="button" id="clearFiltersBtn" class="btn btn-secondary btn-pill">Reset</button>
     </form>
@@ -123,9 +132,14 @@
                     <td data-label="ID" class="tabular-nums">#{{ d.destination_id }}</td>
                     <td data-label="Destination">
                         <div>
-                            <a href="{{ url_for('destination_detail', destination_id=d.destination_id) }}" class="card-title">
-                                {{ d.place_name }}
-                            </a>
+                            {% if d.is_active == 0 %}
+                                <span class="card-title">{{ d.place_name }}</span>
+                                <span class="badge badge-default">Archived</span>
+                            {% else %}
+                                <a href="{{ url_for('destination_detail', destination_id=d.destination_id) }}" class="card-title">
+                                    {{ d.place_name }}
+                                </a>
+                            {% endif %}
                             <div class="form-hint">
                                 {{ d | format_location }}
                             </div>
@@ -161,16 +175,25 @@
                                aria-label="Edit {{ d.place_name }}">
                                 Edit
                             </a>
-                            <button type="button"
-                                    class="btn btn-danger btn-pill btn-sm btn-delete-trigger"
-                                    aria-label="Delete {{ d.place_name }}"
-                                    {% if d.active_trip_stops > 0 %}data-blocked="true"{% endif %}
-                                    data-action="{{ url_for('destination_delete', destination_id=d.destination_id) }}"
-                                    data-name="{{ d.place_name }} (ID #{{ d.destination_id }})"
-                                    data-title="{% if d.active_trip_stops > 0 %}Cannot Delete Destination{% else %}Delete this destination?{% endif %}"
-                                    data-warning="{% if d.active_trip_stops > 0 %}This destination is currently part of {{ d.active_trip_count }} saved itinerar{% if d.active_trip_count == 1 %}y{% else %}ies{% endif %} ({{ d.active_trip_stops }} stop{% if d.active_trip_stops != 1 %}s{% endif %}). Please remove it from those itineraries before deleting it.{% else %}This will permanently remove the destination and any associated details and budget estimates from the catalog.{% endif %}">
-                                Delete
-                            </button>
+                            {% if d.is_active == 0 %}
+                                <form method="POST" action="{{ url_for('destination_restore', destination_id=d.destination_id) }}" class="inline-form">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-primary btn-pill btn-sm" aria-label="Restore {{ d.place_name }}">
+                                        Restore
+                                    </button>
+                                </form>
+                            {% else %}
+                                <button type="button"
+                                        class="btn btn-danger btn-pill btn-sm btn-delete-trigger"
+                                        aria-label="Archive {{ d.place_name }}"
+                                        {% if d.active_trip_stops > 0 %}data-blocked="true"{% endif %}
+                                        data-action="{{ url_for('destination_delete', destination_id=d.destination_id) }}"
+                                        data-name="{{ d.place_name }} (ID #{{ d.destination_id }})"
+                                        data-title="{% if d.active_trip_stops > 0 %}Cannot Archive Destination{% else %}Archive this destination?{% endif %}"
+                                        data-warning="{% if d.active_trip_stops > 0 %}This destination is currently part of {{ d.active_trip_count }} saved itinerar{% if d.active_trip_count == 1 %}y{% else %}ies{% endif %} ({{ d.active_trip_stops }} stop{% if d.active_trip_stops != 1 %}s{% endif %}). Please remove it from those itineraries before archiving it.{% else %}This will archive the destination and hide it from public listings while preserving its details, budgets, and history. You can restore it later.{% endif %}">
+                                    Archive
+                                </button>
+                            {% endif %}
                         </div>
                     </td>
                 </tr>
@@ -189,15 +212,15 @@
 {% if total_pages is defined and total_pages > 1 %}
 <nav class="pagination" aria-label="Catalog management pages">
     {% if current_page > 1 %}
-        <a href="{{ url_for('manage_destinations', page=current_page-1, q=search_query or None, state=selected_state or None, category=selected_category or None) }}" class="page-link">&laquo; Prev</a>
+        <a href="{{ url_for('manage_destinations', page=current_page-1, q=search_query or None, state=selected_state or None, category=selected_category or None, status=selected_status if selected_status != 'active' else None) }}" class="page-link">&laquo; Prev</a>
     {% endif %}
     {% for p in range(1, total_pages + 1) %}
-        <a href="{{ url_for('manage_destinations', page=p, q=search_query or None, state=selected_state or None, category=selected_category or None) }}"
+        <a href="{{ url_for('manage_destinations', page=p, q=search_query or None, state=selected_state or None, category=selected_category or None, status=selected_status if selected_status != 'active' else None) }}"
            class="page-link tabular-nums {% if p == current_page %}active{% endif %}"
            {% if p == current_page %}aria-current="page"{% endif %}>{{ p }}</a>
     {% endfor %}
     {% if current_page < total_pages %}
-        <a href="{{ url_for('manage_destinations', page=current_page+1, q=search_query or None, state=selected_state or None, category=selected_category or None) }}" class="page-link">Next &raquo;</a>
+        <a href="{{ url_for('manage_destinations', page=current_page+1, q=search_query or None, state=selected_state or None, category=selected_category or None, status=selected_status if selected_status != 'active' else None) }}" class="page-link">Next &raquo;</a>
     {% endif %}
 </nav>
 {% endif %}

@@ -19,10 +19,12 @@ def _get_saved_destination_ids(user):
     if not user:
         return set()
     try:
-        rows = fetch_all(
-            "SELECT destination_id FROM saved_destinations WHERE user_id = %s",
-            (user['user_id'],)
-        )
+        rows = fetch_all("""
+            SELECT sd.destination_id
+            FROM saved_destinations sd
+            INNER JOIN destination_core c ON sd.destination_id = c.destination_id
+            WHERE sd.user_id = %s AND c.is_active = 1
+        """, (user['user_id'],))
         return {int(r['destination_id']) for r in rows if isinstance(r, dict) and 'destination_id' in r}
     except Exception:
         return set()

@@ -100,13 +100,20 @@ def manage_destinations():
         search_query = request.args.get('q', '').strip()[:120]
         selected_state = request.args.get('state', '').strip()[:100]
         selected_category = request.args.get('category', '').strip()[:100]
+        selected_status = request.args.get('status', 'active').strip().lower()
+        if selected_status not in ('active', 'archived', 'all'):
+            selected_status = 'active'
         try:
             page = max(1, int(request.args.get('page', 1)))
         except (ValueError, TypeError):
             page = 1
         per_page = 20
 
-        where_clauses = ["c.is_active = 1"]
+        where_clauses = []
+        if selected_status == 'active':
+            where_clauses.append("c.is_active = 1")
+        elif selected_status == 'archived':
+            where_clauses.append("c.is_active = 0")
         params = []
         if search_query:
             where_clauses.append("(c.place_name LIKE %s OR c.locality_city LIKE %s OR c.state_ut LIKE %s)")
@@ -129,6 +136,7 @@ def manage_destinations():
 
         destinations = fetch_all(f"""
             SELECT c.serial_no, c.destination_id, c.place_name, c.locality_city, c.district, c.state_ut, c.category,
+                   c.is_active, c.exclusion_reason,
                    COUNT(DISTINCT s.trip_id) AS active_trip_count,
                    COUNT(DISTINCT s.stop_id) AS active_trip_stops,
                    MAX(CASE WHEN d.destination_id IS NOT NULL THEN 1 ELSE 0 END) AS has_details,
@@ -138,8 +146,8 @@ def manage_destinations():
             LEFT JOIN budget_estimates b ON c.destination_id = b.destination_id
             LEFT JOIN trip_plan_destinations s ON c.destination_id = s.destination_id
             {where_sql}
-            GROUP BY c.serial_no, c.destination_id, c.place_name, c.locality_city, c.district, c.state_ut, c.category
-            ORDER BY c.serial_no ASC, c.destination_id ASC
+            GROUP BY c.serial_no, c.destination_id, c.place_name, c.locality_city, c.district, c.state_ut, c.category, c.is_active, c.exclusion_reason
+            ORDER BY c.is_active DESC, c.serial_no ASC, c.destination_id ASC
             LIMIT %s OFFSET %s
         """, params + [per_page, offset])
 
@@ -154,6 +162,7 @@ def manage_destinations():
         """)
 
         total_destinations = fetch_one("SELECT COUNT(*) AS c FROM destination_core WHERE is_active = 1")['c']
+        archived_count = fetch_one("SELECT COUNT(*) AS c FROM destination_core WHERE is_active = 0")['c']
         total_states = fetch_one("SELECT COUNT(DISTINCT state_ut) AS c FROM destination_core WHERE is_active = 1")['c']
         total_details = fetch_one("""
             SELECT COUNT(*) AS c FROM destination_details d
@@ -173,6 +182,7 @@ def manage_destinations():
 
         admin_stats = {
             'total_destinations': total_destinations,
+            'archived_count': archived_count,
             'total_states': total_states,
             'total_categories': len(category_distribution),
             'total_details': total_details,
@@ -187,6 +197,7 @@ def manage_destinations():
             search_query=search_query,
             selected_state=selected_state,
             selected_category=selected_category,
+            selected_status=selected_status,
             states=states,
             categories=categories,
             category_distribution=category_distribution,
@@ -354,6 +365,7 @@ def destination_edit(destination_id):
 
 @admin_required
 def destination_delete(destination_id):
+    """Archives a destination (is_active=0, serial_no=NULL) instead of hard-deleting, keeping FK & CSV history safe."""
     try:
         trip_references = fetch_all("""
             SELECT DISTINCT t.trip_name
@@ -364,22 +376,60 @@ def destination_delete(destination_id):
         if trip_references:
             trips_str = ", ".join([f"'{r['trip_name']}'" for r in trip_references[:3]])
             flash(
-                f"Cannot delete destination: It is currently part of active trip plan(s) ({trips_str}). "
-                f"Please remove it from those itineraries before deleting it.",
+                f"Cannot archive destination: It is currently part of active trip plan(s) ({trips_str}). "
+                f"Please remove it from those itineraries before archiving it.",
                 "error"
             )
             return redirect(url_for('manage_destinations'))
 
-        dest = fetch_one("SELECT place_name FROM destination_core WHERE destination_id = %s", (destination_id,))
+        dest = fetch_one("SELECT place_name, is_active FROM destination_core WHERE destination_id = %s", (destination_id,))
         if dest:
-            execute_query("DELETE FROM destination_core WHERE destination_id = %s", (destination_id,))
-            current_app.logger.info("Admin deleted destination_id=%s", destination_id)
-            flash(f"Destination '{dest['place_name']}' was successfully deleted from the database.", "success")
+            if not dest.get('is_active', 1):
+                flash(f"Destination '{dest['place_name']}' is already archived.", "info")
+                return redirect(url_for('manage_destinations', status='archived'))
+            execute_query(
+                "UPDATE destination_core SET is_active = 0, serial_no = NULL, exclusion_reason = %s WHERE destination_id = %s",
+                ('Archived by administrator', destination_id),
+            )
+            current_app.logger.info("Admin archived destination_id=%s", destination_id)
+            flash(f"Destination '{dest['place_name']}' was archived and hidden from public listings. You can restore it anytime.", "success")
         return redirect(url_for('manage_destinations'))
     except Exception as e:
-        current_app.logger.error("Error deleting destination %s: %s", destination_id, type(e).__name__)
-        flash("An unexpected error occurred while deleting the destination.", "error")
+        current_app.logger.error("Error archiving destination %s: %s", destination_id, type(e).__name__)
+        flash("An unexpected error occurred while archiving the destination.", "error")
         return redirect(url_for('manage_destinations'))
+
+
+@admin_required
+def destination_restore(destination_id):
+    """Restores an archived destination back into the active catalogue with the next available serial_no."""
+    try:
+        dest = fetch_one("SELECT place_name, is_active FROM destination_core WHERE destination_id = %s", (destination_id,))
+        if not dest:
+            abort(404)
+        if dest.get('is_active'):
+            flash(f"Destination '{dest['place_name']}' is already active.", "info")
+            return redirect(url_for('manage_destinations'))
+        with get_db_cursor(commit=True) as cursor:
+            cursor.execute("SELECT COALESCE(MAX(serial_no), 0) + 1 AS next_sn FROM destination_core WHERE is_active = 1 FOR UPDATE")
+            row = cursor.fetchone()
+            next_sn = int(row['next_sn']) if isinstance(row, dict) and row.get('next_sn') else 1
+            cursor.execute(
+                "UPDATE destination_core SET is_active = 1, serial_no = %s, exclusion_reason = NULL WHERE destination_id = %s",
+                (next_sn, destination_id),
+            )
+        current_app.logger.info("Admin restored destination_id=%s serial_no=%s", destination_id, next_sn)
+        flash(f"Destination '{dest['place_name']}' was restored to the active catalogue (No. {next_sn}).", "success")
+        return redirect(url_for('manage_destinations', status='active'))
+    except DatabaseConnectionError:
+        current_app.logger.error("Admin destination_restore DB unavailable")
+        return render_template('errors/db_unavailable.html'), 503
+    except HTTPException:
+        raise
+    except Exception as e:
+        current_app.logger.error("Error restoring destination %s: %s", destination_id, type(e).__name__)
+        flash("An unexpected error occurred while restoring the destination.", "error")
+        return redirect(url_for('manage_destinations', status='archived'))
 
 
 @admin_required

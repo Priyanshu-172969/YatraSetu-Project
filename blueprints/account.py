@@ -42,7 +42,12 @@ def dashboard():
             INNER JOIN trip_plans t ON s.trip_id = t.trip_id
             WHERE t.user_id = %s
         """, (uid,))['c']
-        saved_count = fetch_one("SELECT COUNT(*) AS c FROM saved_destinations WHERE user_id = %s", (uid,))['c']
+        saved_count = fetch_one("""
+            SELECT COUNT(*) AS c
+            FROM saved_destinations sd
+            INNER JOIN destination_core c ON sd.destination_id = c.destination_id
+            WHERE sd.user_id = %s AND c.is_active = 1
+        """, (uid,))['c']
         planned_days_total = fetch_one(
             "SELECT COALESCE(SUM(planned_duration_days), 0) AS c FROM trip_plans WHERE user_id = %s",
             (uid,)
@@ -65,7 +70,7 @@ def dashboard():
                    c.serial_no, c.destination_id, c.place_name, c.locality_city, c.state_ut, c.category
             FROM saved_destinations sd
             INNER JOIN destination_core c ON sd.destination_id = c.destination_id
-            WHERE sd.user_id = %s
+            WHERE sd.user_id = %s AND c.is_active = 1
             ORDER BY sd.created_at DESC
             LIMIT 4
         """, (uid,))
@@ -169,7 +174,12 @@ def saved_places():
         page = 1
     per_page = 12
     try:
-        count_row = fetch_one("SELECT COUNT(*) AS c FROM saved_destinations WHERE user_id = %s", (uid,))
+        count_row = fetch_one("""
+            SELECT COUNT(*) AS c
+            FROM saved_destinations sd
+            INNER JOIN destination_core c ON sd.destination_id = c.destination_id
+            WHERE sd.user_id = %s AND c.is_active = 1
+        """, (uid,))
         total_matches = int(count_row['c']) if count_row and 'c' in count_row else 0
         total_pages = max(1, math.ceil(total_matches / per_page))
         if page > total_pages:
@@ -183,7 +193,7 @@ def saved_places():
             FROM saved_destinations sd
             INNER JOIN destination_core c ON sd.destination_id = c.destination_id
             LEFT JOIN destination_details d ON c.destination_id = d.destination_id
-            WHERE sd.user_id = %s
+            WHERE sd.user_id = %s AND c.is_active = 1
             ORDER BY sd.created_at DESC
             LIMIT %s OFFSET %s
         """, (uid, per_page, offset))
@@ -246,7 +256,12 @@ def toggle_saved(destination_id):
                     (uid, destination_id)
                 )
                 is_saved = True
-            cursor.execute("SELECT COUNT(*) AS c FROM saved_destinations WHERE user_id = %s", (uid,))
+            cursor.execute("""
+                SELECT COUNT(*) AS c
+                FROM saved_destinations sd
+                INNER JOIN destination_core c ON sd.destination_id = c.destination_id
+                WHERE sd.user_id = %s AND c.is_active = 1
+            """, (uid,))
             saved_count = cursor.fetchone()['c']
 
         if wants_json:

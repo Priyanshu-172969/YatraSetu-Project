@@ -47,6 +47,7 @@ from blueprints.admin import (
     destination_create,
     destination_delete,
     destination_edit,
+    destination_restore,
     manage_destinations,
     manage_legacy_trips,
 )
@@ -394,6 +395,7 @@ def create_app():
     flask_app.add_url_rule('/destinations/new', endpoint='destination_create', view_func=destination_create, methods=['GET', 'POST'])
     flask_app.add_url_rule('/destinations/<int:destination_id>/edit', endpoint='destination_edit', view_func=destination_edit, methods=['GET', 'POST'])
     flask_app.add_url_rule('/destinations/<int:destination_id>/delete', endpoint='destination_delete', view_func=destination_delete, methods=['POST'])
+    flask_app.add_url_rule('/destinations/<int:destination_id>/restore', endpoint='destination_restore', view_func=destination_restore, methods=['POST'])
     flask_app.add_url_rule('/manage/legacy-trips', endpoint='manage_legacy_trips', view_func=manage_legacy_trips)
     flask_app.add_url_rule('/manage/legacy-trips/<int:trip_id>/assign', endpoint='assign_legacy_trip', view_func=assign_legacy_trip, methods=['POST'])
     flask_app.add_url_rule('/manage/legacy-trips/<int:trip_id>/delete', endpoint='delete_legacy_trip', view_func=delete_legacy_trip, methods=['POST'])
