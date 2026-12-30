@@ -127,6 +127,36 @@ class TestPhaseAFixes(unittest.TestCase):
         self.assertIn('savedEmptyState', js)
         self.assertIn('data-saved-count', js)
 
+    def test_a6_sample_queries_sql_runs_cleanly_and_rolls_back(self):
+        import os
+        import db as real_db
+        from tests.db_test_guard import require_isolated_test_db
+        ok, info = require_isolated_test_db(real_db)
+        if not ok:
+            self.skipTest(f"Isolated test MySQL unavailable: {info}")
+        with open(os.path.join('sql', 'sample_queries.sql'), encoding='utf-8') as f:
+            sql_text = f.read()
+        # No uncommented USE statement
+        active_lines = [ln for ln in sql_text.splitlines() if ln.strip() and not ln.strip().startswith('--')]
+        self.assertFalse(any(ln.strip().upper().startswith('USE ') for ln in active_lines))
+        before_cnt = real_db.fetch_one("SELECT COUNT(*) AS c FROM destination_core")['c']
+        before_trip_cnt = real_db.fetch_one("SELECT COUNT(*) AS c FROM trip_plans")['c']
+        conn = real_db.get_db_connection(include_database=True)
+        try:
+            cur = conn.cursor()
+            statements = [s.strip() for s in '\n'.join(active_lines).split(';') if s.strip()]
+            for stmt in statements:
+                cur.execute(stmt)
+                if cur.with_rows:
+                    cur.fetchall()
+            cur.close()
+        finally:
+            conn.close()
+        after_cnt = real_db.fetch_one("SELECT COUNT(*) AS c FROM destination_core")['c']
+        after_trip_cnt = real_db.fetch_one("SELECT COUNT(*) AS c FROM trip_plans")['c']
+        self.assertEqual(before_cnt, after_cnt)
+        self.assertEqual(before_trip_cnt, after_trip_cnt)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -1,6 +1,6 @@
 -- ============================================================================
 -- YatraSetu: Sample SQL Queries for Educational Reference & DBMS Viva
--- Database: yatrasetu_db (MySQL 8.0+)
+-- Database: MySQL 8.0+ / 8.4+ (select your target database before running, e.g. via CLI or USE <your_db>;)
 -- Covers: CRUD (transaction-safe), INNER/LEFT/Multi-Table JOINs,
 --         COUNT/AVG/MIN/MAX/SUM, GROUP BY, HAVING, ORDER BY, Subqueries
 -- NOTE: All DML examples (INSERT, UPDATE, DELETE) are wrapped inside explicit
@@ -8,7 +8,8 @@
 --       permanently mutate existing data.
 -- ============================================================================
 
-USE yatrasetu_db;
+-- Select your target database before running, for example:
+--   mysql -u <user> -p <database_name> < sql/sample_queries.sql
 
 
 -- ----------------------------------------------------------------------------
@@ -28,8 +29,16 @@ ORDER BY place_name ASC;
 
 -- [INSERT] Safely demonstrate multi-table INSERT across destination_core and destination_details
 START TRANSACTION;
-INSERT INTO destination_core (place_name, locality_city, district, state_ut, category)
-VALUES ('Demo Heritage Site', 'Demo City', 'Demo District', 'Karnataka', 'Heritage');
+SET @demo_serial_no = (SELECT COALESCE(MAX(serial_no), 0) + 1 FROM destination_core WHERE is_active = 1);
+INSERT INTO destination_core (
+    serial_no, place_name, locality_city, district, state_ut,
+    category, is_active, phase, region_group, temple_tradition
+)
+VALUES (
+    @demo_serial_no, 'Demo Temple Site', 'Demo City', 'Demo District', 'Karnataka',
+    'Historic Temple', 1, 'Phase 3: Southern India', 'Southern India', 'Hindu - Shaiva'
+);
+SET @demo_dest_id = LAST_INSERT_ID();
 
 INSERT INTO destination_details (
     destination_id, description, best_time_to_visit, how_to_reach,
@@ -37,14 +46,14 @@ INSERT INTO destination_details (
     primary_official_source_url, supporting_source_urls, local_languages
 )
 VALUES (
-    LAST_INSERT_ID(),
+    @demo_dest_id,
     'Transaction-safe demonstration destination record.',
     'October to March',
     'Connected by state highway and regional railhead.',
-    'Main courtyard, museum wing',
+    'Main courtyard, carved mandapa',
     'Verify current fees with state tourism authority.',
     'Verify current hours with state tourism authority.',
-    'https://www.incredibleindia.gov.in/',
+    'https://www.incredibleindia.gov.in/en',
     'https://asi.nic.in/',
     'Kannada, English, Hindi'
 );
