@@ -70,6 +70,16 @@
             </select>
         </div>
 
+        <div class="form-group">
+            <label class="form-label" for="sortSelect">Sort By</label>
+            <select id="sortSelect" name="sort" class="form-control">
+                <option value="serial" {% if (selected_sort or 'serial') == 'serial' %}selected{% endif %}>Default Order</option>
+                <option value="name_asc" {% if selected_sort == 'name_asc' %}selected{% endif %}>Name (A–Z)</option>
+                <option value="name_desc" {% if selected_sort == 'name_desc' %}selected{% endif %}>Name (Z–A)</option>
+                <option value="state" {% if selected_sort == 'state' %}selected{% endif %}>State / UT</option>
+            </select>
+        </div>
+
         <button type="submit" class="btn btn-primary btn-pill">Filter</button>
         <button type="button" id="clearFiltersBtn" class="btn btn-secondary btn-pill">Clear</button>
     </form>
@@ -171,15 +181,16 @@
 
     {% if total_pages > 1 %}
         <nav class="pagination" aria-label="Destination pages">
+            {% set sort_arg = selected_sort if selected_sort and selected_sort != 'serial' else None %}
             {% if current_page > 1 %}
-                <a href="{{ url_for('destination_list', page=current_page-1, q=search_query or None, state=selected_state or None, category=selected_category or None, region=selected_region or None) }}" class="page-link">&laquo; Prev</a>
+                <a href="{{ url_for('destination_list', page=current_page-1, q=search_query or None, state=selected_state or None, category=selected_category or None, region=selected_region or None, sort=sort_arg) }}" class="page-link">&laquo; Prev</a>
             {% endif %}
 
             {% for p in pagination_window(current_page, total_pages) %}
                 {% if p is none %}
                     <span class="page-ellipsis" aria-hidden="true">&hellip;</span>
                 {% else %}
-                    <a href="{{ url_for('destination_list', page=p, q=search_query or None, state=selected_state or None, category=selected_category or None, region=selected_region or None) }}"
+                    <a href="{{ url_for('destination_list', page=p, q=search_query or None, state=selected_state or None, category=selected_category or None, region=selected_region or None, sort=sort_arg) }}"
                        class="page-link tabular-nums {% if p == current_page %}active{% endif %}"
                        {% if p == current_page %}aria-current="page"{% endif %}>
                         {{ p }}
@@ -188,7 +199,7 @@
             {% endfor %}
 
             {% if current_page < total_pages %}
-                <a href="{{ url_for('destination_list', page=current_page+1, q=search_query or None, state=selected_state or None, category=selected_category or None, region=selected_region or None) }}" class="page-link">Next &raquo;</a>
+                <a href="{{ url_for('destination_list', page=current_page+1, q=search_query or None, state=selected_state or None, category=selected_category or None, region=selected_region or None, sort=sort_arg) }}" class="page-link">Next &raquo;</a>
             {% endif %}
         </nav>
     {% endif %}

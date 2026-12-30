@@ -6,7 +6,7 @@ Registers core public endpoints without prefix so existing url_for() contracts r
 import math
 from datetime import datetime, timezone
 from flask import Blueprint, Response, abort, current_app, redirect, render_template, request, url_for
-from db import DatabaseConnectionError
+from db import DatabaseConnectionError, escape_like
 from services.auth_helpers import catalog_login_required, get_current_user
 from services.catalog_service import CURATED_COLLECTIONS, FAQS, REGION_MAP, get_collection_by_slug
 from services.db_proxy import fetch_all, fetch_one
@@ -294,6 +294,16 @@ def destination_list():
         selected_state = request.args.get('state', '').strip()[:100]
         selected_category = request.args.get('category', '').strip()[:100]
         selected_region = request.args.get('region', '').strip().lower()[:40]
+        selected_sort = request.args.get('sort', 'serial').strip().lower()[:20]
+        sort_clauses = {
+            'serial': 'c.serial_no ASC, c.destination_id ASC',
+            'name_asc': 'c.place_name ASC, c.destination_id ASC',
+            'name_desc': 'c.place_name DESC, c.destination_id ASC',
+            'state': 'c.state_ut ASC, c.place_name ASC, c.destination_id ASC',
+        }
+        if selected_sort not in sort_clauses:
+            selected_sort = 'serial'
+        order_sql = sort_clauses[selected_sort]
 
         selected_region_phase = ''
         selected_region_name = ''
@@ -325,8 +335,15 @@ def destination_list():
         params = []
 
         if search_query:
-            where_clauses.append("(c.place_name LIKE %s OR c.locality_city LIKE %s OR c.state_ut LIKE %s)")
-            params.extend([f"%{search_query}%", f"%{search_query}%", f"%{search_query}%"])
+            like_pat = f"%{escape_like(search_query)}%"
+            where_clauses.append(
+                "(c.place_name LIKE %s ESCAPE '\\\\' "
+                "OR c.locality_city LIKE %s ESCAPE '\\\\' "
+                "OR c.district LIKE %s ESCAPE '\\\\' "
+                "OR c.state_ut LIKE %s ESCAPE '\\\\' "
+                "OR c.category LIKE %s ESCAPE '\\\\')"
+            )
+            params.extend([like_pat, like_pat, like_pat, like_pat, like_pat])
 
         if selected_state:
             where_clauses.append("c.state_ut = %s")
@@ -357,7 +374,7 @@ def destination_list():
             FROM destination_core c
             LEFT JOIN destination_details d ON c.destination_id = d.destination_id
             {where_sql}
-            ORDER BY c.serial_no ASC, c.destination_id ASC
+            ORDER BY {order_sql}
             LIMIT %s OFFSET %s
         """
         destinations = fetch_all(dest_query, params + [per_page, offset])
@@ -379,6 +396,7 @@ def destination_list():
             selected_category=selected_category,
             selected_region=selected_region,
             selected_region_name=selected_region_name,
+            selected_sort=selected_sort,
             current_page=page,
             total_pages=total_pages,
             total_matches=total_matches,
@@ -422,14 +440,14 @@ def destination_detail(destination_id):
             )
             is_saved = bool(saved_row)
 
-        # Related destinations in same category (excluding self, limit 3)
+        # Related temples prefer same state first, then same category (excluding self, limit 3)
         related = fetch_all("""
             SELECT serial_no, destination_id, place_name, locality_city, state_ut, category
             FROM destination_core
-            WHERE is_active = 1 AND category = %s AND destination_id <> %s
-            ORDER BY serial_no ASC, destination_id ASC
+            WHERE is_active = 1 AND destination_id <> %s AND (state_ut = %s OR category = %s)
+            ORDER BY (state_ut = %s) DESC, (category = %s) DESC, serial_no ASC, destination_id ASC
             LIMIT 3
-        """, (destination['category'], destination_id))
+        """, (destination_id, destination['state_ut'], destination['category'], destination['state_ut'], destination['category']))
 
         return render_template(
             'destinations/detail.html',

@@ -7,7 +7,7 @@ import hmac
 import time
 from flask import abort, current_app, flash, redirect, render_template, request, session, url_for
 from werkzeug.exceptions import HTTPException
-from db import DatabaseConnectionError
+from db import DatabaseConnectionError, escape_like
 from services.auth_helpers import (
     admin_required,
     clear_admin_session,
@@ -117,8 +117,15 @@ def manage_destinations():
             where_clauses.append("c.is_active = 0")
         params = []
         if search_query:
-            where_clauses.append("(c.place_name LIKE %s OR c.locality_city LIKE %s OR c.state_ut LIKE %s)")
-            params.extend([f"%{search_query}%", f"%{search_query}%", f"%{search_query}%"])
+            like_pat = f"%{escape_like(search_query)}%"
+            where_clauses.append(
+                "(c.place_name LIKE %s ESCAPE '\\\\' "
+                "OR c.locality_city LIKE %s ESCAPE '\\\\' "
+                "OR c.district LIKE %s ESCAPE '\\\\' "
+                "OR c.state_ut LIKE %s ESCAPE '\\\\' "
+                "OR c.category LIKE %s ESCAPE '\\\\')"
+            )
+            params.extend([like_pat, like_pat, like_pat, like_pat, like_pat])
         if selected_state:
             where_clauses.append("c.state_ut = %s")
             params.append(selected_state)

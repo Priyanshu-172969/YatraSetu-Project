@@ -72,6 +72,12 @@ class DatabaseQueryError(Exception):
     pass
 
 
+def escape_like(value):
+    """Escapes MySQL LIKE wildcard characters (\\, %, _) so user input matches literally."""
+    s = str(value or '')
+    return s.replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_')
+
+
 def get_db_connection(include_database=True):
     """
     Returns a MySQL connection — pooled when targeting the application database,

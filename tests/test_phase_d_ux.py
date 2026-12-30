@@ -118,6 +118,46 @@ class TestPhaseDUX(unittest.TestCase):
         self.assertIn('page=34', html)
         self.assertNotIn('page=20', html)
 
+    def test_d7_escape_like_district_category_search_sort_and_related_state_first(self):
+        from db import escape_like
+        self.assertEqual(escape_like(r'100%_a\b'), r'100\%\_a\\b')
+        seen_sql = []
+        seen_params = []
+        def fake_all(sql, params=None):
+            seen_sql.append(sql)
+            seen_params.append(params)
+            return []
+        with patch('blueprints.public.fetch_all', side_effect=fake_all), \
+             patch('blueprints.public.fetch_one', return_value={'total': 0}):
+            res = self.client.get('/destinations?q=100%25_test&sort=name_desc')
+        self.assertEqual(res.status_code, 200)
+        list_idx = next(i for i, s in enumerate(seen_sql) if 'c.district LIKE' in s)
+        self.assertIn('c.category LIKE', seen_sql[list_idx])
+        self.assertIn("ESCAPE '\\\\'", seen_sql[list_idx])
+        self.assertIn('ORDER BY c.place_name DESC', seen_sql[list_idx])
+        self.assertIn(r'%100\%\_test%', seen_params[list_idx])
+
+        rel_sql = []
+        def fake_rel_all(sql, params=None):
+            rel_sql.append(sql)
+            return []
+        dest_row = {
+            'serial_no': 1, 'destination_id': 15, 'place_name': 'Kedarnath Temple',
+            'locality_city': 'Kedarnath', 'district': 'Rudraprayag',
+            'state_ut': 'Uttarakhand', 'category': 'Shaiva Temple',
+            'phase': 'Phase 1: Northern India', 'region_group': 'Northern India',
+            'temple_tradition': 'Hindu', 'description': 'Shrine',
+            'best_time_to_visit': '', 'how_to_reach': '', 'major_attractions': '',
+            'entry_fee_text': '', 'opening_hours_text': '',
+            'primary_official_source_url': 'https://badrinath-kedarnath.gov.in/',
+            'supporting_source_urls': '', 'local_languages': 'Hindi', 'has_budget': 1,
+        }
+        with patch('blueprints.public.fetch_one', return_value=dest_row), \
+             patch('blueprints.public.fetch_all', side_effect=fake_rel_all):
+            r_det = self.client.get('/destinations/15')
+        self.assertEqual(r_det.status_code, 200)
+        self.assertIn('ORDER BY (state_ut = %s) DESC', rel_sql[0])
+
 
 if __name__ == '__main__':
     unittest.main()

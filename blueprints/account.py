@@ -6,7 +6,7 @@ Every query is strictly scoped to the authenticated user_id.
 import math
 from datetime import datetime, timedelta, timezone
 from flask import Blueprint, abort, current_app, flash, jsonify, redirect, render_template, request, session, url_for
-from db import DatabaseConnectionError
+from db import DatabaseConnectionError, escape_like
 from services.auth_helpers import clear_user_session, ensure_csrf_token, get_current_user, has_recent_auth, record_recent_auth, user_login_required
 from services.db_proxy import fetch_all, fetch_one, get_db_cursor
 from services.email_service import (
@@ -124,8 +124,8 @@ def my_trips():
         where_clauses = ["t.user_id = %s"]
         params = [uid]
         if search_query:
-            where_clauses.append("t.trip_name LIKE %s")
-            params.append(f"%{search_query}%")
+            where_clauses.append("t.trip_name LIKE %s ESCAPE '\\\\'")
+            params.append(f"%{escape_like(search_query)}%")
         if selected_origin:
             where_clauses.append("t.starting_city = %s")
             params.append(selected_origin)
