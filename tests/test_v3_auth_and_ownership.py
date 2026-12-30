@@ -298,7 +298,10 @@ class TestV3AuthHeadersSEOAndIsolation(unittest.TestCase):
                 })
                 self.assertEqual(resp.status_code, 302)
                 self.assertIn('/auth/error', resp.headers['Location'])
-                self.assertIn('already+exists', resp.headers['Location'])
+                self.assertIn('code=account_exists', resp.headers['Location'])
+                err_page = self.client.get(resp.headers['Location'])
+                self.assertEqual(err_page.status_code, 200)
+                self.assertIn('An account already exists', err_page.get_data(as_text=True))
 
     def test_user_b_cannot_view_user_a_trip(self):
         user_b = {'user_id': 20, 'display_name': 'User B', 'email': 'b@example.com', 'email_verified': 1, 'is_active': 1, 'session_version': 1, 'has_password': 1}
