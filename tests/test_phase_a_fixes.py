@@ -75,6 +75,22 @@ class TestPhaseAFixes(unittest.TestCase):
         for q in saved_queries:
             self.assertIn('is_active = 1', q)
 
+    def test_a3_non_ascii_csrf_and_admin_login_return_4xx_not_500(self):
+        csrf_app = create_app()
+        csrf_app.config['TESTING'] = True
+        csrf_app.config['WTF_CSRF_ENABLED'] = True
+        csrf_app.config['ADMIN_USERNAME'] = 'admin'
+        csrf_app.config['ADMIN_PASSWORD_HASH'] = generate_password_hash('AdminPass!2026')
+        c = csrf_app.test_client()
+        with c.session_transaction() as sess:
+            sess['_csrf_token'] = 'ascii-csrf-token-123'
+        resp = c.post('/login', data={'csrf_token': 'नॉन-आस्की-टोकन', 'email': 'a@b.com', 'password': 'x'})
+        self.assertEqual(resp.status_code, 400)
+
+        # Non-ASCII admin username must return 401, never 500
+        resp2 = c.post('/admin/login', data={'csrf_token': 'ascii-csrf-token-123', 'username': 'प्रशासक', 'password': 'wrong'})
+        self.assertEqual(resp2.status_code, 401)
+
 
 if __name__ == '__main__':
     unittest.main()

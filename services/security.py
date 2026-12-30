@@ -122,7 +122,7 @@ def hash_token(raw_token):
 
 
 def constant_time_equal(a, b):
-    return hmac.compare_digest(str(a or ''), str(b or ''))
+    return hmac.compare_digest(str(a or '').encode('utf-8'), str(b or '').encode('utf-8'))
 
 
 def is_safe_redirect_url(target):

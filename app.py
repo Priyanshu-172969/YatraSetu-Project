@@ -264,7 +264,10 @@ def create_app():
                 return
             token = request.form.get('csrf_token') or request.headers.get('X-CSRF-Token')
             session_token = session.get('_csrf_token')
-            if not token or not session_token or not hmac.compare_digest(str(token), str(session_token)):
+            if not token or not session_token or not hmac.compare_digest(
+                str(token).encode('utf-8'),
+                str(session_token).encode('utf-8'),
+            ):
                 flask_app.logger.warning("CSRF validation failed for %s %s", request.method, request.path)
                 abort(400, description="Your form session expired or could not be verified. Please refresh the page and try again.")
 

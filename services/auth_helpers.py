@@ -48,7 +48,7 @@ def is_admin_session_valid():
     expected_fp = compute_admin_fingerprint()
     stored_fp = session.get('admin_cred_fp')
     if stored_fp:
-        if not hmac.compare_digest(str(stored_fp), expected_fp):
+        if not hmac.compare_digest(str(stored_fp).encode('utf-8'), str(expected_fp).encode('utf-8')):
             clear_admin_session()
             return False
     elif not current_app.config.get('TESTING'):

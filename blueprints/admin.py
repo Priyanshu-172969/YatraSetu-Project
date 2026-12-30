@@ -56,7 +56,7 @@ def admin_login():
         expected_user = (current_app.config.get('ADMIN_USERNAME') or '').strip()
         expected_hash = (current_app.config.get('ADMIN_PASSWORD_HASH') or '').strip()
 
-        user_matches = hmac.compare_digest(username, expected_user)
+        user_matches = hmac.compare_digest(username.encode('utf-8'), expected_user.encode('utf-8'))
         pass_matches = verify_password(expected_hash, password)
 
         if user_matches and pass_matches:
