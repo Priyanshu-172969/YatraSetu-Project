@@ -84,6 +84,20 @@ class TestPhaseDUX(unittest.TestCase):
             self.assertNotIn(label, disc)
             self.assertNotIn(label, col)
 
+    def test_d5_mobile_auth_order_tab_nav_and_filter_toggle(self):
+        with open('static/css/v3.css', encoding='utf-8') as f:
+            css = f.read()
+        self.assertIn('order: 1;', css)
+        self.assertIn('order: 2;', css)
+        self.assertIn('flex-wrap: nowrap;', css)
+        self.assertIn('overflow-x: auto;', css)
+        self.assertIn('.filter-mobile-toggle', css)
+        with patch('blueprints.public.fetch_all', return_value=[]), \
+             patch('blueprints.public.fetch_one', return_value={'total': 0}):
+            html = self.client.get('/destinations').get_data(as_text=True)
+        self.assertIn('id="explorerFilterToggle"', html)
+        self.assertIn('aria-controls="explorerFilterPanel"', html)
+
 
 if __name__ == '__main__':
     unittest.main()

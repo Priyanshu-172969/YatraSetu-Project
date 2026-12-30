@@ -873,5 +873,35 @@
                 });
             mountCombobox(inputEl, opts, null, true);
         });
+
+        // 13. Mobile Collapsible Destination Filters (D5)
+        const filterToggleBtn = document.getElementById('explorerFilterToggle');
+        const filterPanel = document.getElementById('explorerFilterPanel');
+        if (filterToggleBtn && filterPanel) {
+            const hasActive = filterToggleBtn.getAttribute('data-has-active-filters') === 'true';
+            const mobileMq = window.matchMedia ? window.matchMedia('(max-width: 768px)') : null;
+
+            function syncFilterState() {
+                const isMobile = Boolean(mobileMq && mobileMq.matches);
+                if (!isMobile) {
+                    filterPanel.classList.remove('is-mobile-collapsed');
+                    filterToggleBtn.setAttribute('aria-expanded', 'true');
+                }
+            }
+
+            if (mobileMq && mobileMq.matches && !hasActive) {
+                filterPanel.classList.add('is-mobile-collapsed');
+                filterToggleBtn.setAttribute('aria-expanded', 'false');
+            }
+
+            filterToggleBtn.addEventListener('click', function () {
+                const collapsed = filterPanel.classList.toggle('is-mobile-collapsed');
+                filterToggleBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+            });
+
+            if (mobileMq && typeof mobileMq.addEventListener === 'function') {
+                mobileMq.addEventListener('change', syncFilterState);
+            }
+        }
     });
 })();

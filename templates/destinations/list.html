@@ -16,7 +16,15 @@
 </div>
 
 <!-- Search & Filter Bar -->
-<div class="filter-panel">
+<button type="button"
+        id="explorerFilterToggle"
+        class="btn btn-secondary btn-pill btn-sm filter-mobile-toggle"
+        aria-expanded="true"
+        aria-controls="explorerFilterPanel"
+        data-has-active-filters="{{ 'true' if (search_query or selected_state or selected_category or selected_region) else 'false' }}">
+    Filters{% if search_query or selected_state or selected_category or selected_region %} (Active){% endif %}
+</button>
+<div id="explorerFilterPanel" class="filter-panel">
     <form method="GET" action="{{ url_for('destination_list') }}" class="filter-form filter-form--v3">
         <div class="form-group">
             <label class="form-label" for="searchInput">Search Place, City or State</label>

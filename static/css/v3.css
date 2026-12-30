@@ -3666,14 +3666,20 @@ select.form-control {
   }
   .account-nav-list {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
     gap: 0.35rem;
+    padding-bottom: 0.25rem;
   }
   .account-nav-list a {
     margin-inline: 0;
     padding: 0.45rem 0.85rem;
     border-left: 0;
     border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
   .account-nav-list a.active {
     border-bottom-color: var(--ys-verm-400);
@@ -3685,7 +3691,29 @@ select.form-control {
   .auth-split-shell {
     grid-template-columns: 1fr;
   }
+  .auth-split-main {
+    order: 1;
+  }
+  .auth-split-aside {
+    order: 2;
+  }
   .nav-auth-divider {
+    display: none;
+  }
+}
+
+.filter-mobile-toggle {
+  display: none;
+  margin-bottom: 0.75rem;
+}
+
+@media (max-width: 768px) {
+  .filter-mobile-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .filter-panel.is-mobile-collapsed {
     display: none;
   }
 }
