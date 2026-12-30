@@ -10,7 +10,8 @@ import hmac
 import json
 import os
 from urllib.parse import urlparse
-from flask import Flask, abort, render_template, request, session
+from flask import Flask, abort, jsonify, render_template, request, send_from_directory, session
+from werkzeug.middleware.proxy_fix import ProxyFix
 from config import Config
 from db import (
     DatabaseConnectionError,
@@ -263,6 +264,16 @@ def create_app():
     flask_app = Flask(__name__)
     flask_app.config.from_object(Config)
 
+    # Trust reverse-proxy forwarded headers only when explicitly configured (F1)
+    proxy_hops = int(flask_app.config.get('TRUSTED_PROXY_COUNT', 0) or 0)
+    if proxy_hops > 0:
+        flask_app.wsgi_app = ProxyFix(
+            flask_app.wsgi_app,
+            x_for=proxy_hops,
+            x_proto=proxy_hops,
+            x_host=proxy_hops,
+        )
+
     # Register Jinja globals & filters
     flask_app.jinja_env.globals['csrf_token'] = generate_csrf_token
     flask_app.jinja_env.globals['get_destination_image'] = get_destination_image
@@ -340,9 +351,15 @@ def create_app():
             return response
         if response.mimetype not in _compressible_mimetypes:
             return response
+        old_iter = response.response if response.direct_passthrough else None
         if response.direct_passthrough:
             response.direct_passthrough = False
-        raw = response.get_data()
+        try:
+            raw = response.get_data()
+        finally:
+            close_fn = getattr(old_iter, 'close', None)
+            if callable(close_fn):
+                close_fn()
         if len(raw) < 512:
             return response
         compressed = gzip.compress(raw, compresslevel=5)
@@ -510,6 +527,24 @@ def create_app():
     flask_app.add_url_rule('/manage/budgets/new', endpoint='budget_create', view_func=budget_create, methods=['GET', 'POST'])
     flask_app.add_url_rule('/manage/budgets/<int:budget_id>/edit', endpoint='budget_edit', view_func=budget_edit, methods=['GET', 'POST'])
     flask_app.add_url_rule('/manage/budgets/<int:budget_id>/delete', endpoint='budget_delete', view_func=budget_delete, methods=['POST'])
+
+    @flask_app.route('/healthz')
+    def healthz():
+        try:
+            row = fetch_one("SELECT 1 AS ok")
+            if row and row.get('ok') == 1:
+                return jsonify({'status': 'ok'}), 200
+        except Exception:
+            pass
+        return jsonify({'status': 'unavailable'}), 503
+
+    @flask_app.route('/favicon.ico')
+    def favicon():
+        return send_from_directory(
+            os.path.join(flask_app.static_folder, 'images'),
+            'favicon.ico',
+            mimetype='image/x-icon',
+        )
 
     return flask_app
 
