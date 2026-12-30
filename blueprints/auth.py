@@ -371,9 +371,13 @@ def login():
         password = request.form.get('password') or ''
         submitted_email = email
 
-        if not check_and_consume('user_login_ip', client_ip, limit=10, window_seconds=300) or (
-            email and not check_and_consume('user_login_email', email, limit=6, window_seconds=300)
-        ):
+        ip_ok = check_and_consume('user_login_ip', client_ip, limit=20, window_seconds=300)
+        email_ip_ok = True
+        email_ok = True
+        if email:
+            email_ip_ok = check_and_consume('user_login_email_ip', f"{email}:{client_ip}", limit=6, window_seconds=300)
+            email_ok = check_and_consume('user_login_email', email, limit=20, window_seconds=900)
+        if not ip_ok or not email_ip_ok or not email_ok:
             current_app.logger.warning("User login rate limited for subnet=%s email=%s", mask_ip(client_ip), mask_email(email))
             flash("Too many failed sign-in attempts. Please wait a few minutes and try again.", "error")
             return render_template('auth/login.html', submitted_email=submitted_email, next_url=safe_next, **_oauth_context()), 429
@@ -412,7 +416,7 @@ def login():
             flash("Please verify your email address before signing in. You can request a new verification link.", "warning")
             return render_template('auth/verify_email.html', prefill_email=email, **_oauth_context()), 403
 
-        reset_limit('user_login_ip', client_ip)
+        reset_limit('user_login_email_ip', f"{email}:{client_ip}")
         reset_limit('user_login_email', email)
 
         try:

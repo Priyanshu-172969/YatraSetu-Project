@@ -141,6 +141,36 @@ class TestPhaseBSecurity(unittest.TestCase):
         self.assertEqual(dispatched[0][0], 'send_security_notice_email')
         self.assertEqual(dispatched[0][1][0], 'priya@example.com')
 
+    def test_b4_login_rate_limit_does_not_lock_other_ip(self):
+        from services.rate_limit import _MEM_BUCKETS
+        _MEM_BUCKETS.clear()
+        pw_hash = generate_password_hash('ValidPass123!')
+        user_row = dict(self.user, password_hash=pw_hash)
+        with patch('blueprints.auth.fetch_one', return_value=user_row), \
+             patch('blueprints.auth.get_db_cursor'):
+            # Attacker on IP-A burns 6 wrong attempts and gets throttled
+            for _ in range(6):
+                r = self.client.post(
+                    '/login',
+                    data={'email': 'priya@example.com', 'password': 'wrong'},
+                    environ_base={'REMOTE_ADDR': '198.51.100.10'},
+                )
+                self.assertEqual(r.status_code, 401)
+            r_blocked = self.client.post(
+                '/login',
+                data={'email': 'priya@example.com', 'password': 'ValidPass123!'},
+                environ_base={'REMOTE_ADDR': '198.51.100.10'},
+            )
+            self.assertEqual(r_blocked.status_code, 429)
+
+            # Legitimate user on IP-B can still sign in cleanly
+            r_victim = self.client.post(
+                '/login',
+                data={'email': 'priya@example.com', 'password': 'ValidPass123!'},
+                environ_base={'REMOTE_ADDR': '203.0.113.25'},
+            )
+            self.assertEqual(r_victim.status_code, 302)
+
 
 if __name__ == '__main__':
     unittest.main()
