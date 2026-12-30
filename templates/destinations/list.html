@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "partials/_media.html" import responsive_img %}
 
 {% block title %}Explore Indian Destinations — YatraSetu{% endblock %}
 {% block meta_description %}Search and filter {{ catalog_total_count or 'curated' }} Indian destinations by region, State/UT, and travel category with verified sources and 3-city budget links.{% endblock %}
@@ -121,7 +122,7 @@
                 <div class="card-media">
                     {% if img_meta %}
                         <a href="{{ url_for('destination_detail', destination_id=dest.destination_id) }}" aria-label="View {{ dest.place_name }}">
-                            <img src="{{ url_for('static', filename=img_meta.path) }}" alt="{{ dest.place_name }}" loading="lazy" decoding="async">
+                            {{ responsive_img(img_meta, dest.place_name, sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 33vw", lazy=true) }}
                         </a>
                     {% else %}
                         <a href="{{ url_for('destination_detail', destination_id=dest.destination_id) }}" class="card-media-fallback" aria-label="View {{ dest.place_name }}">

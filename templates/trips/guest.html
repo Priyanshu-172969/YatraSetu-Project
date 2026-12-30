@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "partials/_media.html" import responsive_img %}
 {% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 
 {% block title %}Private Trip Planner — YatraSetu{% endblock %}
@@ -9,7 +10,7 @@
     {% set planner_photo = 3 | destination_image %}
     <aside class="auth-split-aside">
         {% if planner_photo %}
-            <img src="{{ url_for('static', filename=planner_photo.path) }}" alt="" class="auth-split-aside__bg" fetchpriority="high" decoding="async">
+            {{ responsive_img(planner_photo, "", sizes="(max-width: 960px) 100vw, 45vw", css_class="auth-split-aside__bg", lazy=false, fetchpriority="high") }}
         {% endif %}
         <div class="auth-split-aside__scrim" aria-hidden="true"></div>
         <div>

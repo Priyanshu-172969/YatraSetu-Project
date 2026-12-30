@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "partials/_media.html" import responsive_img %}
 {% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 
 {% block title %}Saved Destinations — YatraSetu{% endblock %}
@@ -25,7 +26,7 @@
                         <div class="card-media">
                             {% if img_meta %}
                                 <a href="{{ url_for('destination_detail', destination_id=dest.destination_id) }}">
-                                    <img src="{{ url_for('static', filename=img_meta.path) }}" alt="{{ dest.place_name }}" loading="lazy" decoding="async">
+                                    {{ responsive_img(img_meta, dest.place_name, sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 33vw", lazy=true) }}
                                 </a>
                             {% else %}
                                 <a href="{{ url_for('destination_detail', destination_id=dest.destination_id) }}" class="card-media-fallback">

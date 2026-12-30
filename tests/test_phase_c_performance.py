@@ -56,6 +56,35 @@ class TestPhaseCPerformance(unittest.TestCase):
         self.assertEqual(len(fetch_one_calls), 1)
         self.assertEqual(len(fetch_all_calls), 4)
 
+    def test_c2_cards_and_collections_emit_responsive_webp_srcset(self):
+        self.app.config['LOGIN_REQUIRED_FOR_CATALOG'] = False
+        sample = [{
+            'serial_no': 1, 'destination_id': 15, 'place_name': 'Kedarnath Temple',
+            'locality_city': 'Kedarnath', 'district': 'Rudraprayag',
+            'state_ut': 'Uttarakhand', 'category': 'Shaiva Temple', 'description': 'Sacred Himalayan shrine.',
+        }]
+        with patch('blueprints.public.fetch_all', return_value=sample), \
+             patch('blueprints.public.fetch_one', return_value={'total': 1}):
+            r_list = self.client.get('/destinations')
+        self.assertEqual(r_list.status_code, 200)
+        html_list = r_list.get_data(as_text=True)
+        self.assertIn('.webp 400w', html_list)
+        self.assertIn('.webp 800w', html_list)
+        self.assertIn('loading="lazy"', html_list)
+
+        with patch('blueprints.public.fetch_all', return_value=sample):
+            r_col = self.client.get('/collections')
+        self.assertEqual(r_col.status_code, 200)
+        self.assertIn('.webp 400w', r_col.get_data(as_text=True))
+
+        with patch('blueprints.public.fetch_one', return_value=sample[0]), \
+             patch('blueprints.public.fetch_all', return_value=[]):
+            r_det = self.client.get('/destinations/15')
+        self.assertEqual(r_det.status_code, 200)
+        html_det = r_det.get_data(as_text=True)
+        self.assertIn('.webp 800w', html_det)
+        self.assertIn('fetchpriority="high"', html_det)
+
 
 if __name__ == '__main__':
     unittest.main()

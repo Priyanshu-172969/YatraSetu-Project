@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "partials/_media.html" import responsive_img %}
 {% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 
 {% block title %}Sign In — YatraSetu{% endblock %}
@@ -9,7 +10,7 @@
 <section class="auth-split-shell" aria-labelledby="loginHeading">
     <aside class="auth-split-aside">
         {% if aside_photo %}
-            <img src="{{ url_for('static', filename=aside_photo.path) }}" alt="" class="auth-split-aside__bg" decoding="async">
+            {{ responsive_img(aside_photo, "", sizes="(max-width: 960px) 100vw, 45vw", css_class="auth-split-aside__bg", lazy=false) }}
         {% endif %}
         <div class="auth-split-aside__scrim" aria-hidden="true"></div>
         <div>

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "partials/_media.html" import responsive_img %}
 
 {% block title %}{{ destination.place_name }} — YatraSetu{% endblock %}
 {% block meta_description %}{{ (destination.description or (destination.place_name + ' travel guide with logistics, official sources, and indicative city budgets.')) | truncate(155, False, '...') }}{% endblock %}
@@ -79,11 +80,7 @@
 
 {% if dest_image %}
     <div class="detail-hero-media">
-        <img src="{{ url_for('static', filename=dest_image.path) }}"
-             alt="{{ destination.place_name }}"
-             class="detail-hero-img"
-             fetchpriority="high"
-             decoding="async">
+        {{ responsive_img(dest_image, destination.place_name, sizes="(max-width: 960px) 100vw, 1120px", css_class="detail-hero-img", lazy=false, fetchpriority="high") }}
         <div class="detail-img-credit">
             <span>Photograph: <strong>{{ dest_image.artist }}</strong></span>
             <span>
