@@ -85,7 +85,7 @@ class TestPhaseDUX(unittest.TestCase):
             self.assertNotIn(label, col)
 
     def test_d5_mobile_auth_order_tab_nav_and_filter_toggle(self):
-        with open('static/css/v3.css', encoding='utf-8') as f:
+        with open('static/css/style.css', encoding='utf-8') as f:
             css = f.read()
         self.assertIn('order: 1;', css)
         self.assertIn('order: 2;', css)
@@ -225,7 +225,7 @@ class TestPhaseDUX(unittest.TestCase):
             self.assertNotIn('oauth-divider', html)
 
     def test_d11_collection_card_contrast_and_line_clamp(self):
-        with open('static/css/v3.css', encoding='utf-8') as f:
+        with open('static/css/style.css', encoding='utf-8') as f:
             css = f.read()
         self.assertIn('-webkit-line-clamp: 3;', css)
         block_start = css.index('.collection-card__eyebrow {')
@@ -258,7 +258,7 @@ class TestPhaseDUX(unittest.TestCase):
         self.assertIn('aria-valuemax="3"', html)
         self.assertIn('over-allocated by 2 days', html)
 
-        with open('static/css/v3.css', encoding='utf-8') as f:
+        with open('static/css/style.css', encoding='utf-8') as f:
             self.assertIn('@media print', f.read())
 
 

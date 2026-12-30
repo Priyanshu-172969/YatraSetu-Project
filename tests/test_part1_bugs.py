@@ -128,10 +128,10 @@ class TestPart1BugFixes(unittest.TestCase):
 
     def test_invalid_form_control_css_preserves_background_image(self):
         """Item 5: .form-control[aria-invalid="true"] must use background-color, not shorthand background."""
-        css_path = os.path.join(app.root_path, 'static', 'css', 'v3.css')
+        css_path = os.path.join(app.root_path, 'static', 'css', 'style.css')
         with open(css_path, 'r', encoding='utf-8') as f:
             css = f.read()
-        idx = css.find('.form-control[aria-invalid="true"]')
+        idx = css.rfind('.form-control[aria-invalid="true"]')
         self.assertNotEqual(idx, -1)
         block = css[idx:css.find('}', idx)]
         self.assertIn('background-color:', block)
