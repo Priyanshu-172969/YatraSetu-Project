@@ -198,6 +198,21 @@ class TestPhaseDUX(unittest.TestCase):
         with open('static/js/main.js', encoding='utf-8') as f:
             self.assertIn('data-submitting', f.read().replace('dataset.submitting', 'data-submitting'))
 
+    def test_d9_account_trips_redirects_to_unified_trips_view(self):
+        user = {
+            'user_id': 11, 'display_name': 'Priya', 'email': 'p@example.com',
+            'email_verified': 1, 'is_active': 1, 'session_version': 1, 'has_password': 1,
+        }
+        with self.client.session_transaction() as sess:
+            sess['user_id'] = 11
+            sess['user_session_version'] = 1
+        with patch('services.auth_helpers.fetch_one', return_value=user):
+            resp = self.client.get('/account/trips?q=Kashi&origin=New+Delhi&page=2', follow_redirects=False)
+        self.assertEqual(resp.status_code, 302)
+        self.assertIn('/trips?', resp.headers['Location'])
+        self.assertIn('q=Kashi', resp.headers['Location'])
+        self.assertIn('page=2', resp.headers['Location'])
+
 
 if __name__ == '__main__':
     unittest.main()

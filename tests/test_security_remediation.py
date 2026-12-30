@@ -316,9 +316,9 @@ class TestCachingLimitsAndPagination(unittest.TestCase):
             'total_stops': 0, 'total_allocated_days': 0,
         }
         with patch('services.auth_helpers.fetch_one', return_value=user), \
-             patch('blueprints.account.fetch_one', return_value={'c': 25}), \
-             patch('blueprints.account.fetch_all', side_effect=[[sample_trip], [{'starting_city': 'New Delhi'}]]):
-            r_trips = self.client.get('/account/trips?page=1')
+             patch('blueprints.trips.fetch_one', return_value={'c': 25}), \
+             patch('blueprints.trips.fetch_all', side_effect=[[{'starting_city': 'New Delhi'}], [sample_trip], [{'starting_city': 'New Delhi'}]]):
+            r_trips = self.client.get('/trips?page=1')
             self.assertEqual(r_trips.status_code, 200)
             self.assertIn(b'aria-label="My trips pages"', r_trips.data)
 

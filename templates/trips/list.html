@@ -46,7 +46,29 @@
     <div>
         <div class="card-header-bar mb-3">
             <h2 class="section-heading mb-1">Saved Itineraries</h2>
-            <span class="badge badge-default tabular-nums">{{ trips|length }} Plan{% if trips|length != 1 %}s{% endif %}</span>
+            <span class="badge badge-default tabular-nums">{{ total_matches if total_matches is defined else trips|length }} Plan{% if (total_matches if total_matches is defined else trips|length) != 1 %}s{% endif %}</span>
+        </div>
+
+        <div class="filter-panel mb-3">
+            <form method="GET" action="{{ url_for('trip_list') }}" class="filter-form">
+                <div class="form-group">
+                    <label class="form-label" for="tripSearchInput">Search Trip Name</label>
+                    <input type="text" id="tripSearchInput" name="q" class="form-control" value="{{ search_query or '' }}" placeholder="Search your itineraries...">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="tripOriginFilter">Starting Hub</label>
+                    <select id="tripOriginFilter" name="origin" class="form-control">
+                        <option value="">All Hubs</option>
+                        {% for city in (origins or starting_cities) %}
+                            <option value="{{ city }}" {% if selected_origin == city %}selected{% endif %}>{{ city }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-filter-actions">
+                    <button type="submit" class="btn btn-primary btn-pill">Filter</button>
+                    <a href="{{ url_for('trip_list') }}" class="btn btn-secondary btn-pill">Reset</a>
+                </div>
+            </form>
         </div>
 
         {% if trips %}
@@ -137,6 +159,25 @@
                     </article>
                 {% endfor %}
             </div>
+            {% if total_pages is defined and total_pages > 1 %}
+                <nav class="pagination" aria-label="My trips pages">
+                    {% if current_page > 1 %}
+                        <a href="{{ url_for('trip_list', page=current_page - 1, q=search_query or None, origin=selected_origin or None) }}" class="page-link">&laquo; Prev</a>
+                    {% endif %}
+                    {% for p in pagination_window(current_page, total_pages) %}
+                        {% if p is none %}
+                            <span class="page-ellipsis" aria-hidden="true">&hellip;</span>
+                        {% else %}
+                            <a href="{{ url_for('trip_list', page=p, q=search_query or None, origin=selected_origin or None) }}"
+                               class="page-link tabular-nums {% if p == current_page %}active{% endif %}"
+                               {% if p == current_page %}aria-current="page"{% endif %}>{{ p }}</a>
+                        {% endif %}
+                    {% endfor %}
+                    {% if current_page < total_pages %}
+                        <a href="{{ url_for('trip_list', page=current_page + 1, q=search_query or None, origin=selected_origin or None) }}" class="page-link">Next &raquo;</a>
+                    {% endif %}
+                </nav>
+            {% endif %}
         {% else %}
             <div class="empty-state">
                 <h3 class="empty-state-title">No Trip Plans Created Yet</h3>

@@ -6,7 +6,7 @@ Every query is strictly scoped to the authenticated user_id.
 import math
 from datetime import datetime, timedelta, timezone
 from flask import Blueprint, abort, current_app, flash, jsonify, redirect, render_template, request, session, url_for
-from db import DatabaseConnectionError, escape_like
+from db import DatabaseConnectionError
 from services.auth_helpers import clear_user_session, ensure_csrf_token, get_current_user, has_recent_auth, record_recent_auth, user_login_required
 from services.db_proxy import fetch_all, fetch_one, get_db_cursor
 from services.email_service import (
@@ -110,63 +110,18 @@ def dashboard():
 @account_bp.route('/trips')
 @user_login_required
 def my_trips():
-    user = get_current_user()
-    uid = user['user_id']
-    search_query = (request.args.get('q') or '').strip()[:120]
-    selected_origin = (request.args.get('origin') or '').strip()[:100]
-    try:
-        page = max(1, int(request.args.get('page', 1)))
-    except (ValueError, TypeError):
-        page = 1
-    per_page = 12
-
-    try:
-        where_clauses = ["t.user_id = %s"]
-        params = [uid]
-        if search_query:
-            where_clauses.append("t.trip_name LIKE %s ESCAPE '\\\\'")
-            params.append(f"%{escape_like(search_query)}%")
-        if selected_origin:
-            where_clauses.append("t.starting_city = %s")
-            params.append(selected_origin)
-
-        where_sql = "WHERE " + " AND ".join(where_clauses)
-        count_row = fetch_one(f"SELECT COUNT(*) AS c FROM trip_plans t {where_sql}", params)
-        total_matches = int(count_row['c']) if count_row and 'c' in count_row else 0
-        total_pages = max(1, math.ceil(total_matches / per_page))
-        if page > total_pages:
-            page = total_pages
-        offset = (page - 1) * per_page
-
-        trips = fetch_all(f"""
-            SELECT t.trip_id, t.trip_name, t.starting_city, t.planned_duration_days, t.notes,
-                   t.created_at, t.updated_at, COUNT(s.stop_id) AS total_stops,
-                   COALESCE(SUM(s.planned_days), 0) AS total_allocated_days
-            FROM trip_plans t
-            LEFT JOIN trip_plan_destinations s ON t.trip_id = s.trip_id
-            {where_sql}
-            GROUP BY t.trip_id, t.trip_name, t.starting_city, t.planned_duration_days, t.notes, t.created_at, t.updated_at
-            ORDER BY t.updated_at DESC, t.trip_id DESC
-            LIMIT %s OFFSET %s
-        """, params + [per_page, offset])
-
-        origins = [r['starting_city'] for r in fetch_all(
-            "SELECT DISTINCT starting_city FROM budget_estimates ORDER BY starting_city ASC"
-        )]
-        return render_template(
-            'account/trips.html',
-            account_user=user,
-            trips=trips,
-            origins=origins,
-            search_query=search_query,
-            selected_origin=selected_origin,
-            current_page=page,
-            total_pages=total_pages,
-            total_matches=total_matches,
-        )
-    except DatabaseConnectionError as e:
-        current_app.logger.error("Account DB unavailable: %s", type(e).__name__)
-        return render_template('errors/db_unavailable.html'), 503
+    """Unified trip list lives at /trips; preserve endpoint and forward filters cleanly."""
+    params = {}
+    q = (request.args.get('q') or '').strip()[:120]
+    origin = (request.args.get('origin') or '').strip()[:100]
+    page = (request.args.get('page') or '').strip()
+    if q:
+        params['q'] = q
+    if origin:
+        params['origin'] = origin
+    if page:
+        params['page'] = page
+    return redirect(url_for('trip_list', **params))
 
 
 @account_bp.route('/saved')

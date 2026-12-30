@@ -4,9 +4,10 @@ Guests visiting /trips see an informative public overview with Sign In / Sign Up
 Every create/view/edit/delete/stop route requires authentication AND enforces strict user_id ownership.
 """
 
+import math
 from flask import abort, current_app, flash, redirect, render_template, request, session, url_for
 from werkzeug.exceptions import HTTPException
-from db import DatabaseConnectionError
+from db import DatabaseConnectionError, escape_like
 from services.auth_helpers import catalog_login_required, get_current_user, user_login_required
 from services.db_proxy import execute_query, fetch_all, fetch_one, get_db_cursor
 
@@ -21,19 +22,66 @@ def trip_list():
         if not user:
             return render_template('trips/guest.html', starting_cities=starting_cities)
 
-        trips = fetch_all("""
+        search_query = (request.args.get('q') or '').strip()[:120]
+        selected_origin = (request.args.get('origin') or '').strip()[:100]
+        try:
+            page = max(1, int(request.args.get('page', 1)))
+        except (ValueError, TypeError):
+            page = 1
+        per_page = 12
+
+        where_clauses = ["t.user_id = %s"]
+        params = [user['user_id']]
+        if search_query:
+            where_clauses.append("t.trip_name LIKE %s ESCAPE '\\\\'")
+            params.append(f"%{escape_like(search_query)}%")
+        if selected_origin:
+            where_clauses.append("t.starting_city = %s")
+            params.append(selected_origin)
+        where_sql = "WHERE " + " AND ".join(where_clauses)
+
+        count_row = fetch_one(f"SELECT COUNT(*) AS c FROM trip_plans t {where_sql}", params)
+        total_matches = int(count_row['c']) if isinstance(count_row, dict) and 'c' in count_row else 0
+        total_pages = max(1, math.ceil(total_matches / per_page))
+        if page > total_pages:
+            page = total_pages
+        offset = (page - 1) * per_page
+
+        trips = fetch_all(f"""
             SELECT t.trip_id, t.trip_name, t.starting_city, t.planned_duration_days, t.notes,
                    t.created_at, t.updated_at, COUNT(s.stop_id) AS total_stops,
                    COALESCE(SUM(s.planned_days), 0) AS total_allocated_days
             FROM trip_plans t
             LEFT JOIN trip_plan_destinations s ON t.trip_id = s.trip_id
-            WHERE t.user_id = %s
+            {where_sql}
             GROUP BY t.trip_id, t.trip_name, t.starting_city, t.planned_duration_days, t.notes, t.created_at, t.updated_at
             ORDER BY t.updated_at DESC, t.trip_id DESC
-        """, (user['user_id'],))
+            LIMIT %s OFFSET %s
+        """, params + [per_page, offset])
+
+        origin_rows = fetch_all(
+            "SELECT DISTINCT starting_city FROM trip_plans WHERE user_id = %s ORDER BY starting_city ASC",
+            (user['user_id'],),
+        )
+        origins = [r['starting_city'] for r in origin_rows if isinstance(r, dict) and 'starting_city' in r]
+        for city in starting_cities:
+            if city not in origins:
+                origins.append(city)
+        origins.sort()
 
         form_values = session.pop('trip_create_draft', None) or {}
-        return render_template('trips/list.html', trips=trips, starting_cities=starting_cities, form_values=form_values)
+        return render_template(
+            'trips/list.html',
+            trips=trips,
+            starting_cities=starting_cities,
+            origins=origins,
+            search_query=search_query,
+            selected_origin=selected_origin,
+            current_page=page,
+            total_pages=total_pages,
+            total_matches=total_matches,
+            form_values=form_values,
+        )
     except DatabaseConnectionError:
         current_app.logger.error("Trip list DB unavailable")
         return render_template('errors/db_unavailable.html'), 503
