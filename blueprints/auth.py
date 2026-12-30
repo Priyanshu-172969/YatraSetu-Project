@@ -17,6 +17,7 @@ from services.auth_helpers import (
     clear_user_session,
     ensure_csrf_token,
     get_current_user,
+    has_recent_auth,
     record_recent_auth,
     start_user_session,
     user_login_required,
@@ -797,6 +798,9 @@ def link_provider(provider):
     if not configured:
         flash(f"{provider.title()} OAuth is not configured on this server.", "warning")
         return redirect(url_for('account.profile'))
+    if not has_recent_auth():
+        flash(f"Please re-verify your identity before connecting {provider.title()}.", "warning")
+        return redirect(url_for('account.profile'))
 
     user = get_current_user()
     session['oauth_link_user_id'] = int(user['user_id'])
@@ -810,6 +814,9 @@ def link_provider(provider):
 def unlink_provider(provider):
     if provider not in ('google', 'github'):
         flash("Unsupported authentication provider.", "error")
+        return redirect(url_for('account.profile'))
+    if not has_recent_auth():
+        flash(f"Please re-verify your identity before disconnecting {provider.title()}.", "warning")
         return redirect(url_for('account.profile'))
 
     user = get_current_user()

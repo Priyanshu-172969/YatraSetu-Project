@@ -78,7 +78,24 @@
         <!-- Connected OAuth Providers -->
         <section class="detail-section">
             <h2 class="section-heading">Connected Sign-In Providers</h2>
-            <p class="form-hint mb-3">Connecting providers only happens while signed in here. Accounts are never auto-merged based on unverified email addresses.</p>
+            <p class="form-hint mb-3">Connecting or disconnecting providers requires recent authentication (within the last 10 minutes). Accounts are never auto-merged based on unverified email addresses.</p>
+            {% if not has_recent_auth %}
+                <div class="alert alert-warning mb-3" role="alert">
+                    <div>
+                        <strong>Step-up verification needed:</strong> Re-verify your identity before connecting or disconnecting a sign-in provider.
+                        {% if account_user.has_password %}
+                            <form method="POST" action="{{ url_for('account.profile') }}" class="cluster mt-2">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="action" value="reauth_password">
+                                <label class="sr-only" for="reauth_pw_input">Current Password</label>
+                                <input type="password" id="reauth_pw_input" name="current_password" class="form-control" required autocomplete="current-password" placeholder="Enter current password">
+                                <button type="submit" class="btn btn-secondary btn-pill btn-sm">Verify Password</button>
+                            </form>
+                            {% if errors.get('reauth_password') %}<span class="field-error-text">{{ errors.reauth_password }}</span>{% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
             <div class="stack">
                 <div class="provider-card">
                     <div>

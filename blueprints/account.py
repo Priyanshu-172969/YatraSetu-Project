@@ -7,7 +7,7 @@ import math
 from datetime import datetime, timedelta, timezone
 from flask import Blueprint, abort, current_app, flash, jsonify, redirect, render_template, request, session, url_for
 from db import DatabaseConnectionError
-from services.auth_helpers import clear_user_session, ensure_csrf_token, get_current_user, has_recent_auth, user_login_required
+from services.auth_helpers import clear_user_session, ensure_csrf_token, get_current_user, has_recent_auth, record_recent_auth, user_login_required
 from services.db_proxy import fetch_all, fetch_one, get_db_cursor
 from services.email_service import is_email_configured, send_email_change_verification
 from services.oauth_service import is_github_configured, is_google_configured
@@ -314,6 +314,19 @@ def profile():
                     with get_db_cursor(commit=True) as cursor:
                         cursor.execute("UPDATE users SET display_name = %s WHERE user_id = %s", (display_name, uid))
                     flash("Profile name updated.", "success")
+                    return redirect(url_for('account.profile'))
+
+            elif action == 'reauth_password':
+                current_pw = request.form.get('current_password') or ''
+                if not user.get('has_password'):
+                    flash("Use a connected sign-in provider to re-verify your identity.", "warning")
+                    return redirect(url_for('account.profile'))
+                row = fetch_one("SELECT password_hash FROM users WHERE user_id = %s", (uid,))
+                if not verify_password(row['password_hash'] if row else '', current_pw):
+                    errors['reauth_password'] = "Current password is incorrect."
+                else:
+                    record_recent_auth()
+                    flash("Identity re-verified for the next 10 minutes.", "success")
                     return redirect(url_for('account.profile'))
 
             elif action == 'change_email':
