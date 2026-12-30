@@ -53,6 +53,7 @@ class TestProductionConfigAndDB(unittest.TestCase):
             'REQUIRE_EMAIL_VERIFICATION': True,
             'SMTP_HOST': 'smtp.example.com',
             'SMTP_FROM_EMAIL': 'noreply@yatrasetu.example.com',
+            'PRIVACY_CONTACT_EMAIL': 'privacy@yatrasetu.example.com',
             'GOOGLE_CLIENT_ID': '',
             'GOOGLE_CLIENT_SECRET': '',
             'GOOGLE_REDIRECT_URI': '',

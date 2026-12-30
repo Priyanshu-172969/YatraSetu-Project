@@ -142,8 +142,9 @@ class TestImagesAndFilters(unittest.TestCase):
                 self.assertEqual(res.status_code, 200)
                 html = res.data.decode('utf-8')
                 
-                # Should render 15-kedarnath-temple.jpg for ID 15
-                self.assertIn('15-kedarnath-temple.jpg', html)
+                # Should render responsive WebP variants for ID 15 (C2)
+                self.assertIn('15-kedarnath-temple-800.webp', html)
+                self.assertIn('15-kedarnath-temple-400.webp', html)
                 self.assertIn('alt="Kedarnath Temple"', html)
                 
                 # Should render fallback for ID 999

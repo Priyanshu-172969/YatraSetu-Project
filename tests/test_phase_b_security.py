@@ -207,8 +207,7 @@ class TestPhaseBSecurity(unittest.TestCase):
 
     def test_b7_database_query_error_returns_clean_500(self):
         from db import DatabaseQueryError
-        with patch('blueprints.public.check_db_connection', return_value=(True, 'ok')), \
-             patch('blueprints.public.fetch_all', side_effect=DatabaseQueryError("Database error (1146): Table 'secret.tbl' missing")):
+        with patch('blueprints.public.fetch_all', side_effect=DatabaseQueryError("Database error (1146): Table 'secret.tbl' missing")):
             resp = self.client.get('/')
         self.assertEqual(resp.status_code, 500)
         body = resp.get_data(as_text=True)

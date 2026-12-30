@@ -54,7 +54,9 @@ class TestLogoIntegration(unittest.TestCase):
 
     def test_base_template_brand_and_favicon_integration(self):
         """Verifies navbar and footer brand markup in base.html."""
-        res = self.client.get('/')
+        from unittest.mock import patch
+        with patch('blueprints.public.fetch_all', return_value=[]):
+            res = self.client.get('/')
         self.assertEqual(res.status_code, 200)
         html = res.data.decode('utf-8')
 
@@ -78,7 +80,11 @@ class TestLogoIntegration(unittest.TestCase):
 
     def test_home_page_hero_and_brand_integration(self):
         """Verifies Discover hero section features dominant content focus, clear CTAs, and curated themes."""
-        res = self.client.get('/discover')
+        from unittest.mock import patch
+        with patch('blueprints.public.fetch_one', return_value={
+            'total_destinations': 300, 'total_states': 32, 'total_categories': 11, 'total_budgets': 9,
+        }), patch('blueprints.public.fetch_all', return_value=[]):
+            res = self.client.get('/discover')
         self.assertEqual(res.status_code, 200)
         html = res.data.decode('utf-8')
         res.close()

@@ -68,15 +68,23 @@ class TestBackendFixes(unittest.TestCase):
             sess['user_id'] = 1
             sess['user_session_version'] = 1
 
-        with patch('app.fetch_one', return_value=self._mock_user()):
-            with patch('app.execute_query', return_value=10):
-                response = self.client.post('/trips/create', data={
-                    'csrf_token': 'valid-csrf-token-1234567890abcdef',
-                    'trip_name': 'Goa Monsoon Tour',
-                    'starting_city': 'Bengaluru',
-                    'planned_duration_days': '5'
-                }, follow_redirects=False)
-                self.assertEqual(response.status_code, 302)
+        from unittest.mock import MagicMock
+        fake_cur = MagicMock()
+        fake_cur.fetchone.side_effect = [{'user_id': 1}, {'c': 0}]
+        fake_cur.lastrowid = 10
+        cm = MagicMock()
+        cm.__enter__.return_value = fake_cur
+        cm.__exit__.return_value = False
+        with patch('app.fetch_one', return_value=self._mock_user()), \
+             patch('blueprints.trips.get_db_cursor', return_value=cm):
+            response = self.client.post('/trips/create', data={
+                'csrf_token': 'valid-csrf-token-1234567890abcdef',
+                'trip_name': 'Goa Monsoon Tour',
+                'starting_city': 'Bengaluru',
+                'planned_duration_days': '5'
+            }, follow_redirects=False)
+            self.assertEqual(response.status_code, 302)
+            self.assertIn('/trips/10', response.headers['Location'])
 
     def test_trip_duration_range_validation(self):
         """Verifies server-side validation for trip duration (1-90 days)."""

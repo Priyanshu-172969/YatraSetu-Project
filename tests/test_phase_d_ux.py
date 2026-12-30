@@ -168,6 +168,7 @@ class TestPhaseDUX(unittest.TestCase):
             sess['user_id'] = 11
             sess['user_session_version'] = 1
         with patch('services.auth_helpers.fetch_one', return_value=user), \
+             patch('blueprints.trips.fetch_one', return_value={'c': 0}), \
              patch('blueprints.trips.fetch_all', side_effect=lambda q, p=None: [{'starting_city': 'New Delhi'}] if 'starting_city' in q and 'trip_plans' not in q else []):
             r = self.client.post('/trips/create', data={
                 'trip_name': 'Retained Temple Trail',

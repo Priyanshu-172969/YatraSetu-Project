@@ -27,7 +27,8 @@ class TestPart1BugFixes(unittest.TestCase):
 
     def test_budgets_non_ascii_superscript_digit_does_not_500(self):
         """Item 1: /budgets?destination_id=² (and similar non-ASCII digits) must return 200, never 500."""
-        with patch('blueprints.public.fetch_all', return_value=[]):
+        with patch('blueprints.public.fetch_all', return_value=[]), \
+             patch('blueprints.public.fetch_one', return_value={'c': 300}):
             for bad in ('²', '٢', '①', '0', '-3', 'abc'):
                 res = self.client.get(f'/budgets?destination_id={quote(bad)}')
                 self.assertEqual(res.status_code, 200, f"Unexpected status for destination_id={bad!r}")
@@ -200,12 +201,15 @@ class TestPart1BugFixes(unittest.TestCase):
                 res_d.close()
         self.assertIn('id="addToTripSection"', detail_html)
 
-    def test_ci_workflow_includes_frontend_premium_branch(self):
-        """Item 12: .github/workflows/ci.yml must run on frontend-premium."""
+    def test_ci_workflow_targets_active_branches_mysql84_and_ruff(self):
+        """F2: .github/workflows/ci.yml targets active branches, MySQL 8.4, and ruff lint."""
         ci_path = os.path.join(app.root_path, '.github', 'workflows', 'ci.yml')
         with open(ci_path, 'r', encoding='utf-8') as f:
             ci_yml = f.read()
-        self.assertGreaterEqual(ci_yml.count('frontend-premium'), 2)
+        self.assertNotIn('frontend-premium', ci_yml)
+        self.assertGreaterEqual(ci_yml.count('fix-harden-and-finish'), 2)
+        self.assertIn('mysql:8.4', ci_yml)
+        self.assertIn('ruff check', ci_yml)
 
     def test_developer_wording_removed_from_non_oauth_templates(self):
         """Item 4: no MySQL / table names / 'on this server' copy in non-OAuth user templates."""
