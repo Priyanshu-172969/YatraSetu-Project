@@ -68,22 +68,46 @@ class TestPhaseCPerformance(unittest.TestCase):
             r_list = self.client.get('/destinations')
         self.assertEqual(r_list.status_code, 200)
         html_list = r_list.get_data(as_text=True)
-        self.assertIn('.webp 400w', html_list)
-        self.assertIn('.webp 800w', html_list)
+        self.assertRegex(html_list, r'\.webp\?v=[0-9a-f]+ 400w')
+        self.assertRegex(html_list, r'\.webp\?v=[0-9a-f]+ 800w')
         self.assertIn('loading="lazy"', html_list)
 
         with patch('blueprints.public.fetch_all', return_value=sample):
             r_col = self.client.get('/collections')
         self.assertEqual(r_col.status_code, 200)
-        self.assertIn('.webp 400w', r_col.get_data(as_text=True))
+        self.assertRegex(r_col.get_data(as_text=True), r'\.webp\?v=[0-9a-f]+ 400w')
 
         with patch('blueprints.public.fetch_one', return_value=sample[0]), \
              patch('blueprints.public.fetch_all', return_value=[]):
             r_det = self.client.get('/destinations/15')
         self.assertEqual(r_det.status_code, 200)
         html_det = r_det.get_data(as_text=True)
-        self.assertIn('.webp 800w', html_det)
+        self.assertRegex(html_det, r'\.webp\?v=[0-9a-f]+ 800w')
         self.assertIn('fetchpriority="high"', html_det)
+
+    def test_c3_static_versioning_immutable_cache_and_gzip(self):
+        import gzip
+        import re
+        with patch('blueprints.public.fetch_all', return_value=[]):
+            page = self.client.get('/', headers={'Accept-Encoding': 'gzip'})
+        self.assertEqual(page.status_code, 200)
+        self.assertEqual(page.headers.get('Content-Encoding'), 'gzip')
+        self.assertIn('Accept-Encoding', page.headers.get('Vary', ''))
+        html = gzip.decompress(page.data).decode('utf-8')
+        m = re.search(r'href="(/static/css/style\.css\?v=[0-9a-f]+)"', html)
+        self.assertIsNotNone(m)
+
+        css_res = self.client.get(m.group(1), headers={'Accept-Encoding': 'gzip'})
+        self.assertEqual(css_res.status_code, 200)
+        self.assertEqual(css_res.headers.get('Content-Encoding'), 'gzip')
+        self.assertIn('immutable', css_res.headers.get('Cache-Control', ''))
+        self.assertIn('max-age=31536000', css_res.headers.get('Cache-Control', ''))
+
+        # Binary WebP must NOT be gzipped
+        with self.client.get('/static/images/destinations/15-kedarnath-temple-400.webp?v=test',
+                             headers={'Accept-Encoding': 'gzip'}) as img_res:
+            if img_res.status_code == 200:
+                self.assertNotEqual(img_res.headers.get('Content-Encoding'), 'gzip')
 
 
 if __name__ == '__main__':

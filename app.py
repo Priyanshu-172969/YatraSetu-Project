@@ -5,6 +5,7 @@ Modular architecture across `blueprints/` and `services/` while preserving
 all canonical Flask endpoint names and patchable database hooks.
 """
 
+import gzip
 import hmac
 import json
 import os
@@ -272,11 +273,72 @@ def create_app():
                 flask_app.logger.warning("CSRF validation failed for %s %s", request.method, request.path)
                 abort(400, description="Your form session expired or could not be verified. Please refresh the page and try again.")
 
+    _static_ver_cache = {}
+    _compressible_mimetypes = {
+        'text/html',
+        'text/css',
+        'text/plain',
+        'application/javascript',
+        'text/javascript',
+        'application/json',
+        'application/xml',
+        'image/svg+xml',
+    }
+
+    @flask_app.url_defaults
+    def add_static_version(endpoint, values):
+        if endpoint != 'static' or 'filename' not in values or 'v' in values:
+            return
+        rel = str(values['filename']).replace('\\', '/')
+        static_root = os.path.abspath(flask_app.static_folder)
+        target = os.path.abspath(os.path.join(static_root, rel))
+        try:
+            if os.path.commonpath([static_root, target]) != static_root or not os.path.isfile(target):
+                return
+            st = os.stat(target)
+            cached = _static_ver_cache.get(rel)
+            if cached and cached[0] == st.st_mtime_ns and cached[1] == st.st_size:
+                values['v'] = cached[2]
+                return
+            ver = f"{int(st.st_mtime):x}{st.st_size:x}"
+            _static_ver_cache[rel] = (st.st_mtime_ns, st.st_size, ver)
+            values['v'] = ver
+        except OSError:
+            return
+
+    def _maybe_gzip(response):
+        if response.status_code != 200 or 'Content-Encoding' in response.headers:
+            return response
+        if 'gzip' not in (request.headers.get('Accept-Encoding') or '').lower():
+            return response
+        if response.mimetype not in _compressible_mimetypes:
+            return response
+        if response.direct_passthrough:
+            response.direct_passthrough = False
+        raw = response.get_data()
+        if len(raw) < 512:
+            return response
+        compressed = gzip.compress(raw, compresslevel=5)
+        if len(compressed) >= len(raw):
+            return response
+        response.set_data(compressed)
+        response.headers['Content-Encoding'] = 'gzip'
+        response.headers['Content-Length'] = str(len(compressed))
+        vary = response.headers.get('Vary')
+        if not vary:
+            response.headers['Vary'] = 'Accept-Encoding'
+        elif 'accept-encoding' not in vary.lower():
+            response.headers['Vary'] = f"{vary}, Accept-Encoding"
+        return response
+
     # Defense-in-depth HTTP security headers + no-store for authenticated/personalized/auth routes
     @flask_app.after_request
     def add_security_headers(response):
         p = request.path or ''
         if p.startswith('/static/'):
+            if response.status_code == 200 and request.args.get('v'):
+                response.headers['Cache-Control'] = 'public, max-age=31536000, immutable'
+            response = _maybe_gzip(response)
             return apply_security_headers(
                 response,
                 is_sensitive=False,
@@ -293,6 +355,7 @@ def create_app():
             or p.startswith('/reset-password')
             or p.startswith('/verify-email')
         )
+        response = _maybe_gzip(response)
         return apply_security_headers(
             response,
             is_sensitive=sensitive,
