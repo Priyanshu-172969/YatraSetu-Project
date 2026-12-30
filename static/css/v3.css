@@ -1573,7 +1573,12 @@ main *,
 
 .collection-plate__meta {
   font-size: 0.8rem;
-  color: var(--ys-bone-200);
+  color: var(--ys-bone-100);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 /* Curated Themes — Ruled Horizontal Interest Index */
@@ -2382,10 +2387,10 @@ select.form-control {
   inset: 0;
   background: linear-gradient(
     to top,
-    rgba(7, 19, 13, 0.96) 0%,
-    rgba(7, 19, 13, 0.80) 34%,
-    rgba(10, 27, 19, 0.36) 66%,
-    rgba(7, 19, 13, 0.18) 100%
+    rgba(6, 15, 10, 0.98) 0%,
+    rgba(6, 15, 10, 0.90) 42%,
+    rgba(10, 27, 19, 0.56) 72%,
+    rgba(7, 19, 13, 0.25) 100%
   );
 }
 
@@ -2398,11 +2403,12 @@ select.form-control {
 
 .collection-card__eyebrow {
   display: block;
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.11em;
   text-transform: uppercase;
-  color: var(--ys-verm-400);
+  color: var(--ys-bone-100);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
   margin-bottom: 0.3rem;
 }
 
@@ -2415,7 +2421,12 @@ select.form-control {
 
 .collection-card__meta {
   font-size: 0.84rem;
-  color: var(--ys-bone-200);
+  color: var(--ys-bone-100);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .region-grid {
