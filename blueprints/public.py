@@ -565,7 +565,16 @@ def collection_detail(slug):
 
 @public_bp.route('/privacy')
 def privacy_policy():
-    return render_template('public/privacy.html')
+    cfg = current_app.config
+    privacy_info = {
+        'hosting': cfg.get('PRIVACY_HOSTING_INFO') or 'the operator’s configured hosting environment',
+        'db_provider': cfg.get('PRIVACY_DB_PROVIDER') or 'a managed MySQL database instance',
+        'smtp_provider': cfg.get('PRIVACY_SMTP_PROVIDER') or 'the operator’s configured transactional email service',
+        'log_retention': cfg.get('PRIVACY_LOG_RETENTION') or 'a limited period set by the site operator for security and troubleshooting',
+        'backup_retention': cfg.get('PRIVACY_BACKUP_RETENTION') or 'rotated backup cycles maintained by the site operator',
+        'contact_email': cfg.get('PRIVACY_CONTACT_EMAIL') or '',
+    }
+    return render_template('public/privacy.html', privacy_info=privacy_info)
 
 
 @public_bp.route('/terms')

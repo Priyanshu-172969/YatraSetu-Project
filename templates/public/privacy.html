@@ -21,8 +21,8 @@
 
     <h2>3. Infrastructure &amp; External Service Processing</h2>
     <ul>
-        <li><strong>Application &amp; database hosting:</strong> Hosted on <code>[OWNER TO CONFIRM: hosting provider &amp; region]</code> with MySQL storage on <code>[OWNER TO CONFIRM: database provider &amp; TLS policy]</code>.</li>
-        <li><strong>Transactional email (SMTP):</strong> Verification, email-change, and password-reset messages are delivered via <code>[OWNER TO CONFIRM: SMTP provider]</code> when configured.</li>
+        <li><strong>Application &amp; database hosting:</strong> Hosted on {{ privacy_info.hosting }} with MySQL storage on {{ privacy_info.db_provider }}.</li>
+        <li><strong>Transactional email (SMTP):</strong> Verification, email-change, and password-reset messages are delivered via {{ privacy_info.smtp_provider }} when configured.</li>
         <li><strong>Optional OAuth providers:</strong> If you choose Google or GitHub sign-in, authentication occurs directly with Google LLC or GitHub, Inc. under their respective privacy policies.</li>
     </ul>
 
@@ -32,11 +32,15 @@
     <h2>5. Retention, Deletion &amp; Backups</h2>
     <ul>
         <li>You may permanently delete your account, saved destinations, OAuth connections, tokens, and all personal itineraries at any time from <strong>Profile Settings &rarr; Delete Account</strong>.</li>
-        <li>Security log retention window: <code>[OWNER TO CONFIRM: server log retention period]</code>.</li>
-        <li>Database backup retention after account deletion: <code>[OWNER TO CONFIRM: backup retention &amp; purge window]</code>.</li>
+        <li>Security log retention window: {{ privacy_info.log_retention }}.</li>
+        <li>Database backup retention after account deletion: {{ privacy_info.backup_retention }}.</li>
     </ul>
 
     <h2>6. Privacy Contact</h2>
-    <p>For privacy inquiries or data-removal requests regarding legacy records, contact <code>[OWNER TO CONFIRM: privacy contact email / legal entity]</code>.</p>
+    {% if privacy_info.contact_email %}
+        <p>For privacy inquiries or data-removal requests regarding legacy records, contact <a href="mailto:{{ privacy_info.contact_email }}">{{ privacy_info.contact_email }}</a>.</p>
+    {% else %}
+        <p>For privacy inquiries or data-removal requests regarding legacy records, please use the operator contact address published with this deployment.</p>
+    {% endif %}
 </article>
 {% endblock %}

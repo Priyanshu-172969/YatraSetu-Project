@@ -152,6 +152,11 @@ class Config:
                 "Production startup aborted: SMTP_HOST and SMTP_FROM_EMAIL must be configured "
                 "when REQUIRE_EMAIL_VERIFICATION=1 in production."
             )
+        if not cls.PRIVACY_CONTACT_EMAIL or '@' not in cls.PRIVACY_CONTACT_EMAIL:
+            raise RuntimeError(
+                "Production startup aborted: PRIVACY_CONTACT_EMAIL must be set to a valid email address "
+                "when APP_ENV=production."
+            )
 
         base_origin = f"{parsed_base.scheme}://{parsed_base.netloc}".lower()
         for label, uri in (
@@ -191,6 +196,14 @@ class Config:
     SMTP_USE_TLS = _parse_bool(os.environ.get('SMTP_USE_TLS'), default=True)
     SMTP_USE_SSL = _parse_bool(os.environ.get('SMTP_USE_SSL'), default=False)
     SMTP_TIMEOUT_SECONDS = max(3, min(30, _parse_int(os.environ.get('SMTP_TIMEOUT_SECONDS'), 10)))
+
+    # Privacy Policy Operator Details (zero placeholders shown to users; contact email required in production)
+    PRIVACY_HOSTING_INFO = os.environ.get('PRIVACY_HOSTING_INFO', '').strip()
+    PRIVACY_DB_PROVIDER = os.environ.get('PRIVACY_DB_PROVIDER', '').strip()
+    PRIVACY_SMTP_PROVIDER = os.environ.get('PRIVACY_SMTP_PROVIDER', '').strip()
+    PRIVACY_LOG_RETENTION = os.environ.get('PRIVACY_LOG_RETENTION', '').strip()
+    PRIVACY_BACKUP_RETENTION = os.environ.get('PRIVACY_BACKUP_RETENTION', '').strip()
+    PRIVACY_CONTACT_EMAIL = os.environ.get('PRIVACY_CONTACT_EMAIL', '').strip()
 
     @classmethod
     def admin_configured(cls):

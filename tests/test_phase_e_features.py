@@ -91,6 +91,53 @@ class TestPhaseEFeatures(unittest.TestCase):
         self.assertEqual(resp.status_code, 302)
         self.assertIn('DELETE FROM budget_estimates', deleted[0][0])
 
+    def test_e4_privacy_page_has_no_owner_placeholders_and_prod_requires_contact(self):
+        html = self.client.get('/privacy').get_data(as_text=True)
+        self.assertNotIn('[OWNER TO CONFIRM', html)
+        self.assertIn('configured hosting environment', html)
+
+        self.app.config['PRIVACY_CONTACT_EMAIL'] = 'privacy@yatrasetu.example'
+        configured = self.client.get('/privacy').get_data(as_text=True)
+        self.assertIn('mailto:privacy@yatrasetu.example', configured)
+
+        from config import Config
+        prev_prod, prev_contact = Config.IS_PRODUCTION, Config.PRIVACY_CONTACT_EMAIL
+        prev_env = {
+            'APP_ENV': Config.APP_ENV,
+            'SECRET_KEY': Config.SECRET_KEY,
+            'DEBUG': Config.DEBUG,
+            'SESSION_COOKIE_SECURE': Config.SESSION_COOKIE_SECURE,
+            'APP_BASE_URL': Config.APP_BASE_URL,
+            'RATE_LIMIT_ENABLED': Config.RATE_LIMIT_ENABLED,
+            'ALLOW_IN_MEMORY_RATE_LIMIT_FALLBACK': Config.ALLOW_IN_MEMORY_RATE_LIMIT_FALLBACK,
+            'MYSQL_USER': Config.MYSQL_USER,
+            'MYSQL_PASSWORD': Config.MYSQL_PASSWORD,
+            'REQUIRE_EMAIL_VERIFICATION': Config.REQUIRE_EMAIL_VERIFICATION,
+        }
+        try:
+            Config.IS_PRODUCTION = True
+            Config.APP_ENV = 'production'
+            Config.SECRET_KEY = 'x' * 40
+            Config.DEBUG = False
+            Config.SESSION_COOKIE_SECURE = True
+            Config.APP_BASE_URL = 'https://yatrasetu.example'
+            Config.RATE_LIMIT_ENABLED = True
+            Config.ALLOW_IN_MEMORY_RATE_LIMIT_FALLBACK = False
+            Config.MYSQL_USER = 'yatrasetu_app'
+            Config.MYSQL_PASSWORD = 'strong-password'
+            Config.REQUIRE_EMAIL_VERIFICATION = False
+            Config.PRIVACY_CONTACT_EMAIL = ''
+            import os
+            with patch.dict(os.environ, {'SECRET_KEY': 'x' * 40}):
+                with self.assertRaises(RuntimeError) as ctx:
+                    Config.validate_production_config()
+            self.assertIn('PRIVACY_CONTACT_EMAIL', str(ctx.exception))
+        finally:
+            Config.IS_PRODUCTION = prev_prod
+            Config.PRIVACY_CONTACT_EMAIL = prev_contact
+            for k, v in prev_env.items():
+                setattr(Config, k, v)
+
 
 if __name__ == '__main__':
     unittest.main()
