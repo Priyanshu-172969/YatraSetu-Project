@@ -71,9 +71,9 @@ class TestPhase5MasterAudit(unittest.TestCase):
             pu = d['primary_official_source_url'].lower()
             for b in bad:
                 self.assertNotIn(b, pu, f"Disallowed primary URL domain '{b}' in ID {did}: {pu}")
-        # All three Phase 5 audit docs exist
+        # All three archived Phase 5 audit docs exist
         for fn in ('PHASE5_IMAGE_AUDIT.md', 'PHASE5_DESTINATION_DETAIL_AUDIT.md', 'PHASE5_CORRECTIONS_AND_SOURCES.md'):
-            self.assertTrue(os.path.exists(os.path.join(ROOT, 'docs', fn)), f"Missing docs/{fn}")
+            self.assertTrue(os.path.exists(os.path.join(ROOT, 'docs', 'archive', fn)), f"Missing docs/archive/{fn}")
 
 
 if __name__ == '__main__':

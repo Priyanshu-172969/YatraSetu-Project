@@ -156,7 +156,7 @@ class TestPhase61QualityClosure(unittest.TestCase):
         self.assertIn('RFID', det[16]['entry_fee_text'])
         self.assertIn('online.shrituljabhavani.org', det[175]['opening_hours_text'])
         self.assertIn('restricted to Hindus', det[327]['opening_hours_text'])
-        self.assertTrue(os.path.exists(os.path.join(ROOT, 'docs', 'PHASE6_1_FINAL_RESEARCH_AND_QUALITY_AUDIT.md')))
+        self.assertTrue(os.path.exists(os.path.join(ROOT, 'docs', 'archive', 'PHASE6_1_FINAL_RESEARCH_AND_QUALITY_AUDIT.md')))
 
     def test_budget_math_dates_and_foreign_keys(self):
         active_ids = {int(r['destination_id']) for r in self.core_rows}

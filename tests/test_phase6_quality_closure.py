@@ -113,7 +113,7 @@ class TestPhase6QualityClosure(unittest.TestCase):
         self.assertIn('Kalika Purana', det_by_id[373]['description'])
         self.assertIn('oral', det_by_id[376]['description'].lower())
         self.assertIn('1956', det_by_id[375]['description'])
-        self.assertTrue(os.path.exists(os.path.join(ROOT, 'docs', 'PHASE6_QUALITY_CLOSURE_REPORT.md')))
+        self.assertTrue(os.path.exists(os.path.join(ROOT, 'docs', 'archive', 'PHASE6_QUALITY_CLOSURE_REPORT.md')))
 
 
 if __name__ == '__main__':
