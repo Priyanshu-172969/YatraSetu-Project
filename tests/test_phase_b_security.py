@@ -183,6 +183,28 @@ class TestPhaseBSecurity(unittest.TestCase):
         self.assertEqual(resp_code.status_code, 200)
         self.assertIn('Google authorization was cancelled or denied', resp_code.get_data(as_text=True))
 
+    def test_b6_admin_archive_block_does_not_leak_trip_names(self):
+        with self.client.session_transaction() as sess:
+            sess['is_admin'] = True
+            sess['admin_username'] = 'admin'
+            sess['admin_role'] = 'admin'
+            sess['admin_last_active'] = time.time()
+            sess['admin_session_version'] = 1
+        captured_sql = []
+        def fake_fetch_one(sql, params=None):
+            captured_sql.append(sql)
+            return {'trip_count': 2, 'stop_count': 3}
+        with patch('services.auth_helpers.is_admin_session_valid', return_value=True), \
+             patch('blueprints.admin.fetch_one', side_effect=fake_fetch_one):
+            resp = self.client.post('/destinations/15/delete', follow_redirects=False)
+        self.assertEqual(resp.status_code, 302)
+        self.assertTrue(captured_sql and 'trip_name' not in captured_sql[0].lower())
+        with self.client.session_transaction() as sess:
+            flashes = [m for _, m in sess.get('_flashes', [])]
+        joined = ' '.join(flashes)
+        self.assertIn('2 trip plans', joined)
+        self.assertIn('3 stops', joined)
+
 
 if __name__ == '__main__':
     unittest.main()

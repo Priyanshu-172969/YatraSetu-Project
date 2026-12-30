@@ -405,16 +405,18 @@ def destination_edit(destination_id):
 def destination_delete(destination_id):
     """Archives a destination (is_active=0, serial_no=NULL) instead of hard-deleting, keeping FK & CSV history safe."""
     try:
-        trip_references = fetch_all("""
-            SELECT DISTINCT t.trip_name
+        trip_ref = fetch_one("""
+            SELECT COUNT(DISTINCT s.trip_id) AS trip_count, COUNT(s.stop_id) AS stop_count
             FROM trip_plan_destinations s
-            JOIN trip_plans t ON s.trip_id = t.trip_id
             WHERE s.destination_id = %s
         """, (destination_id,))
-        if trip_references:
-            trips_str = ", ".join([f"'{r['trip_name']}'" for r in trip_references[:3]])
+        if trip_ref and int(trip_ref.get('trip_count') or 0) > 0:
+            t_count = int(trip_ref['trip_count'])
+            s_count = int(trip_ref.get('stop_count') or t_count)
+            trip_word = "trip plan" if t_count == 1 else "trip plans"
+            stop_word = "stop" if s_count == 1 else "stops"
             flash(
-                f"Cannot archive destination: It is currently part of active trip plan(s) ({trips_str}). "
+                f"Cannot archive destination: it is currently referenced by {t_count} {trip_word} ({s_count} {stop_word}). "
                 f"Please remove it from those itineraries before archiving it.",
                 "error"
             )
