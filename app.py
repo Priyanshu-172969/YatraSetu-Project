@@ -21,6 +21,7 @@ from db import (
     get_db_cursor,
 )
 from services.auth_helpers import ensure_csrf_token, get_current_user, is_admin_configured, is_admin_session_valid
+from services.catalog_service import ALLOWED_STATES, ALLOWED_TEMPLE_CATEGORIES
 from services.oauth_service import init_oauth
 from services.rate_limit import _MEM_BUCKETS as _LOGIN_ATTEMPTS
 from services.security import apply_security_headers, is_safe_redirect_url, is_valid_http_url
@@ -330,7 +331,8 @@ def create_app():
             'admin_role': session.get('admin_role', '') if admin_active else '',
             'admin_configured': is_admin_configured(),
             'login_required_for_catalog': bool(flask_app.config.get('LOGIN_REQUIRED_FOR_CATALOG', True)),
-            'allowed_categories': ALLOWED_CATEGORIES,
+            'allowed_categories': ALLOWED_TEMPLE_CATEGORIES,
+            'allowed_states': ALLOWED_STATES,
             'canonical_url': canonical,
             'app_base_url': base_url,
             'og_image_url': f"{base_url}/static/images/og-preview.png",

@@ -303,3 +303,69 @@ def get_collection_by_slug(slug):
         if col['slug'] == slug:
             return col
     return None
+
+
+# Canonical State/UT -> (phase, region_group) lookup for all 36 Indian States & UTs
+STATE_PHASE_REGION = {
+    # Phase 1: Northern India
+    'Chandigarh': ('Phase 1: Northern India', 'Northern India'),
+    'Delhi': ('Phase 1: Northern India', 'Northern India'),
+    'Haryana': ('Phase 1: Northern India', 'Northern India'),
+    'Himachal Pradesh': ('Phase 1: Northern India', 'Northern India'),
+    'Jammu and Kashmir': ('Phase 1: Northern India', 'Northern India'),
+    'Ladakh': ('Phase 1: Northern India', 'Northern India'),
+    'Punjab': ('Phase 1: Northern India', 'Northern India'),
+    'Rajasthan': ('Phase 1: Northern India', 'Northern India'),
+    'Uttar Pradesh': ('Phase 1: Northern India', 'Northern India'),
+    'Uttarakhand': ('Phase 1: Northern India', 'Northern India'),
+    # Phase 2: Central, Maharashtra, Islands & Northeast
+    'Madhya Pradesh': ('Phase 2: Central, Maharashtra, Islands & Northeast', 'Central India'),
+    'Chhattisgarh': ('Phase 2: Central, Maharashtra, Islands & Northeast', 'Central India'),
+    'Maharashtra': ('Phase 2: Central, Maharashtra, Islands & Northeast', 'Maharashtra'),
+    'Andaman and Nicobar Islands': ('Phase 2: Central, Maharashtra, Islands & Northeast', 'Andaman and Nicobar Islands'),
+    'Lakshadweep': ('Phase 2: Central, Maharashtra, Islands & Northeast', 'Lakshadweep'),
+    'Arunachal Pradesh': ('Phase 2: Central, Maharashtra, Islands & Northeast', 'Northeast India'),
+    'Assam': ('Phase 2: Central, Maharashtra, Islands & Northeast', 'Northeast India'),
+    'Manipur': ('Phase 2: Central, Maharashtra, Islands & Northeast', 'Northeast India'),
+    'Meghalaya': ('Phase 2: Central, Maharashtra, Islands & Northeast', 'Northeast India'),
+    'Mizoram': ('Phase 2: Central, Maharashtra, Islands & Northeast', 'Northeast India'),
+    'Nagaland': ('Phase 2: Central, Maharashtra, Islands & Northeast', 'Northeast India'),
+    'Sikkim': ('Phase 2: Central, Maharashtra, Islands & Northeast', 'Northeast India'),
+    'Tripura': ('Phase 2: Central, Maharashtra, Islands & Northeast', 'Northeast India'),
+    # Phase 3: Southern India
+    'Andhra Pradesh': ('Phase 3: Southern India', 'Southern India'),
+    'Karnataka': ('Phase 3: Southern India', 'Southern India'),
+    'Kerala': ('Phase 3: Southern India', 'Southern India'),
+    'Puducherry': ('Phase 3: Southern India', 'Southern India'),
+    'Tamil Nadu': ('Phase 3: Southern India', 'Southern India'),
+    'Telangana': ('Phase 3: Southern India', 'Southern India'),
+    # Phase 4: Miscellaneous & West Bengal
+    'West Bengal': ('Phase 4: Miscellaneous & West Bengal', 'West Bengal'),
+    'Bihar': ('Phase 4: Miscellaneous & West Bengal', 'Eastern India'),
+    'Jharkhand': ('Phase 4: Miscellaneous & West Bengal', 'Eastern India'),
+    'Odisha': ('Phase 4: Miscellaneous & West Bengal', 'Eastern India'),
+    'Dadra and Nagar Haveli and Daman and Diu': ('Phase 4: Miscellaneous & West Bengal', 'Western India'),
+    'Goa': ('Phase 4: Miscellaneous & West Bengal', 'Western India'),
+    'Gujarat': ('Phase 4: Miscellaneous & West Bengal', 'Western India'),
+}
+
+ALLOWED_STATES = sorted(STATE_PHASE_REGION.keys())
+
+ALLOWED_TEMPLE_CATEGORIES = [
+    'Shaiva Temple',
+    'Vaishnava Temple',
+    'Shakta & Devi Temple',
+    'Sun Temple',
+    'Jain Temple',
+    'Buddhist Temple',
+    'Rock-Cut & Cave Temple',
+    'Temple Complex',
+    'Historic Temple',
+    'Brahma Temple',
+    'Pilgrimage Shrine',
+]
+
+
+def derive_phase_and_region(state_ut):
+    """Derives canonical (phase, region_group) from an official State/UT name."""
+    return STATE_PHASE_REGION.get((state_ut or '').strip(), (None, None))

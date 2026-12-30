@@ -16,6 +16,7 @@ from services.auth_helpers import (
     is_admin_configured,
     is_admin_session_valid,
 )
+from services.catalog_service import ALLOWED_STATES, ALLOWED_TEMPLE_CATEGORIES, derive_phase_and_region
 from services.db_proxy import execute_query, fetch_all, fetch_one, get_db_cursor
 from services.rate_limit import check_and_consume, get_client_ip, reset_limit
 from services.security import is_safe_redirect_url, is_valid_http_url, mask_ip, normalize_email, verify_password
@@ -211,9 +212,28 @@ def manage_destinations():
         return render_template('errors/db_unavailable.html'), 503
 
 
+_DEST_MAX_LENGTHS = {
+    'place_name': 150,
+    'locality_city': 150,
+    'district': 100,
+    'state_ut': 100,
+    'category': 100,
+    'temple_tradition': 80,
+    'best_time_to_visit': 500,
+    'entry_fee_text': 500,
+    'opening_hours_text': 500,
+    'primary_official_source_url': 500,
+    'local_languages': 255,
+    'description': 10000,
+    'how_to_reach': 5000,
+    'major_attractions': 5000,
+    'supporting_source_urls': 4000,
+}
+
+
 def _extract_destination_form():
     fields = [
-        'place_name', 'locality_city', 'district', 'state_ut', 'category',
+        'place_name', 'locality_city', 'district', 'state_ut', 'category', 'temple_tradition',
         'description', 'best_time_to_visit', 'how_to_reach', 'major_attractions',
         'entry_fee_text', 'opening_hours_text', 'primary_official_source_url',
         'supporting_source_urls', 'local_languages',
@@ -221,34 +241,55 @@ def _extract_destination_form():
     return {f: request.form.get(f, '').strip() for f in fields}
 
 
+def _validate_destination_form(data):
+    """Validates required fields, allowed State/UT & Category lists, URL schemes, and DB column max lengths."""
+    required_keys = [k for k in data if k not in ('supporting_source_urls', 'temple_tradition')]
+    if any(not data[k] for k in required_keys):
+        return "All required fields marked with an asterisk (*) must be filled."
+    for key, max_len in _DEST_MAX_LENGTHS.items():
+        if len(data.get(key) or '') > max_len:
+            label = key.replace('_', ' ').title()
+            return f"{label} must not exceed {max_len} characters."
+    if data['state_ut'] not in ALLOWED_STATES:
+        return "Please select a valid Indian State or Union Territory from the allowed list."
+    if data['category'] not in ALLOWED_TEMPLE_CATEGORIES:
+        return "Please select a valid temple category from the allowed list."
+    if not is_valid_http_url(data['primary_official_source_url']):
+        return "Primary official portal URL must be a valid web address starting with http:// or https://"
+    if data['supporting_source_urls']:
+        for u in _split_urls(data['supporting_source_urls']):
+            if not is_valid_http_url(u):
+                return "Supporting source URLs must be valid web addresses starting with http:// or https:// (separated by | if multiple)."
+    return None
+
+
 @admin_required
 def destination_create():
     try:
         if request.method == 'POST':
             data = _extract_destination_form()
-            required_keys = [k for k in data if k != 'supporting_source_urls']
-            if any(not data[k] for k in required_keys):
-                flash("All required fields marked with an asterisk (*) must be filled.", "error")
-                return render_template('destinations/form.html', destination=request.form, is_edit=False)
+            err = _validate_destination_form(data)
+            if err:
+                flash(err, "error")
+                return render_template('destinations/form.html', destination=request.form, is_edit=False), 400
 
-            if not is_valid_http_url(data['primary_official_source_url']):
-                flash("Primary official portal URL must be a valid web address starting with http:// or https://", "error")
-                return render_template('destinations/form.html', destination=request.form, is_edit=False)
-
-            if data['supporting_source_urls']:
-                for u in _split_urls(data['supporting_source_urls']):
-                    if not is_valid_http_url(u):
-                        flash("Supporting source URLs must be valid web addresses starting with http:// or https:// (separated by | if multiple).", "error")
-                        return render_template('destinations/form.html', destination=request.form, is_edit=False)
+            phase, region_group = derive_phase_and_region(data['state_ut'])
+            tradition = data['temple_tradition'] or None
 
             with get_db_cursor(commit=True) as cursor:
                 cursor.execute("SELECT COALESCE(MAX(serial_no), 0) + 1 AS next_sn FROM destination_core WHERE is_active = 1 FOR UPDATE")
                 next_sn_row = cursor.fetchone()
                 next_sn = int(next_sn_row['next_sn']) if isinstance(next_sn_row, dict) and next_sn_row.get('next_sn') else 1
                 cursor.execute("""
-                    INSERT INTO destination_core (serial_no, place_name, locality_city, district, state_ut, category)
-                    VALUES (%s, %s, %s, %s, %s, %s)
-                """, (next_sn, data['place_name'], data['locality_city'], data['district'], data['state_ut'], data['category']))
+                    INSERT INTO destination_core (
+                        serial_no, place_name, locality_city, district, state_ut, category,
+                        phase, region_group, temple_tradition
+                    )
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                """, (
+                    next_sn, data['place_name'], data['locality_city'], data['district'],
+                    data['state_ut'], data['category'], phase, region_group, tradition,
+                ))
                 dest_id = cursor.lastrowid
                 cursor.execute("""
                     INSERT INTO destination_details (
@@ -262,7 +303,7 @@ def destination_create():
                     data['primary_official_source_url'], data['supporting_source_urls'] or None, data['local_languages']
                 ))
 
-            current_app.logger.info("Admin created destination_id=%s", dest_id)
+            current_app.logger.info("Admin created destination_id=%s region=%s", dest_id, region_group)
             flash(f"Destination '{data['place_name']}' successfully created in database!", "success")
             return redirect(url_for('destination_detail', destination_id=dest_id))
 
@@ -296,27 +337,24 @@ def destination_edit(destination_id):
             data = _extract_destination_form()
             form_data = dict(request.form)
             form_data['destination_id'] = destination_id
-            required_keys = [k for k in data if k != 'supporting_source_urls']
-            if any(not data[k] for k in required_keys):
-                flash("All required fields marked with an asterisk (*) must be filled.", "error")
-                return render_template('destinations/form.html', destination=form_data, is_edit=True)
+            err = _validate_destination_form(data)
+            if err:
+                flash(err, "error")
+                return render_template('destinations/form.html', destination=form_data, is_edit=True), 400
 
-            if not is_valid_http_url(data['primary_official_source_url']):
-                flash("Primary official portal URL must be a valid web address starting with http:// or https://", "error")
-                return render_template('destinations/form.html', destination=form_data, is_edit=True)
-
-            if data['supporting_source_urls']:
-                for u in _split_urls(data['supporting_source_urls']):
-                    if not is_valid_http_url(u):
-                        flash("Supporting source URLs must be valid web addresses starting with http:// or https:// (separated by | if multiple).", "error")
-                        return render_template('destinations/form.html', destination=form_data, is_edit=True)
+            phase, region_group = derive_phase_and_region(data['state_ut'])
+            tradition = data['temple_tradition'] or destination.get('temple_tradition')
 
             with get_db_cursor(commit=True) as cursor:
                 cursor.execute("""
                     UPDATE destination_core
-                    SET place_name = %s, locality_city = %s, district = %s, state_ut = %s, category = %s
+                    SET place_name = %s, locality_city = %s, district = %s, state_ut = %s,
+                        category = %s, phase = %s, region_group = %s, temple_tradition = %s
                     WHERE destination_id = %s
-                """, (data['place_name'], data['locality_city'], data['district'], data['state_ut'], data['category'], destination_id))
+                """, (
+                    data['place_name'], data['locality_city'], data['district'], data['state_ut'],
+                    data['category'], phase, region_group, tradition, destination_id,
+                ))
                 cursor.execute("SELECT destination_id FROM destination_details WHERE destination_id = %s", (destination_id,))
                 if cursor.fetchone():
                     cursor.execute("""

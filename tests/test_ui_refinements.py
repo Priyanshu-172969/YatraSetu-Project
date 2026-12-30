@@ -88,8 +88,8 @@ class TestUIRefinements(unittest.TestCase):
             'place_name': 'Test Shrine',
             'locality_city': 'City',
             'district': 'District',
-            'state_ut': 'State',
-            'category': 'Heritage',
+            'state_ut': 'Karnataka',
+            'category': 'Shaiva Temple',
             'description': 'A historic site.',
             'best_time_to_visit': 'Winter',
             'how_to_reach': 'By road',
@@ -101,7 +101,7 @@ class TestUIRefinements(unittest.TestCase):
             'local_languages': 'Hindi, English'
         }
         res = self.client.post('/destinations/new', data=form_data, follow_redirects=True)
-        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.status_code, 400)
         html = res.data.decode('utf-8')
         self.assertIn('Primary official portal URL must be a valid web address starting with http:// or https://', html)
         self.assertIn('Test Shrine', html)
@@ -116,8 +116,8 @@ class TestUIRefinements(unittest.TestCase):
             'place_name': 'Valid Temple',
             'locality_city': 'City',
             'district': 'District',
-            'state_ut': 'State',
-            'category': 'Heritage',
+            'state_ut': 'Karnataka',
+            'category': 'Shaiva Temple',
             'description': 'A historic site.',
             'best_time_to_visit': 'Winter',
             'how_to_reach': 'By road',

@@ -60,20 +60,29 @@
 
             <div class="form-group">
                 <label class="form-label" for="state_ut">State or Union Territory *</label>
-                <input type="text" id="state_ut" name="state_ut" class="form-control" required maxlength="100"
-                       value="{{ destination.state_ut if destination else '' }}" placeholder="e.g. Tamil Nadu">
+                <select id="state_ut" name="state_ut" class="form-control" required>
+                    <option value="">Select State or UT...</option>
+                    {% for st in allowed_states %}
+                    <option value="{{ st }}" {% if destination and destination.state_ut == st %}selected{% endif %}>{{ st }}</option>
+                    {% endfor %}
+                </select>
             </div>
 
             <div class="form-group">
                 <label class="form-label" for="category">Category *</label>
-                <input type="text" id="category" name="category" class="form-control" required maxlength="100"
-                       list="categoryChoices" value="{{ destination.category if destination else '' }}"
-                       placeholder="e.g. Heritage, Wildlife">
-                <datalist id="categoryChoices">
+                <select id="category" name="category" class="form-control" required>
+                    <option value="">Select category...</option>
                     {% for cat in allowed_categories %}
-                    <option value="{{ cat }}"></option>
+                    <option value="{{ cat }}" {% if destination and destination.category == cat %}selected{% endif %}>{{ cat }}</option>
                     {% endfor %}
-                </datalist>
+                </select>
+            </div>
+
+            <div class="form-group form-span-2">
+                <label class="form-label" for="temple_tradition">Temple Tradition (Optional)</label>
+                <input type="text" id="temple_tradition" name="temple_tradition" class="form-control" maxlength="80"
+                       value="{{ destination.temple_tradition if destination and destination.temple_tradition else '' }}"
+                       placeholder="e.g. Hindu - Shaiva, Jain - Digambara">
             </div>
         </div>
     </div>

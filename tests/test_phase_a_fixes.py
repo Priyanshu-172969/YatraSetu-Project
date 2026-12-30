@@ -121,7 +121,8 @@ class TestPhaseAFixes(unittest.TestCase):
         self.assertEqual(resp.status_code, 400)
         self.assertIn('maximum of 200', resp.get_json()['error'])
         # Confirm v3.js reads JSON error payload before throwing on non-OK status
-        js = open('static/js/v3.js', encoding='utf-8').read()
+        with open('static/js/v3.js', encoding='utf-8') as f:
+            js = f.read()
         self.assertIn('resp.json()', js)
         self.assertIn('data && data.error', js)
         self.assertIn('savedEmptyState', js)
@@ -249,6 +250,51 @@ class TestPhaseAFixes(unittest.TestCase):
         self.assertEqual(len(dispatched), 1)
         self.assertEqual(dispatched[0][0], 'send_existing_account_notice')
         self.assertEqual(dispatched[0][1][0], 'existing@example.com')
+
+    def test_a10_admin_create_derives_phase_region_and_enforces_lists_and_lengths(self):
+        self._admin_login()
+        base_form = {
+            'place_name': 'Sri Test Temple',
+            'locality_city': 'Madurai',
+            'district': 'Madurai',
+            'state_ut': 'Tamil Nadu',
+            'category': 'Shaiva Temple',
+            'temple_tradition': 'Hindu - Shaiva',
+            'description': 'Historic stone shrine.',
+            'best_time_to_visit': 'Oct to Mar',
+            'how_to_reach': 'By rail and road.',
+            'major_attractions': 'Main gopuram',
+            'entry_fee_text': 'Free general entry',
+            'opening_hours_text': '6 AM to 8 PM',
+            'primary_official_source_url': 'https://www.tamilnadutourism.tn.gov.in/',
+            'supporting_source_urls': '',
+            'local_languages': 'Tamil, English',
+        }
+        # Reject invalid state
+        bad_state = {**base_form, 'state_ut': 'Narnia'}
+        self.assertEqual(self.client.post('/destinations/new', data=bad_state).status_code, 400)
+        # Reject invalid category
+        bad_cat = {**base_form, 'category': 'Water Park'}
+        self.assertEqual(self.client.post('/destinations/new', data=bad_cat).status_code, 400)
+        # Reject over-length place_name (>150 chars)
+        long_name = {**base_form, 'place_name': 'A' * 151}
+        self.assertEqual(self.client.post('/destinations/new', data=long_name).status_code, 400)
+
+        # Valid Tamil Nadu temple derives Phase 3: Southern India / Southern India
+        captured_sql = []
+        fake_cur = MagicMock()
+        fake_cur.fetchone.return_value = {'next_sn': 301}
+        fake_cur.lastrowid = 999
+        fake_cur.execute.side_effect = lambda sql, params=None: captured_sql.append((sql, params))
+        cm = MagicMock()
+        cm.__enter__.return_value = fake_cur
+        cm.__exit__.return_value = False
+        with patch('blueprints.admin.get_db_cursor', return_value=cm):
+            resp = self.client.post('/destinations/new', data=base_form)
+        self.assertEqual(resp.status_code, 302)
+        insert_core = next(p for s, p in captured_sql if 'INSERT INTO destination_core' in s)
+        self.assertIn('Phase 3: Southern India', insert_core)
+        self.assertIn('Southern India', insert_core)
 
 
 if __name__ == '__main__':
