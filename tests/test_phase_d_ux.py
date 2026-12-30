@@ -74,6 +74,16 @@ class TestPhaseDUX(unittest.TestCase):
             self.assertNotIn('highland lakes', body)
         self.assertIn('300 research-backed temples across 32 States', disc)
 
+    def test_d4_user_pages_hide_internal_phase_serial_range_and_prototype_labels(self):
+        with patch('blueprints.public.fetch_one', return_value={
+            'total': 0, 'total_destinations': 300, 'total_states': 32, 'total_categories': 11, 'total_budgets': 9,
+        }), patch('blueprints.public.fetch_all', return_value=[]):
+            disc = self.client.get('/discover').get_data(as_text=True)
+            col = self.client.get('/collections').get_data(as_text=True)
+        for label in ('Phase 1:', 'Phase 2:', 'Phase 3:', 'Phase 4:', 'Phase 1 •', 'Phase 4 •', 'Serial No.'):
+            self.assertNotIn(label, disc)
+            self.assertNotIn(label, col)
+
 
 if __name__ == '__main__':
     unittest.main()

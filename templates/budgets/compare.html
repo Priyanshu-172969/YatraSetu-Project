@@ -239,7 +239,8 @@
                         <p class="mb-1">
                             <strong>Confidence:</strong>
                             {% if est.confidence_level %}
-                                <span class="confidence-badge {{ conf_class }}">{{ est.confidence_level }}</span>
+                                {% set display_conf = 'Indicative' if est.confidence_level|lower == 'prototype' else est.confidence_level %}
+                                <span class="confidence-badge {{ conf_class }}">{{ display_conf }}</span>
                             {% endif %}
                         </p>
                         <p class="tabular-nums mb-1">

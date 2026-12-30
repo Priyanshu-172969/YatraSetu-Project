@@ -55,7 +55,7 @@ def _compute_region_counts(phase_state_counts):
             total = sum(int(r['c']) for r in phase_state_counts if isinstance(r, dict) and 'c' in r and r.get('state_ut') in meta['states'])
             st_cnt = len({r.get('state_ut') for r in phase_state_counts if isinstance(r, dict) and 'c' in r and r.get('state_ut') in meta['states'] and int(r.get('c', 0)) > 0})
         regions.append({
-            'name': name,
+            'name': meta.get('display_name', name),
             'slug': meta['slug'],
             'summary': meta['summary'],
             'state_count': st_cnt,
@@ -301,7 +301,7 @@ def destination_list():
             for r_name, meta in REGION_MAP.items():
                 if meta['slug'] == selected_region:
                     selected_region_phase = meta['phase']
-                    selected_region_name = r_name
+                    selected_region_name = meta.get('display_name', r_name)
                     break
             if not selected_region_phase:
                 selected_region = ''
@@ -373,7 +373,7 @@ def destination_list():
             destinations=destinations,
             states=states,
             categories=categories,
-            region_options=[{'slug': m['slug'], 'name': n} for n, m in REGION_MAP.items() if any(st in states for st in m['states'])],
+            region_options=[{'slug': m['slug'], 'name': m.get('display_name', n)} for n, m in REGION_MAP.items() if any(st in states for st in m['states'])],
             search_query=search_query,
             selected_state=selected_state,
             selected_category=selected_category,
