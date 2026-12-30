@@ -105,12 +105,15 @@
                                 <span class="micro-label">Day Allocation</span>
                                 <span class="form-hint tabular-nums">{{ allocated }} / {{ trip.planned_duration_days }} days</span>
                             </div>
+                            {% set max_days = trip.planned_duration_days if trip.planned_duration_days and trip.planned_duration_days > 0 else 1 %}
+                            {% set aria_now = max_days if allocated > max_days else (0 if allocated < 0 else allocated) %}
                             <div class="allocation-meter__track"
                                  role="progressbar"
                                  aria-label="Allocated days for {{ trip.trip_name }}"
-                                 aria-valuenow="{{ allocated }}"
+                                 aria-valuenow="{{ aria_now }}"
                                  aria-valuemin="0"
-                                 aria-valuemax="{{ trip.planned_duration_days }}">
+                                 aria-valuemax="{{ max_days }}"{% if is_over %}
+                                 aria-valuetext="{{ allocated }} of {{ max_days }} planned days (over-allocated by {{ allocated - max_days }} days)"{% endif %}>
                                 <div class="allocation-meter__fill{% if is_over %} allocation-meter__fill--over{% endif %}"
                                      data-bar-width="{{ fill_pct }}"></div>
                             </div>

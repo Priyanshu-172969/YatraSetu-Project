@@ -232,6 +232,34 @@ class TestPhaseDUX(unittest.TestCase):
         self.assertNotIn('--ys-verm-400', block)
         self.assertIn('--ys-bone-100', block)
 
+    def test_d12_progressbar_clamped_and_print_stylesheet_present(self):
+        user = {
+            'user_id': 11, 'display_name': 'Priya', 'email': 'p@example.com',
+            'email_verified': 1, 'is_active': 1, 'session_version': 1, 'has_password': 1,
+        }
+        over_trip = {
+            'trip_id': 7, 'trip_name': 'Overbooked Trip', 'starting_city': 'New Delhi',
+            'planned_duration_days': 3, 'notes': '', 'created_at': None,
+        }
+        over_stops = [
+            {'stop_id': 1, 'trip_id': 7, 'destination_id': 15, 'visit_order': 1, 'planned_days': 5,
+             'stop_notes': '', 'place_name': 'Kedarnath Temple', 'locality_city': 'Kedarnath',
+             'state_ut': 'Uttarakhand', 'category': 'Shaiva Temple'},
+        ]
+        with self.client.session_transaction() as sess:
+            sess['user_id'] = 11
+            sess['user_session_version'] = 1
+        with patch('services.auth_helpers.fetch_one', return_value=user), \
+             patch('blueprints.trips.fetch_one', return_value=over_trip), \
+             patch('blueprints.trips.fetch_all', side_effect=[over_stops, []]):
+            html = self.client.get('/trips/7').get_data(as_text=True)
+        self.assertIn('aria-valuenow="3"', html)
+        self.assertIn('aria-valuemax="3"', html)
+        self.assertIn('over-allocated by 2 days', html)
+
+        with open('static/css/v3.css', encoding='utf-8') as f:
+            self.assertIn('@media print', f.read())
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -4501,6 +4501,73 @@ select.form-control {
   user-select: none;
 }
 
+/* Print Stylesheet for Itineraries & Budgets (D12) */
+@media print {
+  *, *::before, *::after {
+    background: transparent !important;
+    color: #111 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+  body {
+    background: #fff !important;
+    font-size: 11pt;
+    line-height: 1.45;
+  }
+  .navbar,
+  .footer,
+  .skip-link,
+  .flash-container,
+  .modal-overlay,
+  .toast-region,
+  .filter-panel,
+  .filter-mobile-toggle,
+  .budget-city-tabs,
+  .table-actions,
+  #addStopSection,
+  .btn,
+  .btn-delete-trigger {
+    display: none !important;
+  }
+  .main-wrapper {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .detail-grid,
+  .trip-planner-grid,
+  .budget-grid {
+    display: block !important;
+  }
+  .card,
+  .detail-section,
+  .budget-card,
+  .budget-summary-banner,
+  .budget-bar-chart {
+    border: 1px solid #bbb !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin-bottom: 1rem !important;
+    padding: 0.75rem !important;
+  }
+  .budget-matrix-wrap {
+    overflow: visible !important;
+  }
+  .budget-matrix-table th,
+  .budget-matrix-table td,
+  .data-table th,
+  .data-table td {
+    display: table-cell !important;
+    border: 1px solid #ccc !important;
+    padding: 0.35rem 0.5rem !important;
+  }
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 8.5pt;
+    color: #444 !important;
+  }
+}
+
 /* High Contrast / Forced Colors */
 @media (forced-colors: active) {
   .btn-save-dest,

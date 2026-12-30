@@ -82,12 +82,15 @@
                         {{ stop_days }} of {{ planned_total }} planned days allocated
                     </span>
                 </div>
+                {% set max_days = planned_total if planned_total > 0 else 1 %}
+                {% set aria_now = max_days if stop_days > max_days else (0 if stop_days < 0 else stop_days) %}
                 <div class="allocation-meter__track"
                      role="progressbar"
                      aria-label="Allocated stop days versus planned trip duration"
-                     aria-valuenow="{{ stop_days }}"
+                     aria-valuenow="{{ aria_now }}"
                      aria-valuemin="0"
-                     aria-valuemax="{{ planned_total if planned_total > 0 else 1 }}">
+                     aria-valuemax="{{ max_days }}"{% if is_over_allocated %}
+                     aria-valuetext="{{ stop_days }} of {{ max_days }} planned days (over-allocated by {{ stop_days - max_days }} days)"{% endif %}>
                     <div class="allocation-meter__fill{% if is_over_allocated %} allocation-meter__fill--over{% endif %}"
                          data-bar-width="{{ alloc_pct }}"></div>
                 </div>
