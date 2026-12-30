@@ -9,6 +9,8 @@ Supports:
 - --validate-only : Validate CSV headers, cross-references, math, dates, and URLs without DB access
 - --dry-run       : Run full validation and DB conflict/insert analysis inside a rolled-back transaction
 - --apply         : Atomically apply new records while preserving existing data (default when run directly)
+- --reconcile     : Explicitly archive (is_active=0, serial_no=NULL) DB destinations missing from CSV (never deletes details/budgets)
+- --strict        : Abort and roll back the whole transaction if any row conflicts with existing DB values
 
 Preserves existing records and original CSV files. Never silently overwrites conflicts.
 """
@@ -612,9 +614,9 @@ def normalize_legacy_labels(cursor):
 def reconcile_out_of_scope_destinations(cursor, active_ids):
     """
     Safely deactivates (is_active = 0) any pre-existing destination_core rows outside the
-    active CSV whitelist, preserving historical destination_ids and user foreign keys
-    (saved_destinations, trip_plan_destinations), while cleaning outdated details/budgets
-    for deactivated rows. Never touches unrelated user tables.
+    active CSV whitelist, preserving historical destination_ids, destination_details,
+    budget_estimates, and user foreign keys (saved_destinations, trip_plan_destinations).
+    Never deletes details/budgets and never touches unrelated user tables.
     """
     stats = {'deactivated': 0, 'details_cleaned': 0, 'budgets_cleaned': 0}
     if not active_ids:
@@ -641,25 +643,28 @@ def reconcile_out_of_scope_destinations(cursor, active_ids):
         tuple(out_ids),
     )
     stats['deactivated'] = cursor.rowcount
-    cursor.execute(f"DELETE FROM budget_estimates WHERE destination_id IN ({out_ph})", tuple(out_ids))
-    stats['budgets_cleaned'] = cursor.rowcount
-    cursor.execute(f"DELETE FROM destination_details WHERE destination_id IN ({out_ph})", tuple(out_ids))
-    stats['details_cleaned'] = cursor.rowcount
     return stats
 
 
-def import_all_data(base_dir='.', dry_run=False, update_existing_details=False):
+def import_all_data(base_dir='.', dry_run=False, update_existing_details=False, reconcile=False, strict=False):
     """
     Executes the validated, atomic import into MySQL.
-    Skips identical records and reports conflicting records without overwriting.
-    When update_existing_details=True (explicit opt-in), updates changed existing
-    destination_details rows field-by-field while refusing any non-empty -> empty
-    overwrite and keeping destination_core/budget_estimates strictly conflict-protected.
+    By default:
+    - Does NOT deactivate DB rows missing from CSV (preserving admin-created entries).
+      Pass reconcile=True (--reconcile) to archive out-of-scope rows without deleting details/budgets.
+    - Reports and skips conflicting rows while importing the remaining new rows.
+      Pass strict=True (--strict) to roll back on any conflict.
+    - When update_existing_details=True (explicit opt-in), updates changed existing
+      destination_details rows field-by-field while refusing any non-empty -> empty overwrite.
     When dry_run=True, inspects conflicts, updates, and potential insertions then rolls back.
     """
     mode_label = "DRY-RUN (no DB changes committed)" if dry_run else "ATOMIC IMPORT"
     if update_existing_details:
         mode_label += " + CONTROLLED DETAILS UPSERT"
+    if reconcile:
+        mode_label += " + RECONCILE"
+    if strict:
+        mode_label += " + STRICT"
     print("=" * 60)
     print(f"YatraSetu: CSV Validation & {mode_label}")
     print("=" * 60)
@@ -692,6 +697,8 @@ def import_all_data(base_dir='.', dry_run=False, update_existing_details=False):
     stats = {
         'dry_run': dry_run,
         'update_existing_details': update_existing_details,
+        'reconcile': reconcile,
+        'strict': strict,
         'core': {'inserted': 0, 'skipped': 0, 'rejected': 0},
         'details': {'inserted': 0, 'updated': 0, 'skipped': 0, 'rejected': 0},
         'budget': {'inserted': 0, 'skipped': 0, 'rejected': 0},
@@ -711,11 +718,12 @@ def import_all_data(base_dir='.', dry_run=False, update_existing_details=False):
             print(f"[OK] Normalized legacy origin labels: {norm_stats['budget_updated']} budget rows, {norm_stats['trips_updated']} trip plans.")
         stats['normalization'] = norm_stats
 
-        # Step 2: Safely deactivate out-of-scope records on pre-existing DBs (preserving user FKs)
-        active_id_set = {int(r['destination_id']) for r in datasets['core']}
-        stats['reconciled'] = reconcile_out_of_scope_destinations(cursor, active_id_set)
-        if stats['reconciled']['deactivated'] or stats['reconciled']['budgets_cleaned'] or stats['reconciled']['details_cleaned']:
-            print(f"[OK] Reconciled out-of-scope rows: {stats['reconciled']}")
+        # Step 2: Only deactivate out-of-scope rows when explicitly requested via --reconcile
+        if reconcile:
+            active_id_set = {int(r['destination_id']) for r in datasets['core']}
+            stats['reconciled'] = reconcile_out_of_scope_destinations(cursor, active_id_set)
+            if stats['reconciled']['deactivated']:
+                print(f"[OK] Reconciled (archived, details/budgets preserved): {stats['reconciled']}")
 
         # Step 3: Import destination_core
         print("\n[*] Processing destination_core...")
@@ -870,10 +878,13 @@ def import_all_data(base_dir='.', dry_run=False, update_existing_details=False):
             print(f"  normalization:        Normalized {stats['normalization']['budget_updated']} budget rows, {stats['normalization']['trips_updated']} trip plans")
         print("=" * 60)
 
-        if total_rejected > 0:
-            print(f"[!] {total_rejected} conflicting record(s) encountered. Rolling back without overwriting existing data.")
+        if total_rejected > 0 and strict:
+            print(f"[!] {total_rejected} conflicting record(s) encountered (--strict). Rolling back without overwriting existing data.")
             conn.rollback()
             return False, stats
+
+        if total_rejected > 0:
+            print(f"[WARN] {total_rejected} conflicting record(s) were reported and skipped without overwriting existing data; remaining rows proceed.")
 
         if dry_run:
             conn.rollback()
@@ -905,6 +916,16 @@ def main(argv=None):
         action='store_true',
         help="Explicitly allow controlled field-by-field updates of existing destination_details rows (refuses non-empty -> empty overwrites).",
     )
+    parser.add_argument(
+        '--reconcile',
+        action='store_true',
+        help="Explicitly archive (is_active=0, serial_no=NULL) DB destinations missing from CSV without deleting details or budgets.",
+    )
+    parser.add_argument(
+        '--strict',
+        action='store_true',
+        help="Roll back the entire transaction if any conflicting row is encountered instead of skipping differing rows.",
+    )
     args = parser.parse_args(argv)
 
     if args.validate_only:
@@ -926,6 +947,8 @@ def main(argv=None):
         base_dir=args.base_dir,
         dry_run=args.dry_run,
         update_existing_details=args.update_existing_details,
+        reconcile=args.reconcile,
+        strict=args.strict,
     )
     return 0 if success else 1
 

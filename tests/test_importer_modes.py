@@ -128,13 +128,55 @@ class TestImporterAndInitDB(unittest.TestCase):
             ]
 
             with patch('import_data.get_db_connection', return_value=mock_conn):
-                success, stats = import_all_data(base_dir=tmp, dry_run=True)
+                success, stats = import_all_data(base_dir=tmp, dry_run=True, strict=True)
 
             self.assertFalse(success)
             self.assertEqual(stats['budget']['rejected'], 1)
             self.assertTrue(any('limitations' in c for c in stats['conflicts']))
             mock_conn.rollback.assert_called()
             mock_conn.commit.assert_not_called()
+
+    def test_a1_default_import_preserves_admin_rows_and_skips_conflicts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            core, details, budgets = self._sample_valid_datasets()
+            self._write_csv(tmp, 'destination_core.csv', EXPECTED_CORE_COLUMNS, core)
+            self._write_csv(tmp, 'destination_details.csv', EXPECTED_DETAILS_COLUMNS, details)
+            self._write_csv(tmp, 'budget_estimates.csv', EXPECTED_BUDGET_COLUMNS, budgets)
+
+            mock_conn = MagicMock()
+            mock_cursor = MagicMock()
+            mock_conn.cursor.return_value = mock_cursor
+            mock_cursor.fetchall.return_value = []
+            # Admin edited destination_core place_name; rest should still import
+            existing_core = dict(core[0], serial_no=1, destination_id=1, place_name='Admin Edited Temple')
+            mock_cursor.fetchone.side_effect = [existing_core, None, None, None, None]
+
+            with patch('import_data.get_db_connection', return_value=mock_conn), \
+                 patch('import_data.reconcile_out_of_scope_destinations') as mock_rec:
+                success, stats = import_all_data(base_dir=tmp, dry_run=False)
+
+            mock_rec.assert_not_called()
+            self.assertTrue(success)
+            self.assertEqual(stats['core']['rejected'], 1)
+            self.assertEqual(stats['details']['inserted'], 1)
+            self.assertEqual(stats['budget']['inserted'], 3)
+            mock_conn.commit.assert_called_once()
+
+    def test_a1_reconcile_archives_without_deleting_details_or_budgets(self):
+        from import_data import reconcile_out_of_scope_destinations
+        executed_sql = []
+        mock_cursor = MagicMock()
+        mock_cursor.fetchall.return_value = [{'destination_id': 999001}]
+        mock_cursor.rowcount = 1
+        mock_cursor.execute.side_effect = lambda sql, params=None: executed_sql.append(sql)
+
+        res = reconcile_out_of_scope_destinations(mock_cursor, {1, 2})
+        self.assertEqual(res['deactivated'], 1)
+        self.assertEqual(res['details_cleaned'], 0)
+        self.assertEqual(res['budgets_cleaned'], 0)
+        joined = '\n'.join(executed_sql).upper()
+        self.assertNotIn('DELETE FROM', joined)
+        self.assertIn('SET IS_ACTIVE = 0', joined)
 
     def test_serial_no_duplicate_gap_and_conflict_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:

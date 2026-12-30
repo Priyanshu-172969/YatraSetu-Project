@@ -299,8 +299,10 @@ class TestTempleHeritageTransformation(unittest.TestCase):
             self.assertIsNone(row['serial_no'])
             saved_cnt = real_db.fetch_one("SELECT COUNT(*) AS c FROM saved_destinations WHERE user_id=%s AND destination_id=%s", (user_id, legacy_dest_id))['c']
             stop_cnt = real_db.fetch_one("SELECT COUNT(*) AS c FROM trip_plan_destinations WHERE trip_id=%s AND destination_id=%s", (trip_id, legacy_dest_id))['c']
+            detail_cnt = real_db.fetch_one("SELECT COUNT(*) AS c FROM destination_details WHERE destination_id=%s", (legacy_dest_id,))['c']
             self.assertEqual(saved_cnt, 1)
             self.assertEqual(stop_cnt, 1)
+            self.assertEqual(detail_cnt, 1)
         finally:
             with real_db.get_db_cursor(commit=True) as cur:
                 if trip_id:

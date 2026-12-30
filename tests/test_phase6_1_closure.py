@@ -222,7 +222,7 @@ class TestPhase61QualityClosure(unittest.TestCase):
             fake_conn.cursor.return_value = fake_cur
 
             with patch.object(import_data, 'get_db_connection', return_value=fake_conn):
-                ok, stats = import_data.import_all_data(base_dir=tmp, dry_run=True, update_existing_details=True)
+                ok, stats = import_data.import_all_data(base_dir=tmp, dry_run=True, update_existing_details=True, strict=True)
             self.assertFalse(ok)
             self.assertEqual(stats['details']['rejected'], 1)
             self.assertEqual(stats['details']['updated'], 0)
