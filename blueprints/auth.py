@@ -10,7 +10,6 @@ Implements:
 
 import time
 from datetime import datetime, timedelta, timezone
-from urllib.parse import urlencode
 from flask import Blueprint, current_app, flash, redirect, render_template, request, session, url_for
 from db import DatabaseConnectionError
 from services.auth_helpers import (

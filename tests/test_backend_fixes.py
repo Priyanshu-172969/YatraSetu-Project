@@ -3,8 +3,8 @@ test_backend_fixes.py - Tests for safe pagination, server-side validation, error
 """
 
 import unittest
-from unittest.mock import patch, MagicMock
-from app import app, generate_csrf_token
+from unittest.mock import patch
+from app import app
 
 class TestBackendFixes(unittest.TestCase):
 

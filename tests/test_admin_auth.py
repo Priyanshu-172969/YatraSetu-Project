@@ -7,9 +7,8 @@ Covers all 16 mandatory authentication & authorization scenarios plus:
 - Trip duration over-allocation warning
 """
 
-import logging
 import unittest
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 from werkzeug.security import generate_password_hash
 from app import app, is_safe_redirect_url, _LOGIN_ATTEMPTS
 

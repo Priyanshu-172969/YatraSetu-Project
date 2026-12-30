@@ -11,7 +11,6 @@ from unittest.mock import patch
 from app import app
 from blueprints.public import _compute_region_counts
 from import_data import PHASE_4_STATES, validate_all_datasets
-from services.catalog_service import CURATED_COLLECTIONS, REGION_MAP
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 PHASE4_IDS = set(range(287, 377))

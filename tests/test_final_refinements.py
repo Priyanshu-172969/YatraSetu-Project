@@ -9,7 +9,7 @@ test_final_refinements.py - Unit and Integration Tests for Final Refinements:
 """
 
 import unittest
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 from app import app
 
 

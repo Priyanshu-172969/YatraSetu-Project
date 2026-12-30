@@ -4,7 +4,6 @@ Tests visit order sequencing, stop swapping logic, and referential integrity gua
 """
 
 import unittest
-from unittest.mock import patch, MagicMock
 
 class TestTripLogic(unittest.TestCase):
 

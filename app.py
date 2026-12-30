@@ -9,24 +9,27 @@ import gzip
 import hmac
 import json
 import os
-from urllib.parse import urlparse
 from flask import Flask, abort, jsonify, render_template, request, send_from_directory, session
 from werkzeug.middleware.proxy_fix import ProxyFix
 from config import Config
 from db import (
     DatabaseConnectionError,
     DatabaseQueryError,
-    check_db_connection,
-    execute_query,
-    fetch_all,
+    check_db_connection,  # noqa: F401 - re-exported for db_proxy & tests
+    execute_query,  # noqa: F401 - re-exported for db_proxy & tests
+    fetch_all,  # noqa: F401 - re-exported for db_proxy & tests
     fetch_one,
-    get_db_cursor,
+    get_db_cursor,  # noqa: F401 - re-exported for db_proxy & tests
 )
 from services.auth_helpers import ensure_csrf_token, get_current_user, is_admin_configured, is_admin_session_valid
 from services.catalog_service import ALLOWED_STATES, ALLOWED_TEMPLE_CATEGORIES
 from services.oauth_service import init_oauth
-from services.rate_limit import _MEM_BUCKETS as _LOGIN_ATTEMPTS
-from services.security import apply_security_headers, is_safe_redirect_url, is_valid_http_url
+from services.rate_limit import _MEM_BUCKETS as _LOGIN_ATTEMPTS  # noqa: F401 - re-exported for tests
+from services.security import (
+    apply_security_headers,
+    is_safe_redirect_url,  # noqa: F401 - re-exported for tests
+    is_valid_http_url,  # noqa: F401 - re-exported for tests
+)
 from blueprints.public import budget_compare, destination_detail, destination_list, discover, home, public_bp
 from blueprints.auth import auth_bp
 from blueprints.account import account_bp

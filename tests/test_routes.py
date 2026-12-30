@@ -5,7 +5,7 @@ CRUD operations, and parameter validation.
 """
 
 import unittest
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 from app import app
 
 class TestFlaskRoutes(unittest.TestCase):

@@ -15,12 +15,11 @@ Covers:
 import re
 import unittest
 import uuid
-from datetime import datetime, timedelta, timezone
 from unittest.mock import MagicMock, patch
 from app import app
 from services.oauth_service import extract_github_identity, extract_google_identity
 from services.rate_limit import clear_memory_limits
-from services.security import hash_password, hash_token, validate_password_strength, sanitize_avatar_url
+from services.security import hash_password, validate_password_strength, sanitize_avatar_url
 import db as real_db
 from tests.db_test_guard import require_isolated_test_db
 

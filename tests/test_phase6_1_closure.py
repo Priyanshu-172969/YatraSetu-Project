@@ -10,7 +10,6 @@ documented human-reviewed checks in docs/PHASE6_1_FINAL_RESEARCH_AND_QUALITY_AUD
 import csv
 import json
 import os
-import re
 import unittest
 import urllib.error
 import urllib.request
