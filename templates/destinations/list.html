@@ -10,7 +10,7 @@
     <div>
         <span class="micro-label">{% if catalog_total_count %}{{ catalog_total_count }}-Destination{% else %}Pan-India{% endif %} Atlas</span>
         <h1 class="page-title mt-1">Destination Explorer</h1>
-        <p class="page-subtitle">Discover historical monuments, sacred shrines, wildlife reserves, highland lakes, and coastal landscapes across India</p>
+        <p class="page-subtitle">Explore {% if catalog_total_count %}{{ catalog_total_count }} {% endif %}verified Indian temples, rock-cut shrines, and historic pilgrimage complexes with architectural context and official sources</p>
     </div>
     <a href="{{ url_for('public.collections_index') }}" class="btn btn-secondary btn-pill btn-sm">Browse Curated Collections &rarr;</a>
 </div>

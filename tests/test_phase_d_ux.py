@@ -61,6 +61,19 @@ class TestPhaseDUX(unittest.TestCase):
         self.assertIn('INNER JOIN budget_estimates', budget_sql[0])
         self.assertIn('1 of 300 temples currently have indicative budgets.', r_bud.get_data(as_text=True))
 
+    def test_d3_no_stale_140_or_non_temple_catalogue_copy(self):
+        with patch('blueprints.public.fetch_one', return_value={
+            'total': 0, 'total_destinations': 300, 'total_states': 32, 'total_categories': 11, 'total_budgets': 9,
+        }), patch('blueprints.public.fetch_all', return_value=[]):
+            disc = self.client.get('/discover').get_data(as_text=True)
+            lst = self.client.get('/destinations').get_data(as_text=True)
+            col = self.client.get('/collections').get_data(as_text=True)
+        for body in (disc, lst, col):
+            self.assertNotIn('140 research-backed', body)
+            self.assertNotIn('wildlife reserves', body)
+            self.assertNotIn('highland lakes', body)
+        self.assertIn('300 research-backed temples across 32 States', disc)
+
 
 if __name__ == '__main__':
     unittest.main()
