@@ -213,6 +213,16 @@ class TestPhaseDUX(unittest.TestCase):
         self.assertIn('q=Kashi', resp.headers['Location'])
         self.assertIn('page=2', resp.headers['Location'])
 
+    def test_d10_unconfigured_oauth_buttons_hidden_on_login_and_register(self):
+        with patch('blueprints.auth.is_google_configured', return_value=False), \
+             patch('blueprints.auth.is_github_configured', return_value=False):
+            login_html = self.client.get('/login').get_data(as_text=True)
+            reg_html = self.client.get('/register').get_data(as_text=True)
+        for html in (login_html, reg_html):
+            self.assertNotIn('Setup Required', html)
+            self.assertNotIn('oauth-btn-stack', html)
+            self.assertNotIn('oauth-divider', html)
+
 
 if __name__ == '__main__':
     unittest.main()
