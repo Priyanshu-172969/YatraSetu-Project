@@ -171,6 +171,18 @@ class TestPhaseBSecurity(unittest.TestCase):
             )
             self.assertEqual(r_victim.status_code, 302)
 
+    def test_b5_oauth_error_ignores_arbitrary_reason(self):
+        resp = self.client.get('/auth/error?reason=FAKE_PHISHING_BANNER&provider=evil')
+        self.assertEqual(resp.status_code, 200)
+        body = resp.get_data(as_text=True)
+        self.assertNotIn('FAKE_PHISHING_BANNER', body)
+        self.assertNotIn('evil', body.lower())
+        self.assertIn('Authentication could not be completed', body)
+
+        resp_code = self.client.get('/auth/error?code=cancelled&provider=google')
+        self.assertEqual(resp_code.status_code, 200)
+        self.assertIn('Google authorization was cancelled or denied', resp_code.get_data(as_text=True))
+
 
 if __name__ == '__main__':
     unittest.main()

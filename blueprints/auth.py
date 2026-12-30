@@ -568,12 +568,31 @@ def reset_password(token):
 # ----------------------------------------------------------------------------
 # Google & GitHub OAuth Flows + Safe Identity Linking
 # ----------------------------------------------------------------------------
+_OAUTH_ERROR_MESSAGES = {
+    'unavailable': "Single sign-on with {provider} is currently unavailable.",
+    'cancelled': "{provider} authorization was cancelled or denied.",
+    'verify_failed': "{provider} sign-in could not be verified. Please try again.",
+    'unverified_email': (
+        "Your {provider} account did not provide a verified email address. "
+        "Verify your email with {provider} or sign up with Email & Password."
+    ),
+    'account_exists': (
+        "An account already exists for this email address. For your security, "
+        "sign in with your existing method first, then connect {provider} inside Profile Settings."
+    ),
+    'generic': "Authentication could not be completed. Please try again.",
+}
+
+
 @auth_bp.route('/auth/error')
 def oauth_error():
-    reason = (request.args.get('reason') or 'Authentication could not be completed.').strip()[:200]
+    code = (request.args.get('code') or 'generic').strip().lower()
     provider = (request.args.get('provider') or '').strip().lower()
     if provider not in ('google', 'github'):
         provider = ''
+    provider_label = provider.title() if provider else 'the identity provider'
+    template_msg = _OAUTH_ERROR_MESSAGES.get(code, _OAUTH_ERROR_MESSAGES['generic'])
+    reason = template_msg.format(provider=provider_label)
     return render_template('auth/oauth_error.html', reason=reason, provider=provider, **_oauth_context())
 
 
@@ -679,20 +698,12 @@ def _handle_oauth_identity(identity):
 
     # First-time OAuth sign-in: strict verified-email requirement & no unsafe auto-linking
     if not email or not email_verified:
-        return redirect(url_for(
-            'auth.oauth_error',
-            provider=provider,
-            reason=f"Your {provider.title()} account did not provide a verified email address. Verify your email with {provider.title()} or sign up with Email & Password."
-        ))
+        return redirect(url_for('auth.oauth_error', provider=provider, code='unverified_email'))
 
     existing_email_user = fetch_one("SELECT user_id FROM users WHERE email = %s", (email,))
     if existing_email_user:
         # NEVER auto-link across providers solely by email (prevents account hijack!)
-        return redirect(url_for(
-            'auth.oauth_error',
-            provider=provider,
-            reason=f"An account already exists for this email address. For your security, sign in with your existing method first, then connect {provider.title()} inside Profile Settings."
-        ))
+        return redirect(url_for('auth.oauth_error', provider=provider, code='account_exists'))
 
     with get_db_cursor(commit=True) as cursor:
         cursor.execute("""
@@ -740,9 +751,9 @@ def google_login():
 @auth_bp.route('/auth/google/callback')
 def google_callback():
     if not is_google_configured():
-        return redirect(url_for('auth.oauth_error', provider='google', reason="Google sign-in is currently unavailable on this server."))
+        return redirect(url_for('auth.oauth_error', provider='google', code='unavailable'))
     if request.args.get('error'):
-        return redirect(url_for('auth.oauth_error', provider='google', reason="Google authorization was cancelled or denied."))
+        return redirect(url_for('auth.oauth_error', provider='google', code='cancelled'))
     try:
         client = oauth.create_client('google')
         token = client.authorize_access_token()
@@ -753,7 +764,7 @@ def google_callback():
         return render_template('errors/db_unavailable.html'), 503
     except Exception as exc:
         current_app.logger.warning("Google OAuth callback failed: %s", type(exc).__name__)
-        return redirect(url_for('auth.oauth_error', provider='google', reason="Google sign-in could not be verified. Please try again."))
+        return redirect(url_for('auth.oauth_error', provider='google', code='verify_failed'))
 
 
 @auth_bp.route('/auth/github')
@@ -776,9 +787,9 @@ def github_login():
 @auth_bp.route('/auth/github/callback')
 def github_callback():
     if not is_github_configured():
-        return redirect(url_for('auth.oauth_error', provider='github', reason="GitHub sign-in is currently unavailable on this server."))
+        return redirect(url_for('auth.oauth_error', provider='github', code='unavailable'))
     if request.args.get('error'):
-        return redirect(url_for('auth.oauth_error', provider='github', reason="GitHub authorization was cancelled or denied."))
+        return redirect(url_for('auth.oauth_error', provider='github', code='cancelled'))
     try:
         client = oauth.create_client('github')
         token = client.authorize_access_token()
@@ -789,7 +800,7 @@ def github_callback():
         return render_template('errors/db_unavailable.html'), 503
     except Exception as exc:
         current_app.logger.warning("GitHub OAuth callback failed: %s", type(exc).__name__)
-        return redirect(url_for('auth.oauth_error', provider='github', reason="GitHub sign-in could not be verified. Please try again."))
+        return redirect(url_for('auth.oauth_error', provider='github', code='verify_failed'))
 
 
 @auth_bp.route('/auth/reauth/<provider>', methods=['POST'])
