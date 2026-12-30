@@ -153,7 +153,9 @@
 
                 <div class="card-footer-actions">
                     <a href="{{ url_for('destination_detail', destination_id=dest.destination_id) }}" class="btn btn-secondary btn-pill btn-sm">View Details</a>
-                    <a href="{{ url_for('budget_compare', destination_id=dest.destination_id) }}" class="btn btn-primary btn-pill btn-sm">Budgets</a>
+                    {% if dest.has_budget %}
+                        <a href="{{ url_for('budget_compare', destination_id=dest.destination_id) }}" class="btn btn-primary btn-pill btn-sm">Budgets</a>
+                    {% endif %}
                 </div>
             </article>
         {% endfor %}

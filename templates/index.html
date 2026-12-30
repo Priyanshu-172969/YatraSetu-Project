@@ -283,7 +283,9 @@
                         <p class="card-desc">{% if lead.description %}{{ lead.description | truncate(210, False, '...') }}{% endif %}</p>
                         <div class="cluster">
                             <a href="{{ url_for('destination_detail', destination_id=lead.destination_id) }}" class="btn btn-primary btn-pill btn-sm">Read Full Guide</a>
-                            <a href="{{ url_for('budget_compare', destination_id=lead.destination_id) }}" class="btn btn-secondary btn-pill btn-sm">Check Budgets</a>
+                            {% if lead.has_budget %}
+                                <a href="{{ url_for('budget_compare', destination_id=lead.destination_id) }}" class="btn btn-secondary btn-pill btn-sm">Check Budgets</a>
+                            {% endif %}
                         </div>
                     </div>
                 </article>

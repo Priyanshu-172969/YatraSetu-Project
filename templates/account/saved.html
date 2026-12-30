@@ -53,7 +53,9 @@
                         <p class="card-desc">{% if dest.description %}{{ dest.description | truncate(120, False, '...') }}{% endif %}</p>
                         <div class="card-footer-actions">
                             <a href="{{ url_for('destination_detail', destination_id=dest.destination_id) }}#addToTripSection" class="btn btn-secondary btn-pill btn-sm">Add to Trip</a>
-                            <a href="{{ url_for('budget_compare', destination_id=dest.destination_id) }}" class="btn btn-primary btn-pill btn-sm">Budgets</a>
+                            {% if dest.has_budget %}
+                                <a href="{{ url_for('budget_compare', destination_id=dest.destination_id) }}" class="btn btn-primary btn-pill btn-sm">Budgets</a>
+                            {% endif %}
                         </div>
                     </article>
                 {% endfor %}

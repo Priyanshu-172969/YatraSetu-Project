@@ -71,7 +71,9 @@
                 <span>Save Place</span>
             </a>
         {% endif %}
-        <a href="{{ url_for('budget_compare', destination_id=destination.destination_id) }}" class="btn btn-primary btn-pill">Compare City Budgets</a>
+        {% if destination.has_budget %}
+            <a href="{{ url_for('budget_compare', destination_id=destination.destination_id) }}" class="btn btn-primary btn-pill">Compare City Budgets</a>
+        {% endif %}
         {% if is_admin %}
             <a href="{{ url_for('destination_edit', destination_id=destination.destination_id) }}" class="btn btn-secondary btn-pill">Edit Record</a>
         {% endif %}

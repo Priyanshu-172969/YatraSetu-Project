@@ -37,6 +37,30 @@ class TestPhaseDUX(unittest.TestCase):
             main_js = f.read()
         self.assertNotIn('data-auto-submit', main_js)
 
+    def test_d2_budgets_page_shows_coverage_and_cards_hide_missing_budget_cta(self):
+        items = [
+            {'serial_no': 1, 'destination_id': 15, 'place_name': 'Kedarnath Temple', 'locality_city': 'Kedarnath',
+             'district': 'Rudraprayag', 'state_ut': 'Uttarakhand', 'category': 'Shaiva Temple', 'has_budget': 1},
+            {'serial_no': 2, 'destination_id': 72, 'place_name': 'Martand Sun Temple', 'locality_city': 'Anantnag',
+             'district': 'Anantnag', 'state_ut': 'Jammu and Kashmir', 'category': 'Sun Temple', 'has_budget': 0},
+        ]
+        with patch('blueprints.public.fetch_all', return_value=items), \
+             patch('blueprints.public.fetch_one', return_value={'total': 2}):
+            r_list = self.client.get('/destinations')
+        html = r_list.get_data(as_text=True)
+        self.assertIn('/budgets?destination_id=15', html)
+        self.assertNotIn('/budgets?destination_id=72', html)
+
+        budget_sql = []
+        def fake_all(sql, params=None):
+            budget_sql.append(sql)
+            return items[:1]
+        with patch('blueprints.public.fetch_all', side_effect=fake_all), \
+             patch('blueprints.public.fetch_one', return_value={'c': 300}):
+            r_bud = self.client.get('/budgets')
+        self.assertIn('INNER JOIN budget_estimates', budget_sql[0])
+        self.assertIn('1 of 300 temples currently have indicative budgets.', r_bud.get_data(as_text=True))
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -198,7 +198,8 @@ def discover():
 
         highlights = fetch_all("""
             SELECT c.serial_no, c.destination_id, c.place_name, c.locality_city, c.state_ut, c.category,
-                   d.description
+                   d.description,
+                   EXISTS (SELECT 1 FROM budget_estimates b WHERE b.destination_id = c.destination_id) AS has_budget
             FROM destination_core c
             LEFT JOIN destination_details d ON c.destination_id = d.destination_id
             WHERE c.is_active = 1
@@ -351,7 +352,8 @@ def destination_list():
 
         dest_query = f"""
             SELECT c.serial_no, c.destination_id, c.place_name, c.locality_city, c.district, c.state_ut, c.category,
-                   d.description
+                   d.description,
+                   EXISTS (SELECT 1 FROM budget_estimates b WHERE b.destination_id = c.destination_id) AS has_budget
             FROM destination_core c
             LEFT JOIN destination_details d ON c.destination_id = d.destination_id
             {where_sql}
@@ -396,7 +398,8 @@ def destination_detail(destination_id):
                    c.phase, c.region_group, c.temple_tradition,
                    d.description, d.best_time_to_visit, d.how_to_reach, d.major_attractions,
                    d.entry_fee_text, d.opening_hours_text, d.primary_official_source_url,
-                   d.supporting_source_urls, d.local_languages
+                   d.supporting_source_urls, d.local_languages,
+                   EXISTS (SELECT 1 FROM budget_estimates b WHERE b.destination_id = c.destination_id) AS has_budget
             FROM destination_core c
             LEFT JOIN destination_details d ON c.destination_id = d.destination_id
             WHERE c.destination_id = %s AND c.is_active = 1
@@ -443,10 +446,15 @@ def destination_detail(destination_id):
 @catalog_login_required
 def budget_compare():
     try:
-        destinations = fetch_all(
-            "SELECT serial_no, destination_id, place_name, locality_city, state_ut, category "
-            "FROM destination_core WHERE is_active = 1 ORDER BY serial_no ASC, destination_id ASC"
-        )
+        destinations = fetch_all("""
+            SELECT DISTINCT c.serial_no, c.destination_id, c.place_name, c.locality_city, c.state_ut, c.category
+            FROM destination_core c
+            INNER JOIN budget_estimates b ON b.destination_id = c.destination_id
+            WHERE c.is_active = 1
+            ORDER BY c.serial_no ASC, c.destination_id ASC
+        """)
+        total_row = fetch_one("SELECT COUNT(*) AS c FROM destination_core WHERE is_active = 1")
+        total_active_destinations = int(total_row['c']) if isinstance(total_row, dict) and 'c' in total_row else len(destinations)
 
         selected_dest = None
         estimates = []
@@ -472,6 +480,7 @@ def budget_compare():
         return render_template(
             'budgets/compare.html',
             destinations=destinations,
+            total_active_destinations=total_active_destinations,
             selected_dest=selected_dest,
             estimates=estimates,
             max_budget=max_budget,
@@ -515,7 +524,8 @@ def collection_detail(slug):
             placeholders = ', '.join(['%s'] * len(ids))
             destinations = fetch_all(f"""
                 SELECT c.serial_no, c.destination_id, c.place_name, c.locality_city, c.district, c.state_ut, c.category,
-                       d.description, d.best_time_to_visit
+                       d.description, d.best_time_to_visit,
+                       EXISTS (SELECT 1 FROM budget_estimates b WHERE b.destination_id = c.destination_id) AS has_budget
                 FROM destination_core c
                 LEFT JOIN destination_details d ON c.destination_id = d.destination_id
                 WHERE c.is_active = 1 AND c.destination_id IN ({placeholders})

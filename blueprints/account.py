@@ -195,7 +195,8 @@ def saved_places():
         saved = fetch_all("""
             SELECT sd.saved_id, sd.created_at AS saved_at,
                    c.serial_no, c.destination_id, c.place_name, c.locality_city, c.district, c.state_ut, c.category,
-                   d.description
+                   d.description,
+                   EXISTS (SELECT 1 FROM budget_estimates b WHERE b.destination_id = c.destination_id) AS has_budget
             FROM saved_destinations sd
             INNER JOIN destination_core c ON sd.destination_id = c.destination_id
             LEFT JOIN destination_details d ON c.destination_id = d.destination_id
