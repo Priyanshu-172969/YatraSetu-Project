@@ -93,8 +93,16 @@ class Config:
                 f"Startup aborted: invalid APP_ENV='{cls.APP_ENV}'. "
                 f"Expected one of: {', '.join(_VALID_APP_ENVS)}."
             )
+        if cls.EMAIL_BACKEND not in ('smtp', 'console'):
+            raise RuntimeError(
+                f"Startup aborted: invalid EMAIL_BACKEND='{cls.EMAIL_BACKEND}'. Expected 'smtp' or 'console'."
+            )
         if not cls.IS_PRODUCTION:
             return
+        if cls.EMAIL_BACKEND == 'console':
+            raise RuntimeError(
+                "Production startup aborted: EMAIL_BACKEND='console' is forbidden when APP_ENV=production."
+            )
         raw_secret = (os.environ.get('SECRET_KEY') or '').strip()
         effective_secret = (cls.SECRET_KEY or '').strip()
         placeholder_substrings = ('replace-with', 'replace_with', 'changeme', 'your-secret')
@@ -172,7 +180,8 @@ class Config:
     GITHUB_CLIENT_SECRET = os.environ.get('GITHUB_CLIENT_SECRET', '').strip()
     GITHUB_REDIRECT_URI = os.environ.get('GITHUB_REDIRECT_URI', '').strip()
 
-    # Transactional Email / SMTP (optional in dev; honest unconfigured state if missing)
+    # Transactional Email / SMTP (set EMAIL_BACKEND=console in local dev only; refused in production)
+    EMAIL_BACKEND = (os.environ.get('EMAIL_BACKEND') or 'smtp').strip().lower()
     SMTP_HOST = os.environ.get('SMTP_HOST', '').strip()
     SMTP_PORT = _parse_int(os.environ.get('SMTP_PORT'), 587)
     SMTP_USERNAME = os.environ.get('SMTP_USERNAME', '').strip()
@@ -197,6 +206,8 @@ class Config:
 
     @classmethod
     def email_configured(cls):
+        if cls.EMAIL_BACKEND == 'console' and not cls.IS_PRODUCTION:
+            return True
         return bool(cls.SMTP_HOST and cls.SMTP_FROM_EMAIL)
 
     @classmethod

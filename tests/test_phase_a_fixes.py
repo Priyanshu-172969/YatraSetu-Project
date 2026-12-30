@@ -157,6 +157,33 @@ class TestPhaseAFixes(unittest.TestCase):
         self.assertEqual(before_cnt, after_cnt)
         self.assertEqual(before_trip_cnt, after_trip_cnt)
 
+    def test_a7_console_email_backend_works_in_dev_and_refused_in_prod(self):
+        import io
+        from contextlib import redirect_stdout
+        from config import Config
+        from services.email_service import is_email_configured, send_verification_email
+
+        dev_app = create_app()
+        dev_app.config.update(EMAIL_BACKEND='console', IS_PRODUCTION=False, SMTP_HOST='', SMTP_FROM_EMAIL='')
+        buf = io.StringIO()
+        with dev_app.app_context(), redirect_stdout(buf):
+            self.assertTrue(is_email_configured())
+            res = send_verification_email('dev@example.com', 'Dev User', 'http://127.0.0.1:5000/verify-email/abc123')
+        self.assertTrue(res['sent'])
+        self.assertEqual(res.get('backend'), 'console')
+        self.assertIn('/verify-email/abc123', buf.getvalue())
+
+        # Production startup must refuse console backend
+        old_prod, old_backend = Config.IS_PRODUCTION, Config.EMAIL_BACKEND
+        try:
+            Config.IS_PRODUCTION = True
+            Config.EMAIL_BACKEND = 'console'
+            with self.assertRaises(RuntimeError) as ctx:
+                Config.validate_production_config()
+            self.assertIn('console', str(ctx.exception).lower())
+        finally:
+            Config.IS_PRODUCTION, Config.EMAIL_BACKEND = old_prod, old_backend
+
 
 if __name__ == '__main__':
     unittest.main()

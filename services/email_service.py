@@ -12,13 +12,33 @@ from flask import current_app
 from services.security import mask_email
 
 
+def _email_backend():
+    backend = (current_app.config.get('EMAIL_BACKEND') or 'smtp').strip().lower()
+    if backend == 'console' and not current_app.config.get('IS_PRODUCTION'):
+        return 'console'
+    return 'smtp'
+
+
 def is_email_configured():
+    if _email_backend() == 'console':
+        return True
     host = (current_app.config.get('SMTP_HOST') or '').strip()
     from_addr = (current_app.config.get('SMTP_FROM_EMAIL') or '').strip()
     return bool(host and from_addr)
 
 
 def _send_smtp(to_email, subject, text_body, html_body):
+    if _email_backend() == 'console':
+        # Explicit opt-in development backend only (refused in production by Config.validate_production_config)
+        border = "=" * 60
+        print(f"\n{border}\n[DEV CONSOLE EMAIL] To: {to_email}\nSubject: {subject}\n{border}\n{text_body}\n{border}\n", flush=True)
+        current_app.logger.info("Console email emitted (%s) to %s", subject, mask_email(to_email))
+        return {
+            'sent': True,
+            'configured': True,
+            'backend': 'console',
+            'message': 'Email written to development console.',
+        }
     if not is_email_configured():
         current_app.logger.warning("Transactional email skipped: SMTP_HOST or SMTP_FROM_EMAIL is not configured.")
         return {
