@@ -20,6 +20,7 @@
 
         <form method="POST" action="{{ url_for('auth.verify_email_token', token=token) }}" class="auth-form stack">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
             <p class="form-hint">
                 For your security, email links require confirmation before activating so automated link previews cannot use your link.
             </p>

@@ -141,6 +141,8 @@ def register():
             return render_template('auth/register.html', errors=errors, form_values=form_values, next_url=safe_next, **_oauth_context()), 400
 
         try:
+            if safe_next:
+                session['pending_auth_next'] = safe_next
             existing = fetch_one("SELECT user_id FROM users WHERE email = %s", (email,))
             if existing:
                 # Zero account enumeration: never reveal whether this email is already registered
@@ -164,7 +166,11 @@ def register():
 
             current_app.logger.info("New user registered user_id=%s email=%s", user_id, mask_email(email))
 
-            verify_url = _abs_url(url_for('auth.verify_email_token', token=raw_token))
+            verify_path = (
+                url_for('auth.verify_email_token', token=raw_token, next=safe_next)
+                if safe_next else url_for('auth.verify_email_token', token=raw_token)
+            )
+            verify_url = _abs_url(verify_path)
             email_result = send_verification_email(email, display_name, verify_url, expires_hours=verify_hours)
 
             if email_result['sent']:
@@ -220,12 +226,17 @@ def verify_email_token(token):
             if not row or row['used_at'] is not None or row['expires_at'] <= _utc_now_naive():
                 flash("This verification link is invalid, already used, or expired. Request a new link below.", "error")
                 return redirect(url_for('auth.verify_email_notice'))
-            return render_template('auth/verify_email_confirm.html', token=token, purpose=row['purpose'])
+            raw_next = request.args.get('next', '') or session.get('pending_auth_next', '')
+            safe_next = raw_next if is_safe_redirect_url(raw_next) else ''
+            return render_template('auth/verify_email_confirm.html', token=token, purpose=row['purpose'], next_url=safe_next)
         except DatabaseConnectionError:
             current_app.logger.error("Email verification preview DB unavailable")
             return render_template('errors/db_unavailable.html'), 503
 
     try:
+        raw_next = request.form.get('next', '') or session.pop('pending_auth_next', '')
+        safe_next = raw_next if is_safe_redirect_url(raw_next) else ''
+        session.pop('pending_auth_next', None)
         with get_db_cursor(commit=True) as cursor:
             cursor.execute("""
                 SELECT token_id, user_id, purpose, target_email, expires_at, used_at
@@ -269,7 +280,7 @@ def verify_email_token(token):
             current_app.logger.info("Email verified for user_id=%s", row['user_id'])
 
         flash("Email verified! You can now sign in to your YatraSetu account.", "success")
-        return redirect(url_for('auth.login'))
+        return redirect(url_for('auth.login', next=safe_next) if safe_next else url_for('auth.login'))
     except DatabaseConnectionError:
         current_app.logger.error("Email verification POST DB unavailable")
         return render_template('errors/db_unavailable.html'), 503

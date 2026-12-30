@@ -184,6 +184,50 @@ class TestPhaseAFixes(unittest.TestCase):
         finally:
             Config.IS_PRODUCTION, Config.EMAIL_BACKEND = old_prod, old_backend
 
+    def test_a8_next_preserved_through_register_and_verify_email(self):
+        from datetime import datetime, timedelta, timezone
+        from urllib.parse import parse_qs, urlparse
+        captured = {}
+        fake_cur = MagicMock()
+        fake_cur.lastrowid = 42
+        cm = MagicMock()
+        cm.__enter__.return_value = fake_cur
+        cm.__exit__.return_value = False
+
+        def capture_email(to_email, name, verify_url, expires_hours=24):
+            captured['url'] = verify_url
+            return {'sent': True, 'configured': True}
+
+        with patch('blueprints.auth.fetch_one', return_value=None), \
+             patch('blueprints.auth.get_db_cursor', return_value=cm), \
+             patch('blueprints.auth.send_verification_email', side_effect=capture_email):
+            resp = self.client.post('/register', data={
+                'display_name': 'Asha Devi',
+                'email': 'asha@example.com',
+                'password': 'StrongPassword123!',
+                'confirm_password': 'StrongPassword123!',
+                'accept_terms': 'on',
+                'next': '/destinations/20',
+            })
+        self.assertEqual(resp.status_code, 302)
+        self.assertEqual(parse_qs(urlparse(captured['url']).query).get('next'), ['/destinations/20'])
+
+        # Simulate clicking GET -> POST verification link carrying next
+        token = 'a' * 32
+        future = (datetime.now(timezone.utc) + timedelta(hours=2)).replace(tzinfo=None)
+        fake_cur2 = MagicMock()
+        fake_cur2.fetchone.return_value = {'token_id': 1, 'user_id': 42, 'purpose': 'email_verify', 'target_email': None, 'expires_at': future, 'used_at': None}
+        fake_cur2.rowcount = 1
+        cm2 = MagicMock()
+        cm2.__enter__.return_value = fake_cur2
+        cm2.__exit__.return_value = False
+        with patch('blueprints.auth.get_db_cursor', return_value=cm2):
+            v_resp = self.client.post(f'/verify-email/{token}', data={'next': '/destinations/20'})
+        self.assertEqual(v_resp.status_code, 302)
+        parsed = urlparse(v_resp.headers['Location'])
+        self.assertEqual(parsed.path, '/login')
+        self.assertEqual(parse_qs(parsed.query).get('next'), ['/destinations/20'])
+
 
 if __name__ == '__main__':
     unittest.main()
